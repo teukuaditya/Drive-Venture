@@ -177,9 +177,10 @@ class FullApplicationFlowTest extends TestCase
     public function test_admin_pages_load(): void
     {
         $this->actingAs($this->admin);
-        foreach (['/admin/dashboard', '/admin/categories', '/admin/products', '/admin/users', '/admin/carts', '/admin/transactions', '/admin/transactions-details', '/admin/settings'] as $url) {
+        foreach (['/admin/dashboard', '/admin/categories', '/admin/products', '/admin/users', '/admin/carts', '/admin/transactions', '/admin/settings'] as $url) {
             $this->get($url)->assertOk();
         }
+        $this->get('/admin/transactions-details')->assertRedirect('/admin/transactions');
     }
 
     // ==================== USER PROFILE / ADDRESS ====================

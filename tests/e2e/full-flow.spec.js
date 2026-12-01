@@ -114,10 +114,12 @@ test.describe('Drive Venture - Detailed E2E Flow', () => {
     await page.goto('/admin/dashboard');
     await expect(page.locator('body')).toContainText(/Dashboard|Revenue|Orders|Users/i);
 
-    for (const path of ['/admin/categories', '/admin/products', '/admin/users', '/admin/transactions', '/admin/transactions-details', '/admin/carts', '/admin/settings']) {
+    for (const path of ['/admin/categories', '/admin/products', '/admin/users', '/admin/transactions', '/admin/carts', '/admin/settings']) {
       await page.goto(path);
       await expect(page.locator('body')).toBeVisible();
     }
+    await page.goto('/admin/transactions-details');
+    await page.waitForURL(/\/admin\/transactions/);
   });
 
   test('10. Admin settings page has key fields and can save', async ({ page }) => {

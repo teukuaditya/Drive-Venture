@@ -7,8 +7,10 @@ use App\Models\Cart;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
+use App\Models\TransactionStatusLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Midtrans\Config;
 use Midtrans\Snap;
@@ -132,9 +134,10 @@ class MidtransController extends Controller
                 && isset($quote['services'][$service])
                 && (int) ($quote['created_at'] ?? 0) >= now()->subHours(2)->timestamp;
 
-            $cartSignature = sha1(collect($items)->map(function ($item) use ($cartItems) {
+            $cartSignature = sha1(collect($items)->map(function ($item) {
                 $pid = $item['id'] ?? null;
                 $qty = max(1, (int) ($item['quantity'] ?? 1));
+
                 return $pid.':'.$qty;
             })->sort()->implode('|'));
             if ($quoteOk && ! empty($quote['cart_signature']) && $quote['cart_signature'] !== $cartSignature) {
@@ -162,7 +165,7 @@ class MidtransController extends Controller
         $minOrder = (int) Setting::getValue('min_order_amount', 0);
         if ($minOrder > 0 && $verifiedGrossAmount < $minOrder) {
             return response()->json([
-                'error' => 'Minimum pembelian adalah Rp ' . number_format($minOrder, 0, ',', '.') . '.',
+                'error' => 'Minimum pembelian adalah Rp '.number_format($minOrder, 0, ',', '.').'.',
             ], 422);
         }
 
@@ -247,90 +250,120 @@ class MidtransController extends Controller
             ], 403);
         }
 
-        // ===========================
-        //  Ambil transaksi + details + product
-        // ===========================
-        $transaction = Transaction::with(['details.product'])
-            ->where('order_id', $orderId)
-            ->first();
+        $transaction = Transaction::with(['details.product'])->where('order_id', $orderId)->first();
 
         if (! $transaction) {
             Log::error('Transaction not found', ['order_id' => $orderId]);
 
-            return response()->json([
-                'error' => 'Transaction not found',
-            ], 404);
+            return response()->json(['error' => 'Transaction not found'], 404);
         }
 
-        $oldStatus = $transaction->transaction_status;
+        $oldStatus = (string) $transaction->transaction_status;
+        $newStatus = (string) $request->input('transaction_status');
 
-        // Kalau sudah settlement, tidak usah di-update lagi
         if ($oldStatus === 'settlement') {
-            Log::info('Transaction already settled, skipping update.', [
-                'order_id' => $orderId,
-            ]);
+            Log::info('Transaction already settled, skipping update.', ['order_id' => $orderId]);
 
-            return response()->json([
-                'success' => 'Transaction is already settled',
-            ]);
+            return response()->json(['success' => 'Transaction is already settled']);
         }
 
-        // ===========================
-        //  Update status
-        // ===========================
-        $newStatus = $request->input('transaction_status');
+        $terminalFail = ['expire', 'cancel', 'failure', 'deny'];
 
-        // Pending: hanya update status kalau belum settlement
-        if ($newStatus === 'pending' && $oldStatus !== 'settlement') {
-            $transaction->transaction_status = $newStatus;
-        }
+        DB::transaction(function () use ($orderId, $request, $newStatus, $terminalFail, $grossAmount) {
+            $settled = in_array($newStatus, ['settlement', 'capture'], true);
+            if ($newStatus === 'capture' && $request->input('fraud_status') === 'challenge') {
+                $settled = false;
+            }
+            $transaction = Transaction::with(['details.product'])->where('order_id', $orderId)->lockForUpdate()->first();
+            if (! $transaction) {
+                return;
+            }
 
-        // Jika status baru adalah gagal / expired / cancel → balikin stock (sekali saja)
-        if (in_array($newStatus, ['expire', 'cancel', 'failure'])) {
-            // Cegah double-restock:
-            // cuma restock kalau sebelumnya BUKAN expire/cancel/failure/settlement
-            if (! in_array($oldStatus, ['expire', 'cancel', 'failure', 'settlement'])) {
-                foreach ($transaction->details as $detail) {
-                    if ($detail->product) {
-                        $detail->product->stock += $detail->quantity;
-                        $detail->product->save();
-                    }
-                }
-                Log::info('Stock restored because payment failed/expired.', [
+            $oldStatus = (string) $transaction->transaction_status;
+            if ($oldStatus === 'settlement') {
+                return;
+            }
+            $oldShipping = $transaction->shipping_status;
+
+            // Metadata pembayaran terverifikasi
+            $transaction->payment_gateway_transaction_id = $request->input('transaction_id') ?: $transaction->payment_gateway_transaction_id;
+            $transaction->payment_type = $request->input('payment_type') ?: $transaction->payment_type;
+            $transaction->payment_metadata = [
+                'transaction_id' => $request->input('transaction_id'),
+                'order_id' => $request->input('order_id'),
+                'transaction_status' => $request->input('transaction_status'),
+                'status_code' => $request->input('status_code'),
+                'payment_type' => $request->input('payment_type'),
+                'gross_amount' => $request->input('gross_amount'),
+                'fraud_status' => $request->input('fraud_status'),
+                'settlement_time' => $request->input('settlement_time'),
+                'transaction_time' => $request->input('transaction_time'),
+                'expiry_time' => $request->input('expiry_time'),
+                'currency' => $request->input('currency'),
+                'received_at' => now()->toIso8601String(),
+            ];
+
+            if ((int) $transaction->gross_amount !== (int) $grossAmount) {
+                Log::warning('Midtrans callback gross_amount mismatch', [
                     'order_id' => $orderId,
+                    'expected' => $transaction->gross_amount,
+                    'received' => $grossAmount,
+                ]);
+                if (empty($transaction->gross_amount)) {
+                    $transaction->gross_amount = $grossAmount;
+                }
+            }
+
+            if ($settled) {
+                $transaction->transaction_status = 'settlement';
+                $paidAt = $request->input('settlement_time') ?: $request->input('transaction_time');
+                $transaction->paid_at = $transaction->paid_at ?: ($paidAt ? now()->parse($paidAt) : now());
+            } elseif (in_array($newStatus, $terminalFail, true)) {
+                if (! in_array($oldStatus, array_merge($terminalFail, ['settlement']), true)) {
+                    foreach ($transaction->details as $detail) {
+                        if ($detail->product) {
+                            $detail->product->increment('stock', $detail->quantity);
+                        }
+                    }
+                    Log::info('Stock restored because payment failed/expired.', ['order_id' => $orderId]);
+                }
+                $transaction->transaction_status = $newStatus;
+                $transaction->shipping_status = 'dibatalkan';
+                $transaction->delivered_at = null;
+            } elseif ($newStatus === 'pending' && $oldStatus !== 'settlement') {
+                $transaction->transaction_status = $newStatus;
+            }
+
+            $transaction->save();
+
+            if ($oldStatus !== $transaction->transaction_status) {
+                TransactionStatusLog::create([
+                    'transaction_id' => $transaction->id,
+                    'type' => 'payment',
+                    'old_status' => $oldStatus,
+                    'new_status' => $transaction->transaction_status,
+                    'actor' => 'midtrans',
+                    'note' => 'Callback Midtrans: '.$newStatus,
                 ]);
             }
-
-            $transaction->transaction_status = $newStatus;
-        }
-
-        // Jika status baru settlement → tandai lunas
-        if ($newStatus === 'settlement') {
-            $transaction->transaction_status = 'settlement';
-        }
-
-        // Temuan audit T4: jangan timpa gross_amount tanpa dicocokkan
-        if ((int) $transaction->gross_amount !== (int) $grossAmount) {
-            Log::warning('Midtrans callback gross_amount mismatch', [
-                'order_id' => $orderId,
-                'expected' => $transaction->gross_amount,
-                'received' => $grossAmount,
-            ]);
-            // Hanya update jika sebelumnya belum ada nilai
-            if (empty($transaction->gross_amount)) {
-                $transaction->gross_amount = $grossAmount;
+            if ($oldShipping !== $transaction->shipping_status) {
+                TransactionStatusLog::create([
+                    'transaction_id' => $transaction->id,
+                    'type' => 'shipping',
+                    'old_status' => $oldShipping,
+                    'new_status' => $transaction->shipping_status,
+                    'actor' => 'midtrans',
+                    'note' => 'Pengiriman dibatalkan karena pembayaran '.$transaction->transaction_status.'.',
+                ]);
             }
-        }
-        $transaction->save();
+        });
 
         Log::info('Transaction updated successfully', [
             'order_id' => $orderId,
             'old_status' => $oldStatus,
-            'new_status' => $transaction->transaction_status,
+            'new_status' => $transaction->fresh()->transaction_status,
         ]);
 
-        return response()->json([
-            'success' => 'Transaction status updated successfully',
-        ]);
+        return response()->json(['success' => 'Transaction status updated successfully']);
     }
 }

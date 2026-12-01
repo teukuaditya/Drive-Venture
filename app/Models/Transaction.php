@@ -21,12 +21,27 @@ class Transaction extends Model
         'order_id',
         'user_id',
         'customer_name',
+        'recipient_name',
+        'recipient_phone',
+        'shipping_address',
+        'shipping_city',
+        'shipping_province',
+        'shipping_postal_code',
         'gross_amount',
+        'subtotal_items',
+        'shipping_cost',
+        'discount',
+        'service_fee',
+        'grand_total',
+        'is_cost_estimated',
         'payment_type',
+        'payment_gateway_transaction_id',
         'courier',
         'courier_service',
         'transaction_status',
         'transaction_time',
+        'paid_at',
+        'payment_metadata',
         'snap_token',
         'shipping_status',
         'shipping_resi',
@@ -38,6 +53,9 @@ class Transaction extends Model
         'transaction_time' => 'datetime',
         'shipped_at' => 'datetime',
         'delivered_at' => 'datetime',
+        'paid_at' => 'datetime',
+        'payment_metadata' => 'array',
+        'is_cost_estimated' => 'boolean',
     ];
 
     public function isPaid(): bool
@@ -48,14 +66,25 @@ class Transaction extends Model
     public function shippingStatusLabel(): string
     {
         $status = $this->shipping_status;
-        if (!$status) {
+        if (! $status) {
             return $this->isPaid() ? 'Diproses' : 'Menunggu Pembayaran';
         }
+
         return self::SHIPPING_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', $status));
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function details()
     {
         return $this->hasMany(TransactionDetail::class, 'transaction_id', 'id');
+    }
+
+    public function statusLogs()
+    {
+        return $this->hasMany(TransactionStatusLog::class, 'transaction_id', 'id')->orderBy('created_at');
     }
 }

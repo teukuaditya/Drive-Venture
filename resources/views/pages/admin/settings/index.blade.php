@@ -7,6 +7,11 @@
             <h1 class="h3 mb-1 font-clash" style="font-weight:800;color:#0F172A;">System Settings</h1>
             <p class="mb-0 text-muted" style="font-size:.9rem;">Kelola pengaturan toko. Konfigurasi sensitif (API key, secret, password) tetap dikelola lewat <code>.env</code>.</p>
         </div>
+        <div class="flex-shrink-0">
+            <button type="submit" form="settingsForm" class="btn adm-modal-btn-save px-4">
+                <i class="fas fa-save mr-1"></i> Simpan Pengaturan
+            </button>
+        </div>
     </div>
 
     @if($errors->any())
@@ -15,7 +20,7 @@
         </div>
     @endif
 
-    <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
+    <form id="settingsForm" action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -130,9 +135,6 @@
             </div>
         </div>
 
-        <div class="d-flex justify-content-end mb-4" style="gap:10px;">
-            <button type="submit" class="btn adm-modal-btn-save px-4">Simpan Pengaturan</button>
-        </div>
     </form>
 </div>
 @endsection

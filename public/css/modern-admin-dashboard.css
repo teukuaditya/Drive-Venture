@@ -1189,6 +1189,11 @@ body.adm-dark .text-slate-500,
 body.adm-dark .text-muted,
 body.adm-dark .text-gray-600 { color: #94a3b8 !important; }
 body.adm-dark .adm-muted { color: #64748b !important; }
+body.adm-dark .adm-avatar {
+  background: rgba(99,102,241,.18) !important;
+  color: #a5b4fc !important;
+  box-shadow: inset 0 0 0 1px rgba(99,102,241,.25);
+}
 
 /* Buttons */
 body.adm-dark .adm-btn-ghost { background: #1e293b !important; color: #e2e8f0 !important; border-color: #334155 !important; }
@@ -1229,9 +1234,15 @@ body.adm-dark .dropdown-menu {
   border-color: #334155 !important;
   box-shadow: 0 10px 30px rgba(0,0,0,.4) !important;
 }
-body.adm-dark .dropdown-item { color: #e2e8f0 !important; }
+body.adm-dark .dropdown-item { color: #cbd5e1 !important; }
 body.adm-dark .dropdown-item:hover,
-body.adm-dark .dropdown-item:focus { background: #334155 !important; color: #fff !important; }
+body.adm-dark .dropdown-item:focus { background: #334155 !important; color: #f1f5f9 !important; }
+body.adm-dark .dropdown-item.text-warning { color: #fbbf24 !important; }
+body.adm-dark .dropdown-item.text-warning:hover,
+body.adm-dark .dropdown-item.text-warning:focus { background: rgba(245,158,11,.12) !important; color: #fcd34d !important; }
+body.adm-dark .dropdown-item.text-danger { color: #f87171 !important; }
+body.adm-dark .dropdown-item.text-danger:hover,
+body.adm-dark .dropdown-item.text-danger:focus { background: rgba(239,68,68,.12) !important; color: #fca5a5 !important; }
 body.adm-dark .dropdown-divider { border-top-color: #334155 !important; }
 body.adm-dark .dropdown-menu .text-muted,
 body.adm-dark .dropdown-menu .text-slate-800 { color: #94a3b8 !important; }
@@ -1386,3 +1397,18 @@ body.adm-dark #donutTotalCount { fill: #F1F5F9 !important; }
 body.adm-dark svg text[fill="#0F172A"] { fill: #F1F5F9 !important; }
 body.adm-dark svg text[fill="#64748B"] { fill: #94A3B8 !important; }
 
+
+/* Hide scrollbars across admin/dashboard pages while keeping scroll behavior */
+html,
+body#page-top,
+body#page-top * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body#page-top::-webkit-scrollbar,
+body#page-top *::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}

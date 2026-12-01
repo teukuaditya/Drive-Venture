@@ -220,7 +220,7 @@
                                     @if ($hasMedia)
                                         <div class="pdp-review-media flex-w p-t-10">
                                             @foreach ($rvImages as $img)
-                                                <a href="{{ asset('storage/reviews/' . $img) }}" target="_blank" class="pdp-review-media__item">
+                                                <a href="{{ asset('storage/reviews/' . $img) }}" class="pdp-review-media__item js-review-preview" data-src="{{ asset('storage/reviews/' . $img) }}">
                                                     <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto ulasan" loading="lazy">
                                                 </a>
                                             @endforeach
@@ -488,7 +488,6 @@
 
     /* Review edit modal fix */
     #reviewEditModal { z-index: 11000 !important; }
-    .modal-backdrop.show { z-index: 10990 !important; }
 
     /* Modern upload */
     .pdp-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -508,6 +507,18 @@
     {{-- select2 hanya di halaman ini --}}
     <link rel="stylesheet" href="{{ asset('vendor/select2/select2.min.css') }}">
 @endpush
+
+{{-- Review Image Preview Modal --}}
+<div class="modal fade" id="reviewImagePreviewModal" tabindex="-1" role="dialog" aria-hidden="true" style="z-index:1065;">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="z-index:1066;">
+        <div class="modal-content" style="background:transparent;border:0;box-shadow:none;">
+            <div class="modal-body p-0 text-center position-relative">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup" style="position:absolute;top:-12px;right:-8px;z-index:2;width:38px;height:38px;border-radius:50%;background:#fff;opacity:1;font-size:28px;line-height:34px;box-shadow:0 4px 16px rgba(0,0,0,.2);"><span aria-hidden="true">&times;</span></button>
+                <img id="reviewImagePreviewModalImg" src="" alt="Preview ulasan" style="max-width:100%;max-height:80vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);background:#111;">
+            </div>
+        </div>
+    </div>
+</div>
 
 @push('scripts')
     {{-- slick3 galeri gambar produk (plugin dibutuhkan hanya di halaman ini) --}}
@@ -680,7 +691,7 @@
                 });
             }
 
-            // Review image preview
+            // Review image preview (upload form)
             var imgInput = document.getElementById('reviewImages');
             var imgPreview = document.getElementById('reviewImagePreview');
             var imgHint = document.getElementById('reviewImagesHint');
@@ -705,6 +716,37 @@
                     });
                 });
             }
+
+            // Review image lightbox (storefront)
+            var reviewImagePreviewModal = $('#reviewImagePreviewModal');
+            if (reviewImagePreviewModal.length && reviewImagePreviewModal.parent()[0] !== document.body) {
+                reviewImagePreviewModal.appendTo('body');
+            }
+            $(document).on('click', '.js-review-preview', function (e) {
+                e.preventDefault();
+                var src = $(this).data('src') || $(this).attr('href');
+                if (!src) return;
+                $('#reviewImagePreviewModalImg').attr('src', src);
+                reviewImagePreviewModal.modal('show');
+            });
+            reviewImagePreviewModal.on('shown.bs.modal', function () {
+                $('.modal-backdrop').last().css('z-index', 1060);
+            });
+            reviewImagePreviewModal.on('hidden.bs.modal', function () {
+                $('#reviewImagePreviewModalImg').attr('src', '');
+                if ($('.modal.show').length === 0) {
+                    $('.modal-backdrop').remove();
+                    $('body').removeClass('modal-open').css('padding-right', '');
+                }
+            });
+
+            // Safety: bersihkan orphan backdrop/modal-open
+            $(document).on('hidden.bs.modal', '.modal', function () {
+                if ($('.modal.show').length === 0) {
+                    $('.modal-backdrop').remove();
+                    $('body').removeClass('modal-open').css('padding-right', '');
+                }
+            });
 
             // Admin inline reply toggle
             document.querySelectorAll('.js-admin-reply-toggle').forEach(function (btn) {

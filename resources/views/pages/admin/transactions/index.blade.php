@@ -105,16 +105,31 @@
                                         @endif
                                     </td>
                                     <td class="adm-nowrap">
-                                        <button type="button"
-                                            class="btn btn-sm btn-outline-dark js-update-shipping"
-                                            data-id="{{ $transaction->id }}"
-                                            data-order="{{ $transaction->order_id }}"
-                                            data-status="{{ $transaction->shipping_status ?? ($transaction->isPaid() ? 'diproses' : '') }}"
-                                            data-resi="{{ $transaction->shipping_resi ?? '' }}"
-                                            data-paid="{{ $transaction->isPaid() ? '1' : '0' }}"
-                                            data-update-url="{{ route('admin.transactions.shipping.update', $transaction) }}">
-                                            <i class="fas fa-shipping-fast"></i> Update
-                                        </button>
+                                        <div class="d-flex align-items-center" style="gap:6px;">
+                                            <a href="{{ route('admin.transactions.show', $transaction) }}" class="btn btn-sm btn-outline-primary" title="Lihat detail transaksi">
+                                                <i class="fas fa-eye"></i> Lihat
+                                            </a>
+                                            @php
+                                                $canUpdateShipping = $transaction->isPaid() || $transaction->shipping_status === 'dibatalkan';
+                                                $updateReason = $transaction->isPaid()
+                                                    ? 'Update status pengiriman'
+                                                    : 'Aktif setelah pembayaran settlement. Gunakan halaman detail untuk pembatalan.';
+                                            @endphp
+                                            <span class="d-inline-block" @if(!$canUpdateShipping) tabindex="0" data-toggle="tooltip" title="{{ $updateReason }}" @endif>
+                                                <button type="button"
+                                                    class="btn btn-sm btn-outline-dark js-update-shipping"
+                                                    data-id="{{ $transaction->id }}"
+                                                    data-order="{{ $transaction->order_id }}"
+                                                    data-status="{{ $transaction->shipping_status ?? ($transaction->isPaid() ? 'diproses' : '') }}"
+                                                    data-resi="{{ $transaction->shipping_resi ?? '' }}"
+                                                    data-paid="{{ $transaction->isPaid() ? '1' : '0' }}"
+                                                    data-update-url="{{ route('admin.transactions.shipping.update', $transaction) }}"
+                                                    {{ !$canUpdateShipping ? 'disabled style=pointer-events:none;' : '' }}
+                                                    @if($canUpdateShipping) title="{{ $updateReason }}" @endif>
+                                                    <i class="fas fa-shipping-fast"></i> Update
+                                                </button>
+                                            </span>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
@@ -177,6 +192,7 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    if (window.jQuery && $.fn.tooltip) { $('[data-toggle="tooltip"]').tooltip(); }
     var modal = $('#shippingModal');
     var form = document.getElementById('shippingForm');
     var statusSelect = document.getElementById('shipping_status');

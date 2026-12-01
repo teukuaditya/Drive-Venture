@@ -172,8 +172,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     /* Transaksi, Detail Transaksi, Cart — read-only (index).
        CartController/Sub-controller lain tidak punya method/grid aksi. */
     Route::resource('transactions', TransactionController::class)->only(['index']);
+    Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
     Route::patch('transactions/{transaction}/shipping', [TransactionController::class, 'updateShipping'])->name('transactions.shipping.update');
-    Route::resource('transactions-details', TransactionDetailController::class)->only(['index']);
+    Route::redirect('transactions-details', '/admin/transactions')->name('transactions-details.index');
     Route::resource('carts', CartController::class)->only(['index']);
 
     /* User — modal CRUD di halaman index (create/show/edit tidak dipakai) */

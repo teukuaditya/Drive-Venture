@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
+use App\Models\TransactionStatusLog;
 use App\Support\AddressFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,6 +82,11 @@ class CheckoutController extends Controller
             }
 
             $productIds = collect($items)->pluck('id')->unique()->values()->all();
+            $cartItems = Cart::where('user_id', Auth::id())
+                ->whereIn('product_id', $productIds)
+                ->get();
+
+            $address = AddressFormatter::parse(Auth::user()->address);
 
             // 3. SIMPAN TRANSAKSI + DETAIL + UPDATE STOK (DALAM DB TRANSACTION)
             DB::beginTransaction();
@@ -103,6 +109,7 @@ class CheckoutController extends Controller
 
                 if (! $productId || $qty <= 0) {
                     DB::rollBack();
+
                     return response()->json([
                         'success' => false,
                         'message' => 'Data item tidak valid.',
@@ -114,6 +121,7 @@ class CheckoutController extends Controller
 
                 if (! $product) {
                     DB::rollBack();
+
                     return response()->json([
                         'success' => false,
                         'message' => "Produk dengan ID {$productId} tidak ditemukan.",
@@ -122,6 +130,7 @@ class CheckoutController extends Controller
 
                 if ($product->stock < $qty) {
                     DB::rollBack();
+
                     return response()->json([
                         'success' => false,
                         'message' => "Stok untuk produk '{$product->title}' tidak mencukupi. Sisa stok: {$product->stock}",
@@ -132,7 +141,20 @@ class CheckoutController extends Controller
                 $price = (int) $product->price;
                 $grossAmount += $price * $qty;
 
-                $lines[] = ['product' => $product, 'qty' => $qty, 'price' => $price];
+                $requestedSize = $item['size'] ?? $item['product_size'] ?? null;
+                $cartMatch = $cartItems->first(function ($c) use ($productId, $requestedSize) {
+                    if ((int) $c->product_id !== (int) $productId) {
+                        return false;
+                    }
+                    if ($requestedSize !== null && $requestedSize !== '') {
+                        return (string) $c->size === (string) $requestedSize;
+                    }
+
+                    return true;
+                });
+                $variant = $cartMatch?->size ?? ($requestedSize ?: null);
+
+                $lines[] = ['product' => $product, 'qty' => $qty, 'price' => $price, 'variant' => $variant];
             }
 
             // 2. GROSS AMOUNT dihitung server-side (item DB + ongkir dari quote tersimpan)
@@ -151,6 +173,7 @@ class CheckoutController extends Controller
                 }
                 if (! $quoteOk) {
                     DB::rollBack();
+
                     return response()->json([
                         'success' => false,
                         'message' => 'Quote ongkir tidak valid/kadaluarsa. Silakan pilih layanan pengiriman lagi.',
@@ -163,9 +186,10 @@ class CheckoutController extends Controller
             $minOrder = (int) Setting::getValue('min_order_amount', 0);
             if ($minOrder > 0 && $storedGross < $minOrder) {
                 DB::rollBack();
+
                 return response()->json([
                     'success' => false,
-                    'message' => 'Minimum pembelian adalah Rp ' . number_format($minOrder, 0, ',', '.') . '.',
+                    'message' => 'Minimum pembelian adalah Rp '.number_format($minOrder, 0, ',', '.').'.',
                 ], 422);
             }
 
@@ -173,12 +197,24 @@ class CheckoutController extends Controller
                 'order_id' => $request->order_id,
                 'user_id' => Auth::id(),
                 'gross_amount' => $storedGross,
+                'subtotal_items' => $grossAmount,
+                'shipping_cost' => $shippingCost,
+                'discount' => 0,
+                'service_fee' => 0,
+                'grand_total' => $storedGross,
+                'is_cost_estimated' => false,
                 'payment_type' => $this->normalizePaymentType($request->payment_type),
                 // Status selalu dimulai dari "pending" — PERUBAHAN hanya boleh
                 // dilakukan webhook Midtrans yang tervarifikasi (temuan audit K1)
                 'transaction_status' => 'pending',
                 'transaction_time' => now(),
                 'customer_name' => $request->customer_name,
+                'recipient_name' => $address['recipient_name'] ?? $request->customer_name,
+                'recipient_phone' => $address['recipient_phone'] ?? null,
+                'shipping_address' => $address['street_address'] ?? null,
+                'shipping_city' => $address['destination_name'] ?? null,
+                'shipping_province' => null,
+                'shipping_postal_code' => null,
                 'courier' => $this->normalizeCourier($courier),
                 'courier_service' => $courierService !== '' ? strtoupper($courierService) : $request->courier_service,
                 'snap_token' => $request->snap_token,
@@ -194,10 +230,23 @@ class CheckoutController extends Controller
                 $product = $line['product'];
                 $qty = $line['qty'];
                 $price = $line['price'];
+                $image = $product->getRawOriginal('image') ?? $product->image;
+                if (is_array($image)) {
+                    $image = $image[0] ?? null;
+                }
+                if (is_string($image)) {
+                    $decoded = json_decode($image, true);
+                    if (is_array($decoded)) {
+                        $image = $decoded[0] ?? null;
+                    }
+                }
 
                 TransactionDetail::create([
                     'transaction_id' => $transaction->id,
                     'product_id' => $product->id,
+                    'product_name' => $product->title ?? 'Produk dihapus',
+                    'product_image' => is_string($image) ? $image : null,
+                    'variant' => $line['variant'] ?: null,
                     'quantity' => $qty,
                     'price' => $price,
                     'subtotal' => $qty * $price,
@@ -205,6 +254,23 @@ class CheckoutController extends Controller
 
                 $product->decrement('stock', $qty);
             }
+
+            TransactionStatusLog::create([
+                'transaction_id' => $transaction->id,
+                'type' => 'payment',
+                'old_status' => null,
+                'new_status' => 'pending',
+                'actor' => 'system',
+                'note' => 'Transaksi dibuat saat checkout.',
+            ]);
+            TransactionStatusLog::create([
+                'transaction_id' => $transaction->id,
+                'type' => 'shipping',
+                'old_status' => null,
+                'new_status' => $transaction->shipping_status,
+                'actor' => 'system',
+                'note' => 'Status pengiriman awal (menunggu pembayaran).',
+            ]);
 
             DB::commit();
             session()->forget('checkout_shipping_quote');

@@ -20,16 +20,16 @@
 @endpush
 
 @section('content')
-<div class="mb-4">
+<div class="container-fluid">
     <div class="adm-page-header">
         <div>
+            <div class="adm-page-header__eyebrow"><i class="fas fa-star"></i> Review Management</div>
             <h1 class="adm-page-header__title">Reviews</h1>
-            <p class="adm-page-header__subtitle">Kelola ulasan pembeli dan balasan admin.</p>
+            <p class="adm-page-header__sub">Kelola ulasan pembeli dan balasan admin.</p>
         </div>
     </div>
-</div>
 
-<div class="adm-table-card">
+    <div class="adm-table-card">
     <div class="adm-table-card__header">
         <div class="adm-table-card__title">
             <div class="adm-table-card__title-icon"><i class="fas fa-star"></i></div>
@@ -83,7 +83,7 @@
                                 @if(count($imgs))
                                     <div class="adm-rv-media">
                                         @foreach(array_slice($imgs, 0, 3) as $img)
-                                            <a href="{{ asset('storage/reviews/' . $img) }}" target="_blank"><img src="{{ asset('storage/reviews/' . $img) }}" alt="media"></a>
+                                            <a href="{{ asset('storage/reviews/' . $img) }}" class="js-rv-preview" data-src="{{ asset('storage/reviews/' . $img) }}"><img src="{{ asset('storage/reviews/' . $img) }}" alt="media"></a>
                                         @endforeach
                                         @if(count($imgs) > 3)
                                             <span class="adm-text-sm align-self-center">+{{ count($imgs)-3 }}</span>
@@ -150,6 +150,19 @@
         </div>
     </div>
 </div>
+
+{{-- Image Preview Modal --}}
+<div class="modal fade" id="reviewImageModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content" style="background:transparent;border:0;box-shadow:none;">
+            <div class="modal-body p-0 text-center position-relative">
+                <button type="button" class="btn btn-light" data-dismiss="modal" aria-label="Tutup" style="position:absolute;top:-14px;right:-14px;z-index:2;width:38px;height:38px;border-radius:50%;padding:0;font-size:22px;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.2);">&times;</button>
+                <img id="reviewImageModalImg" src="" alt="Preview ulasan" style="max-width:100%;max-height:80vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);background:#0f172a;">
+            </div>
+        </div>
+    </div>
+</div>
+</div>
 @endsection
 
 @push('scripts')
@@ -166,6 +179,17 @@ $(function () {
         $('#replyCustomer').text(btn.data('customer') || '-');
         $('#replyProduct').text(btn.data('product') || '-');
         modal.modal('show');
+    });
+
+    $(document).on('click', '.js-rv-preview', function (e) {
+        e.preventDefault();
+        var src = $(this).data('src') || $(this).attr('href');
+        if (!src) return;
+        $('#reviewImageModalImg').attr('src', src);
+        $('#reviewImageModal').modal('show');
+    });
+    $('#reviewImageModal').on('hidden.bs.modal', function () {
+        $('#reviewImageModalImg').attr('src', '');
     });
 });
 </script>

@@ -35,10 +35,11 @@ class AdminCrudTest extends TestCase
             '/admin/users',
             '/admin/carts',
             '/admin/transactions',
-            '/admin/transactions-details',
         ] as $u) {
             $this->get($u)->assertOk();
         }
+
+        $this->get('/admin/transactions-details')->assertRedirect('/admin/transactions');
     }
 
     public function test_crud_kategori_store_update_destroy(): void
