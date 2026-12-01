@@ -31,7 +31,19 @@
                                     <span class="chat-list__time">{{ $c->last_message_at?->format('d/m H:i') }}</span>
                                 </div>
                                 <div class="chat-list__bottom">
-                                    <span class="chat-list__preview">{{ \Illuminate\Support\Str::limit($c->last_message_preview ?? 'Belum ada pesan', 45) }}</span>
+                                    @php
+                                        $prev = $c->last_message_preview ?? 'Belum ada pesan';
+                                        $isPhotoPrev = in_array($prev, ['Foto', '[Gambar]']);
+                                        $lastMsg = $c->latestMessage;
+                                        $lastIsMine = $lastMsg ? (bool) $lastMsg->is_admin : false;
+                                        $lastIsRead = $lastIsMine && $lastMsg && $c->user_last_read_at && $lastMsg->created_at && $lastMsg->created_at->lte($c->user_last_read_at);
+                                    @endphp
+                                    <span class="chat-list__preview">
+                                        @if($lastIsMine)
+                                            <span class="chat-list__tick {{ $lastIsRead ? 'is-read' : '' }}"><svg width="14" height="10" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                        @endif
+                                        @if($isPhotoPrev)<i class="fas fa-camera" style="margin-right:4px;font-size:11px;flex:0 0 auto;"></i><span style="overflow:hidden;text-overflow:ellipsis;">Foto</span>@else<span style="overflow:hidden;text-overflow:ellipsis;">{{ \Illuminate\Support\Str::limit($prev, 45) }}</span>@endif
+                                    </span>
                                     @if(($c->unread_count ?? 0) > 0)
                                         <span class="chat-list__badge">{{ $c->unread_count }}</span>
                                     @endif
@@ -76,7 +88,7 @@
                             @if($dateLabel)
                                 <div class="chat-date" data-date="{{ $dateKey }}"><span>{{ $dateLabel }}</span></div>
                             @endif
-                            <div class="chat-msg {{ $m->is_admin ? 'is-me' : 'is-user' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}">
+                            <div class="chat-msg {{ $m->is_admin ? 'is-me' : 'is-user' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}" data-created-at="{{ $m->created_at?->toIso8601String() }}">
                                 <div class="chat-msg__bubble">
                                     @if($m->image_path)
                                         <a href="{{ $m->image_url }}" target="_blank" class="chat-msg__image-link">
@@ -86,7 +98,16 @@
                                     @if($m->body)
                                         <div class="chat-msg__text">{!! nl2br(e($m->body)) !!}</div>
                                     @endif
-                                    <div class="chat-msg__meta">{{ $m->is_admin ? 'Admin' : ($m->sender?->name ?? 'User') }} · {{ $m->created_at?->format('H:i') }}</div>
+                                    @php
+                                        $isMineMsg = (bool) $m->is_admin;
+                                        $isReadMsg = $isMineMsg && $selected && $selected->user_last_read_at && $m->created_at && $m->created_at->lte($selected->user_last_read_at);
+                                    @endphp
+                                    <div class="chat-msg__meta">
+                                        {{ $m->is_admin ? 'Admin' : ($m->sender?->name ?? 'User') }} · {{ $m->created_at?->format('H:i') }}
+                                        @if($isMineMsg)
+                                            <span class="chat-ticks {{ $isReadMsg ? 'is-read' : '' }}" aria-label="{{ $isReadMsg ? 'Dibaca' : 'Terkirim' }}"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         @empty
@@ -151,7 +172,9 @@
 .chat-list__top, .chat-list__bottom { display:flex; justify-content:space-between; gap:8px; align-items:center; }
 .chat-list__name { font-size:14px; color:#111827; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .chat-list__time { font-size:11px; color:#94A3B8; white-space:nowrap; }
-.chat-list__preview { font-size:12px; color:#64748B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.chat-list__preview { font-size:12px; color:#64748B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px; }
+.chat-list__tick{display:inline-flex;flex:0 0 auto;color:#8696a0;}
+.chat-list__tick.is-read{color:#53bdeb;}
 .chat-list__badge { background:#EF4444; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; padding:0 6px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; }
 .chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .chat-theme-toggle:hover{background:#F3F4F6;}
@@ -168,10 +191,13 @@
 #chatLayout[data-chat-theme="dark"] .chat-msg.is-user .chat-msg__bubble{background:#202c33;color:#e9edef;border-color:#202c33;}
 #chatLayout[data-chat-theme="dark"] .chat-msg.is-me .chat-msg__bubble{background:#005c4b;color:#e9edef;}
 #chatLayout[data-chat-theme="dark"] .chat-date span{background:rgba(32,44,51,.92);color:#d1d7db;}
-#chatLayout[data-chat-theme="dark"] .chat-compose{background:#111827;border-top-color:#1f2937;}
-#chatLayout[data-chat-theme="dark"] .chat-compose__input{background:#202c33 !important;color:#e9edef !important;-webkit-text-fill-color:#e9edef !important;caret-color:#e9edef;border-color:#374151 !important;}
-#chatLayout[data-chat-theme="dark"] .chat-compose__input::placeholder{color:#8696a0 !important;-webkit-text-fill-color:#8696a0 !important;}
-#chatLayout[data-chat-theme="dark"] .chat-compose__attach{background:#202c33;color:#e9edef;}
+#chatLayout[data-chat-theme="dark"] .chat-compose{background:#111827 !important;border-top-color:#1f2937 !important;}
+#chatLayout[data-chat-theme="dark"] .chat-compose__input,
+#chatLayout[data-chat-theme="dark"] textarea.chat-compose__input{background:#202c33 !important;background-color:#202c33 !important;color:#e9edef !important;-webkit-text-fill-color:#e9edef !important;caret-color:#e9edef;border-color:#374151 !important;}
+#chatLayout[data-chat-theme="dark"] .chat-compose__input::placeholder{color:#8696a0 !important;-webkit-text-fill-color:#8696a0 !important;opacity:1;}
+#chatLayout[data-chat-theme="dark"] .chat-compose__input:focus{border-color:#00a884 !important;box-shadow:0 0 0 3px rgba(0,168,132,.15) !important;background:#202c33 !important;background-color:#202c33 !important;color:#e9edef !important;}
+#chatLayout[data-chat-theme="dark"] .chat-compose__attach{background:#202c33;color:#e9edef;border:none;}
+#chatLayout[data-chat-theme="dark"] .chat-compose__attach:hover{background:#374151;}
 #chatLayout[data-chat-theme="dark"] .chat-compose__send{background:#00a884;color:#111b21;}
 #chatLayout[data-chat-theme="dark"] .chat-empty{color:#8696a0;}
 #chatLayout[data-chat-theme="dark"] .chat-empty i{color:#374151;}
@@ -199,6 +225,8 @@
 .chat-msg__text { font-size:14px; line-height:1.6; word-break:break-word; }
 .chat-msg__meta { margin-top:8px; font-size:11px; opacity:.72; }
 .chat-msg.is-me .chat-msg__meta { text-align:right; }
+.chat-ticks{display:inline-flex;vertical-align:middle;margin-left:4px;color:#8696a0;opacity:.9;}
+.chat-ticks.is-read{color:#53bdeb;opacity:1;}
 .chat-msg__image-link { display:block; margin-bottom:8px; }
 .chat-msg__image { max-width:100%; max-height:260px; border-radius:12px; display:block; object-fit:cover; }
 .chat-empty { height:100%; min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#9CA3AF; text-align:center; }
@@ -278,9 +306,11 @@
         wrap.className = 'chat-msg ' + (m.is_mine ? 'is-me' : 'is-user');
         wrap.dataset.id = m.id;
         wrap.dataset.date = m.date_key || '';
+        wrap.dataset.createdAt = m.created_at_iso || '';
         var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank" class="chat-msg__image-link"><img src="'+esc(m.image_url)+'" alt="Image" class="chat-msg__image"></a>' : '';
         var body = m.body ? '<div class="chat-msg__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
-        wrap.innerHTML = '<div class="chat-msg__bubble">'+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+'</div></div>';
+        var ticks = m.is_mine ? '<span class="chat-ticks '+(m.is_read?'is-read':'')+'" aria-label="'+(m.is_read?'Dibaca':'Terkirim')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
+        wrap.innerHTML = '<div class="chat-msg__bubble">'+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+' '+ticks+'</div></div>';
         messagesEl.appendChild(wrap);
         lastId = Math.max(lastId, parseInt(m.id, 10) || 0);
     }
@@ -368,10 +398,22 @@
             .finally(function(){ sendBtn.disabled=false; bodyInput.focus(); });
     });
 
+    function updateReadTicks(userLastReadAt) {
+        if (!userLastReadAt) return;
+        var readTs = Date.parse(userLastReadAt);
+        if (isNaN(readTs)) return;
+        messagesEl.querySelectorAll('.chat-msg.is-me[data-created-at]').forEach(function (el) {
+            var ts = Date.parse(el.getAttribute('data-created-at'));
+            var tick = el.querySelector('.chat-ticks');
+            if (tick && !isNaN(ts) && ts <= readTs) tick.classList.add('is-read');
+        });
+    }
+
     function poll() {
         fetch(fetchUrl + '?after=' + lastId, { headers:{'Accept':'application/json'} })
             .then(function(r){ return r.json(); })
             .then(function(data){
+                if (data.conversation && data.conversation.user_last_read_at) updateReadTicks(data.conversation.user_last_read_at);
                 if (data.messages && data.messages.length) {
                     var nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
                     data.messages.forEach(renderMessage);
@@ -416,6 +458,7 @@
                 } else {
                     messagesEl.innerHTML = '<div class="chat-empty" id="chatEmpty"><i class="fas fa-comments"></i><p>Belum ada pesan dalam percakapan ini.</p></div>';
                 }
+                if (data.conversation && data.conversation.user_last_read_at) updateReadTicks(data.conversation.user_last_read_at);
                 scrollBottom();
             }).catch(function () {
                 messagesEl.innerHTML = '<div class="chat-empty" id="chatEmpty"><i class="fas fa-exclamation-circle"></i><p>Gagal memuat pesan.</p></div>';
@@ -462,10 +505,13 @@
     listEl.innerHTML = items.map(function(c){
       var active = selectedId && parseInt(c.id,10)===parseInt(selectedId,10);
       var badge = c.unread_count>0 ? '<span class="chat-list__badge">'+esc(c.unread_count)+'</span>' : '';
+      var isPhoto = c.preview === 'Foto' || c.preview === '[Gambar]';
+      var tick = c.last_is_mine ? '<span class="chat-list__tick '+(c.last_is_read?'is-read':'')+'"><svg width="14" height="10" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
+      var prevHtml = isPhoto ? '<i class="fas fa-camera" style="margin-right:4px;font-size:11px;flex:0 0 auto;"></i><span style="overflow:hidden;text-overflow:ellipsis;">Foto</span>' : '<span style="overflow:hidden;text-overflow:ellipsis;">'+esc(c.preview||'')+'</span>';
       return '<a href="'+esc(c.url)+'" data-conv-id="'+esc(c.id)+'" class="chat-list__item '+(active?'is-active':'')+'">'
         +'<div class="chat-list__avatar">'+esc(c.initial)+'</div>'
         +'<div class="chat-list__body"><div class="chat-list__top"><strong class="chat-list__name">'+esc(c.name)+'</strong><span class="chat-list__time">'+esc(c.time||'')+'</span></div>'
-        +'<div class="chat-list__bottom"><span class="chat-list__preview">'+esc(c.preview||'')+'</span>'+badge+'</div></div></a>';
+        +'<div class="chat-list__bottom"><span class="chat-list__preview">'+tick+prevHtml+'</span>'+badge+'</div></div></a>';
     }).join('');
   }
   function poll(){

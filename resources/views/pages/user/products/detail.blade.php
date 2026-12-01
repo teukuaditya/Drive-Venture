@@ -240,6 +240,25 @@
                                         </div>
                                     @endif
 
+                                    @if (auth()->check() && auth()->user()->role === 'admin')
+                                        <div class="m-t-10">
+                                            <button type="button" class="btn btn-link btn-sm pl-0 js-admin-reply-toggle" data-target="adminReplyForm-{{ $rv->id }}" style="color:#6366f1;font-weight:600;text-decoration:none;">
+                                                <i class="fa fa-reply"></i> {{ !empty($rv->admin_reply) ? 'Edit Balasan' : 'Balas' }}
+                                            </button>
+                                            <div id="adminReplyForm-{{ $rv->id }}" class="pdp-admin-reply-form" style="display:none;margin-top:8px;">
+                                                <form action="{{ route('admin.reviews.reply', $rv->id) }}" method="POST">
+                                                    @csrf
+                                                    <textarea name="admin_reply" rows="3" class="w-full stext-107 cl6 bor8 p-all-12 pdp-textarea" placeholder="Tulis balasan admin..." style="font-size:13px;">{{ $rv->admin_reply }}</textarea>
+                                                    <div class="flex-w m-t-8" style="gap:8px;">
+                                                        <button type="submit" class="flex-c-m stext-101 cl0 bg1 bor1 hov-btn1 p-lr-15" style="height:36px;border-radius:8px;font-size:12px;">Simpan Balasan</button>
+                                                        <button type="button" class="flex-c-m stext-101 cl2 bg0 bor1 p-lr-15 js-admin-reply-cancel" data-target="adminReplyForm-{{ $rv->id }}" style="height:36px;border-radius:8px;font-size:12px;border:1px solid #d1d5db;background:#fff;color:#374151;">Batal</button>
+                                                    </div>
+                                                    <div class="stext-107 cl6" style="font-size:11px;margin-top:6px;">Kosongkan dan simpan untuk menghapus balasan.</div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endif
+
                                     @if (auth()->check() && auth()->id() === $rv->user_id)
                                         <div class="p-t-10">
                                             <small class="stext-101 cl6">
@@ -686,6 +705,28 @@
                     });
                 });
             }
+
+            // Admin inline reply toggle
+            document.querySelectorAll('.js-admin-reply-toggle').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id = btn.getAttribute('data-target');
+                    var el = id ? document.getElementById(id) : null;
+                    if (!el) return;
+                    var open = el.style.display !== 'none';
+                    el.style.display = open ? 'none' : 'block';
+                    if (!open) {
+                        var ta = el.querySelector('textarea');
+                        if (ta) ta.focus();
+                    }
+                });
+            });
+            document.querySelectorAll('.js-admin-reply-cancel').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id = btn.getAttribute('data-target');
+                    var el = id ? document.getElementById(id) : null;
+                    if (el) el.style.display = 'none';
+                });
+            });
         });
     </script>
 @endpush

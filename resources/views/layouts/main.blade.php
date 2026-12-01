@@ -205,6 +205,14 @@
     {{-- JS/CSS per-halaman dimuat lewat slot ini --}}
     @stack('scripts')
 
+    @unless(request()->routeIs('user.chat.*'))
+        @if(auth()->check() && auth()->user()->role === 'admin')
+            @include('layouts.partials.chat-widget-admin')
+        @else
+            @include('layouts.partials.chat-widget')
+        @endif
+    @endunless
+
     @auth
     <style>
     .wa-popups{position:fixed;top:20px;right:20px;z-index:12000;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 24px));}

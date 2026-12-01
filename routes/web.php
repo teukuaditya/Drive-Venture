@@ -131,8 +131,9 @@ Route::prefix('user')->name('user.')->group(function () {
         // Chat
         Route::prefix('chat')->name('chat.')->group(function () {
             Route::get('/', [UserChatController::class, 'index'])->name('index');
-            Route::get('/fetch', [UserChatController::class, 'fetch'])->name('fetch');
-            Route::post('/', [UserChatController::class, 'store'])->name('store');
+            Route::get('/fetch', [UserChatController::class, 'fetch'])->middleware('throttle:chat-poll')->name('fetch');
+            Route::get('/unread', [UserChatController::class, 'unread'])->middleware('throttle:chat-poll')->name('unread');
+            Route::post('/', [UserChatController::class, 'store'])->middleware('throttle:chat-send')->name('store');
         });
 
         Route::post('/notifications/read', [UserNotificationController::class, 'markRead'])->name('notifications.read');
@@ -155,9 +156,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
 
     Route::get('chats', [AdminChatController::class, 'index'])->name('chats.index');
-    Route::get('chats/list', [AdminChatController::class, 'list'])->name('chats.list');
-    Route::get('chats/{conversation}/fetch', [AdminChatController::class, 'fetch'])->name('chats.fetch');
-    Route::post('chats/{conversation}', [AdminChatController::class, 'store'])->name('chats.store');
+    Route::get('chats/list', [AdminChatController::class, 'list'])->middleware('throttle:chat-poll')->name('chats.list');
+    Route::get('chats/{conversation}/fetch', [AdminChatController::class, 'fetch'])->middleware('throttle:chat-poll')->name('chats.fetch');
+    Route::post('chats/{conversation}', [AdminChatController::class, 'store'])->middleware('throttle:chat-send')->name('chats.store');
     Route::get('notifications/popup', [AdminNotificationController::class, 'popup'])->name('notifications.popup');
 
     Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');

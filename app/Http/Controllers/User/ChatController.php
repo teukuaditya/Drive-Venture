@@ -42,7 +42,11 @@ class ChatController extends Controller
         $conversation->update(['user_last_read_at' => now()]);
 
         return response()->json([
-            'messages' => $messages->map(fn ($m) => $this->serializeMessage($m, Auth::id())),
+            'conversation' => [
+                'admin_last_read_at' => optional($conversation->admin_last_read_at)->toIso8601String(),
+                'user_last_read_at' => optional($conversation->user_last_read_at)->toIso8601String(),
+            ],
+            'messages' => $messages->map(fn ($m) => $this->serializeMessage($m, Auth::id(), $conversation)),
         ]);
     }
 
@@ -69,7 +73,7 @@ class ChatController extends Controller
             'image_path' => $imagePath,
         ]);
 
-        $preview = $body !== '' ? $body : '[Gambar]';
+        $preview = $body !== '' ? $body : 'Foto';
         $conversation->update([
             'last_message_at' => now(),
             'last_message_preview' => mb_substr($preview, 0, 255),
@@ -97,7 +101,7 @@ class ChatController extends Controller
         $message->load('sender:id,name,role');
 
         return response()->json([
-            'message' => $this->serializeMessage($message, Auth::id()),
+            'message' => $this->serializeMessage($message, Auth::id(), $conversation),
         ], 201);
     }
 
@@ -106,20 +110,41 @@ class ChatController extends Controller
         return Conversation::firstOrCreate(['user_id' => Auth::id()]);
     }
 
-    private function serializeMessage(Message $m, int $authId): array
+    private function serializeMessage(Message $m, int $authId, ?Conversation $conversation = null): array
     {
         $created = $m->created_at;
+        $isMine = (int) $m->sender_id === $authId;
+        $isRead = false;
+        if ($isMine && $conversation) {
+            $readAt = $m->is_admin ? $conversation->user_last_read_at : $conversation->admin_last_read_at;
+            $isRead = $readAt && $created && $created->lte($readAt);
+        }
         return [
             'id' => $m->id,
             'body' => $m->body,
             'image_url' => $m->image_url,
             'is_admin' => (bool) $m->is_admin,
-            'is_mine' => (int) $m->sender_id === $authId,
+            'is_mine' => $isMine,
+            'is_read' => (bool) $isRead,
             'sender_name' => $m->is_admin ? 'Admin' : ($m->sender?->name ?? 'You'),
             'created_at' => $created?->format('H:i'),
+            'created_at_iso' => $created?->toIso8601String(),
             'date_key' => $created?->format('Y-m-d'),
             'date_label' => $this->dateLabel($created),
         ];
+    }
+
+    public function unread(Request $request)
+    {
+        $conversation = Conversation::where('user_id', Auth::id())->first();
+        if (! $conversation) {
+            return response()->json(['unread' => 0]);
+        }
+        $unread = $conversation->messages()
+            ->where('is_admin', true)
+            ->when($conversation->user_last_read_at, fn ($q) => $q->where('created_at', '>', $conversation->user_last_read_at))
+            ->count();
+        return response()->json(['unread' => $unread]);
     }
 
     private function dateLabel($date): ?string

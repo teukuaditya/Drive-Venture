@@ -13,7 +13,7 @@ class ChatController extends Controller
 {
     public function index(Request $request)
     {
-        $conversations = Conversation::with('user:id,name,email')
+        $conversations = Conversation::with(['user:id,name,email', 'latestMessage'])
             ->withCount(['messages as unread_count' => function ($q) {
                 $q->where('is_admin', false)
                   ->where(function ($qq) {
@@ -49,6 +49,7 @@ class ChatController extends Controller
 
     public function fetch(Request $request, Conversation $conversation)
     {
+        $this->authorize('view', $conversation);
         $afterId = (int) $request->query('after', 0);
         $messages = $conversation->messages()
             ->with('sender:id,name,role')
@@ -65,13 +66,16 @@ class ChatController extends Controller
                 'id' => $conversation->id,
                 'name' => $conversation->user->name ?? 'User',
                 'email' => $conversation->user->email ?? '',
+                'admin_last_read_at' => optional($conversation->admin_last_read_at)->toIso8601String(),
+                'user_last_read_at' => optional($conversation->user_last_read_at)->toIso8601String(),
             ],
-            'messages' => $messages->map(fn ($m) => $this->serializeMessage($m, Auth::id())),
+            'messages' => $messages->map(fn ($m) => $this->serializeMessage($m, Auth::id(), $conversation)),
         ]);
     }
 
     public function store(Request $request, Conversation $conversation)
     {
+        $this->authorize('respond', $conversation);
         $request->validate([
             'body' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
@@ -92,7 +96,7 @@ class ChatController extends Controller
             'image_path' => $imagePath,
         ]);
 
-        $preview = $body !== '' ? $body : '[Gambar]';
+        $preview = $body !== '' ? $body : 'Foto';
         $conversation->update([
             'last_message_at' => now(),
             'last_message_preview' => mb_substr($preview, 0, 255),
@@ -122,28 +126,37 @@ class ChatController extends Controller
         $message->load('sender:id,name,role');
 
         return response()->json([
-            'message' => $this->serializeMessage($message, Auth::id()),
+            'message' => $this->serializeMessage($message, Auth::id(), $conversation),
         ], 201);
     }
 
     public function list(Request $request)
     {
-        $conversations = Conversation::with('user:id,name,email')
+        $conversations = Conversation::with(['user:id,name,email', 'latestMessage'])
+            ->withCount(['messages as unread_count' => function ($q) {
+                $q->where('is_admin', false)
+                  ->where(function ($qq) {
+                      $qq->whereNull('conversations.admin_last_read_at')
+                         ->orWhereColumn('messages.created_at', '>', 'conversations.admin_last_read_at');
+                  });
+            }])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
             ->get()
             ->map(function ($c) {
-                $unread = $c->messages()
-                    ->where('is_admin', false)
-                    ->when($c->admin_last_read_at, fn ($q) => $q->where('created_at', '>', $c->admin_last_read_at))
-                    ->count();
+                $last = $c->latestMessage;
+                $lastIsMine = $last ? (bool) $last->is_admin : false;
+                $lastIsRead = $lastIsMine && $last && $c->user_last_read_at && $last->created_at && $last->created_at->lte($c->user_last_read_at);
                 return [
                     'id' => $c->id,
                     'name' => $c->user->name ?? 'User',
+                    'email' => $c->user->email ?? '',
                     'initial' => strtoupper(substr($c->user->name ?? 'U', 0, 1)),
                     'preview' => \Illuminate\Support\Str::limit($c->last_message_preview ?? 'Belum ada pesan', 45),
                     'time' => $c->last_message_at?->format('d/m H:i'),
-                    'unread_count' => $unread,
+                    'unread_count' => (int) ($c->unread_count ?? 0),
+                    'last_is_mine' => $lastIsMine,
+                    'last_is_read' => (bool) $lastIsRead,
                     'url' => route('admin.chats.index', ['conversation' => $c->id]),
                 ];
             });
@@ -151,17 +164,25 @@ class ChatController extends Controller
         return response()->json(['conversations' => $conversations]);
     }
 
-    private function serializeMessage(Message $m, int $authId): array
+    private function serializeMessage(Message $m, int $authId, ?Conversation $conversation = null): array
     {
         $created = $m->created_at;
+        $isMine = (int) $m->sender_id === $authId;
+        $isRead = false;
+        if ($isMine && $conversation) {
+            $readAt = $m->is_admin ? $conversation->user_last_read_at : $conversation->admin_last_read_at;
+            $isRead = $readAt && $created && $created->lte($readAt);
+        }
         return [
             'id' => $m->id,
             'body' => $m->body,
             'image_url' => $m->image_url,
             'is_admin' => (bool) $m->is_admin,
-            'is_mine' => (int) $m->sender_id === $authId,
+            'is_mine' => $isMine,
+            'is_read' => (bool) $isRead,
             'sender_name' => $m->is_admin ? 'Admin' : ($m->sender?->name ?? 'User'),
             'created_at' => $created?->format('H:i'),
+            'created_at_iso' => $created?->toIso8601String(),
             'date_key' => $created?->format('Y-m-d'),
             'date_label' => $this->dateLabel($created),
         ];

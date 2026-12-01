@@ -39,7 +39,7 @@
                             @if($dateLabel)
                                 <div class="chat-date" data-date="{{ $dateKey }}"><span>{{ $dateLabel }}</span></div>
                             @endif
-                            <div class="chat-msg {{ $m->is_admin ? 'is-admin' : 'is-me' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}">
+                            <div class="chat-msg {{ $m->is_admin ? 'is-admin' : 'is-me' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}" data-created-at="{{ $m->created_at?->toIso8601String() }}">
                                 <div class="chat-msg__bubble">
                                     @if($m->image_path)
                                         <a href="{{ $m->image_url }}" target="_blank" class="chat-msg__image-link">
@@ -49,7 +49,16 @@
                                     @if($m->body)
                                         <div class="chat-msg__text">{!! nl2br(e($m->body)) !!}</div>
                                     @endif
-                                    <div class="chat-msg__meta">{{ $m->is_admin ? 'Admin' : 'Anda' }} · {{ $m->created_at?->format('H:i') }}</div>
+                                    @php
+                                        $isMineMsg = !$m->is_admin;
+                                        $isReadMsg = $isMineMsg && $conversation->admin_last_read_at && $m->created_at && $m->created_at->lte($conversation->admin_last_read_at);
+                                    @endphp
+                                    <div class="chat-msg__meta">
+                                        {{ $m->is_admin ? 'Admin' : 'Anda' }} · {{ $m->created_at?->format('H:i') }}
+                                        @if($isMineMsg)
+                                            <span class="chat-ticks {{ $isReadMsg ? 'is-read' : '' }}" aria-label="{{ $isReadMsg ? 'Dibaca' : 'Terkirim' }}"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         @empty
@@ -163,6 +172,8 @@
 .chat-msg__text { font-size:14px; line-height:1.6; word-break:break-word; }
 .chat-msg__meta { margin-top:8px; font-size:11px; opacity:.72; }
 .chat-msg.is-me .chat-msg__meta { text-align:right; }
+.chat-ticks{display:inline-flex;vertical-align:middle;margin-left:4px;color:#8696a0;opacity:.9;}
+.chat-ticks.is-read{color:#53bdeb;opacity:1;}
 .chat-msg__image-link { display:block; margin-bottom:8px; }
 .chat-msg__image { max-width:100%; max-height:260px; border-radius:12px; display:block; object-fit:cover; }
 .chat-empty { height:100%; min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#9CA3AF; text-align:center; }
@@ -261,9 +272,11 @@
         wrap.className = 'chat-msg ' + (m.is_admin ? 'is-admin' : 'is-me');
         wrap.dataset.id = m.id;
         wrap.dataset.date = m.date_key || '';
+        wrap.dataset.createdAt = m.created_at_iso || '';
         var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank" class="chat-msg__image-link"><img src="'+esc(m.image_url)+'" alt="Image" class="chat-msg__image"></a>' : '';
         var body = m.body ? '<div class="chat-msg__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
-        wrap.innerHTML = '<div class="chat-msg__bubble">'+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+'</div></div>';
+        var ticks = m.is_mine ? '<span class="chat-ticks '+(m.is_read?'is-read':'')+'" aria-label="'+(m.is_read?'Dibaca':'Terkirim')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
+        wrap.innerHTML = '<div class="chat-msg__bubble">'+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+' '+ticks+'</div></div>';
         messagesEl.appendChild(wrap);
         lastId = Math.max(lastId, parseInt(m.id, 10) || 0);
     }
@@ -387,10 +400,23 @@
         }).finally(function () { sendBtn.disabled = false; bodyInput.focus(); });
     });
 
+    function updateReadTicks(adminLastReadAt) {
+        if (!adminLastReadAt) return;
+        var readTs = Date.parse(adminLastReadAt);
+        if (isNaN(readTs)) return;
+        messagesEl.querySelectorAll('.chat-msg.is-me[data-created-at]').forEach(function (el) {
+            var ts = Date.parse(el.getAttribute('data-created-at'));
+            if (isNaN(ts)) return;
+            var tick = el.querySelector('.chat-ticks');
+            if (tick && ts <= readTs) tick.classList.add('is-read');
+        });
+    }
+
     function poll() {
         fetch(fetchUrl + '?after=' + lastId, { headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.json(); })
             .then(function (data) {
+                if (data.conversation && data.conversation.admin_last_read_at) updateReadTicks(data.conversation.admin_last_read_at);
                 if (data.messages && data.messages.length) {
                     var nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
                     data.messages.forEach(renderMessage);
