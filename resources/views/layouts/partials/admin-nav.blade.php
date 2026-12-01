@@ -17,7 +17,7 @@
     </a>
 
     <!-- Navigation List -->
-    <nav class="d-flex flex-column py-3 flex-grow-1" style="overflow-y: auto;">
+    <nav class="d-flex flex-column py-3 flex-grow-1 adm-nav-scroll" style="overflow-y: auto; scrollbar-width:none; -ms-overflow-style:none;">
 
         <!-- Section: Menu Utama -->
         <div class="adm-nav-heading">MENU UTAMA</div>
@@ -63,7 +63,17 @@
             <span>Cart</span>
         </a>
 
+        <a href="{{ route('admin.reviews.index') }}" class="adm-nav-link {{ Request::is('admin/reviews*') ? 'active' : '' }}">
+            <iconify-icon icon="lucide:star"></iconify-icon>
+            <span>Reviews</span>
+        </a>
+
         <div class="adm-nav-heading mt-2">SISTEM</div>
+
+        <a href="{{ route('admin.chats.index') }}" class="adm-nav-link {{ Request::is('admin/chats*') ? 'active' : '' }}">
+            <iconify-icon icon="lucide:messages-square"></iconify-icon>
+            <span>Chat</span>
+        </a>
 
         <a href="{{ route('admin.settings.index') }}" class="adm-nav-link {{ Request::is('admin/settings*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:settings"></iconify-icon>
@@ -89,3 +99,4 @@
     </div>
 
 </aside>
+<style>.adm-nav-scroll::-webkit-scrollbar{display:none;}</style>

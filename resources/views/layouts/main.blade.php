@@ -205,6 +205,49 @@
     {{-- JS/CSS per-halaman dimuat lewat slot ini --}}
     @stack('scripts')
 
+    @auth
+    <style>
+    .wa-popups{position:fixed;top:20px;right:20px;z-index:12000;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 24px));}
+    .wa-popup{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #25D366;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:14px 14px 12px;cursor:pointer;animation:waPop .2s ease-out;}
+    .wa-popup__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+    .wa-popup__title{font-size:13px;font-weight:700;color:#111827;line-height:1.3;}
+    .wa-popup__time{font-size:11px;color:#6b7280;white-space:nowrap;}
+    .wa-popup__msg{font-size:13px;color:#374151;line-height:1.45;word-break:break-word;white-space:pre-line;}
+    .wa-popup__close{border:none;background:transparent;color:#9ca3af;font-size:18px;line-height:1;padding:0 0 0 8px;cursor:pointer;}
+    @keyframes waPop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    @media (max-width:575.98px){.wa-popups{left:12px;right:12px;top:12px;width:auto;}}
+    </style>
+    <div class="wa-popups" id="waPopups"></div>
+    <script>
+    (function(){
+        var url = @json(route('user.notifications.popup'));
+        var box = document.getElementById('waPopups');
+        if(!box) return;
+        function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+        function show(n){
+            var el = document.createElement('div');
+            el.className = 'wa-popup';
+            el.innerHTML = '<div class="wa-popup__head"><div class="wa-popup__title">'+esc(n.title||'Notifikasi')+'</div><div style="display:flex;align-items:center;"><span class="wa-popup__time">'+esc(n.time||'')+'</span><button type="button" class="wa-popup__close" aria-label="Close">&times;</button></div></div>'
+                + '<div class="wa-popup__msg">'+esc(n.message||'')+'</div>';
+            el.addEventListener('click', function(e){
+                if(e.target.closest('.wa-popup__close')){ el.remove(); return; }
+                if(n.url) window.location.href = n.url;
+            });
+            box.appendChild(el);
+            setTimeout(function(){ if(el.parentNode) el.remove(); }, 7000);
+        }
+        function poll(){
+            fetch(url, {headers:{'Accept':'application/json'}})
+                .then(function(r){return r.json();})
+                .then(function(d){ (d.notifications||[]).slice().reverse().forEach(show); })
+                .catch(function(){});
+        }
+        setInterval(poll, 5000);
+        setTimeout(poll, 1500);
+    })();
+    </script>
+    @endauth
+
 </body>
 
 </html>

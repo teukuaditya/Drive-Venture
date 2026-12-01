@@ -23,6 +23,7 @@ class HomeController extends Controller
                 ->withSum(['transactionDetails as sold_count' => function ($q) {
                     $q->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
                 }], 'quantity')
+                ->withAvg('reviews', 'rating')
                 ->latest()
                 ->take(4)
                 ->get();
@@ -34,6 +35,7 @@ class HomeController extends Controller
                 ->withSum(['transactionDetails as sold_count' => function ($q) {
                     $q->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
                 }], 'quantity')
+                ->withAvg('reviews', 'rating')
                 ->orderByDesc('sold_count')
                 ->orderByDesc('id')
                 ->take(4)

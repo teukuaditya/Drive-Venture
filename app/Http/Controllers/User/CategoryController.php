@@ -27,7 +27,13 @@ class CategoryController extends Controller
 
         // Ambil produk berdasarkan kategori yang dipilih
         // with('category') mencegah N+1 pada kartu produk ($product->category)
-        $products = Product::where('category_id', $categoryId)->with('category')->get();
+        $products = Product::where('category_id', $categoryId)
+            ->with('category')
+            ->withSum(['transactionDetails as sold_count' => function ($q) {
+                $q->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
+            }], 'quantity')
+            ->withAvg('reviews', 'rating')
+            ->get();
 
         // Ambil semua kategori untuk filter
         $categories = Category::all();

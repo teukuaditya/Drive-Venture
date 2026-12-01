@@ -115,9 +115,6 @@
 
                     <div class="modal-header" style="padding: 24px 28px 18px; border-bottom: 1px solid #EEF2F7; background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
                         <div>
-                            <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#EEF2FF;color:#4F46E5;font-size:11px;font-weight:700;letter-spacing:.04em;margin-bottom:10px;">
-                                <i class="fas fa-layer-group" style="font-size:10px;"></i> CATEGORY
-                            </div>
                             <h5 class="modal-title" id="categoryModalLabel" style="font-size: 1.35rem; font-weight: 700; color: #0F172A; margin: 0;">Add Category</h5>
                             <p style="margin:6px 0 0; color:#64748B; font-size:13px;">Atur nama dan gambar kategori dengan tampilan yang rapi.</p>
                         </div>

@@ -43,7 +43,7 @@
                                     $pImg = $product ? (is_array($product->image) ? ($product->image[0] ?? null) : $product->image) : null;
                                 @endphp
                                 <tr>
-                                    <td class="adm-num adm-id">#{{ $detail->id }}</td>
+                                    <td class="adm-num adm-id" data-order="{{ $detail->id }}">#{{ $detail->id }}</td>
                                     <td>
                                         <div class="adm-text-strong adm-num">{{ $trx->order_id ?? ('#' . $detail->transaction_id) }}</div>
                                         <div class="adm-text-sm">TRX ID #{{ $detail->transaction_id }}</div>

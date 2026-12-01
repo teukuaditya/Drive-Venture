@@ -37,5 +37,9 @@ class Setting extends Model
     public static function flushCache(): void
     {
         Cache::forget('app_settings_all');
+        Cache::forget('home.products.v2.1');
+        Cache::forget('home.products.v2.0');
+        Cache::forget('home.best_sellers.1');
+        Cache::forget('home.best_sellers.0');
     }
 }

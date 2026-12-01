@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AppNotification;
+use App\Models\Conversation;
+use App\Models\Message;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class ChatController extends Controller
+{
+    public function index(Request $request)
+    {
+        $conversations = Conversation::with('user:id,name,email')
+            ->withCount(['messages as unread_count' => function ($q) {
+                $q->where('is_admin', false)
+                  ->where(function ($qq) {
+                      $qq->whereNull('conversations.admin_last_read_at')
+                         ->orWhereColumn('messages.created_at', '>', 'conversations.admin_last_read_at');
+                  });
+            }])
+            ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
+            ->get();
+
+        $selected = null;
+        $messages = collect();
+        $selectedId = $request->query('conversation');
+        if ($selectedId) {
+            $selected = Conversation::with('user:id,name,email')->find($selectedId);
+        }
+        if (! $selected && $conversations->isNotEmpty()) {
+            $selected = $conversations->first();
+        }
+        if ($selected) {
+            $messages = $selected->messages()->with('sender:id,name,role')->orderBy('id')->get();
+            $selected->update(['admin_last_read_at' => now()]);
+            // refresh unread count in list
+            $conversations = $conversations->map(function ($c) use ($selected) {
+                if ($c->id === $selected->id) $c->unread_count = 0;
+                return $c;
+            });
+        }
+
+        return view('pages.admin.chats.index', compact('conversations', 'selected', 'messages'));
+    }
+
+    public function fetch(Request $request, Conversation $conversation)
+    {
+        $afterId = (int) $request->query('after', 0);
+        $messages = $conversation->messages()
+            ->with('sender:id,name,role')
+            ->when($afterId > 0, fn ($q) => $q->where('id', '>', $afterId))
+            ->orderBy('id')
+            ->get();
+
+        $conversation->update(['admin_last_read_at' => now()]);
+
+        $conversation->loadMissing('user:id,name,email');
+
+        return response()->json([
+            'conversation' => [
+                'id' => $conversation->id,
+                'name' => $conversation->user->name ?? 'User',
+                'email' => $conversation->user->email ?? '',
+            ],
+            'messages' => $messages->map(fn ($m) => $this->serializeMessage($m, Auth::id())),
+        ]);
+    }
+
+    public function store(Request $request, Conversation $conversation)
+    {
+        $request->validate([
+            'body' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+        ]);
+
+        $body = trim((string) $request->input('body'));
+        $hasImage = $request->hasFile('image');
+        if ($body === '' && ! $hasImage) {
+            return response()->json(['message' => 'Pesan atau gambar wajib diisi.'], 422);
+        }
+
+        $imagePath = $hasImage ? $request->file('image')->store('chat-images', 'public') : null;
+
+        $message = $conversation->messages()->create([
+            'sender_id' => Auth::id(),
+            'is_admin' => true,
+            'body' => $body !== '' ? $body : null,
+            'image_path' => $imagePath,
+        ]);
+
+        $preview = $body !== '' ? $body : '[Gambar]';
+        $conversation->update([
+            'last_message_at' => now(),
+            'last_message_preview' => mb_substr($preview, 0, 255),
+            'admin_last_read_at' => now(),
+        ]);
+
+        if ($conversation->user_id) {
+            $notif = AppNotification::where('user_id', $conversation->user_id)
+                ->where('target_role', 'user')
+                ->where('type', 'chat')
+                ->whereNull('read_at')
+                ->where('data->conversation_id', $conversation->id)
+                ->first();
+            $notifData = [
+                'user_id' => $conversation->user_id,
+                'target_role' => 'user',
+                'type' => 'chat',
+                'title' => 'Pesan baru dari Admin',
+                'message' => mb_substr($preview, 0, 200),
+                'url' => route('user.chat.index'),
+                'data' => ['conversation_id' => $conversation->id, 'sender_id' => Auth::id()],
+                'read_at' => null,
+            ];
+            if ($notif) { $notif->update($notifData); } else { AppNotification::create($notifData); }
+        }
+
+        $message->load('sender:id,name,role');
+
+        return response()->json([
+            'message' => $this->serializeMessage($message, Auth::id()),
+        ], 201);
+    }
+
+    public function list(Request $request)
+    {
+        $conversations = Conversation::with('user:id,name,email')
+            ->orderByDesc('last_message_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function ($c) {
+                $unread = $c->messages()
+                    ->where('is_admin', false)
+                    ->when($c->admin_last_read_at, fn ($q) => $q->where('created_at', '>', $c->admin_last_read_at))
+                    ->count();
+                return [
+                    'id' => $c->id,
+                    'name' => $c->user->name ?? 'User',
+                    'initial' => strtoupper(substr($c->user->name ?? 'U', 0, 1)),
+                    'preview' => \Illuminate\Support\Str::limit($c->last_message_preview ?? 'Belum ada pesan', 45),
+                    'time' => $c->last_message_at?->format('d/m H:i'),
+                    'unread_count' => $unread,
+                    'url' => route('admin.chats.index', ['conversation' => $c->id]),
+                ];
+            });
+
+        return response()->json(['conversations' => $conversations]);
+    }
+
+    private function serializeMessage(Message $m, int $authId): array
+    {
+        $created = $m->created_at;
+        return [
+            'id' => $m->id,
+            'body' => $m->body,
+            'image_url' => $m->image_url,
+            'is_admin' => (bool) $m->is_admin,
+            'is_mine' => (int) $m->sender_id === $authId,
+            'sender_name' => $m->is_admin ? 'Admin' : ($m->sender?->name ?? 'User'),
+            'created_at' => $created?->format('H:i'),
+            'date_key' => $created?->format('Y-m-d'),
+            'date_label' => $this->dateLabel($created),
+        ];
+    }
+
+    private function dateLabel($date): ?string
+    {
+        if (! $date) return null;
+        $d = \Carbon\Carbon::parse($date)->startOfDay();
+        $today = now()->startOfDay();
+        if ($d->equalTo($today)) return 'Hari ini';
+        if ($d->equalTo($today->copy()->subDay())) return 'Kemarin';
+        return $d->translatedFormat('d F Y');
+    }
+}

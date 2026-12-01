@@ -80,6 +80,9 @@
                 if (window.innerWidth >= 768 && localStorage.getItem('adm_sidebar_collapsed') === '1') {
                     document.body.classList.add('adm-sidebar-collapsed');
                 }
+                if (localStorage.getItem('adm_theme') === 'dark') {
+                    document.body.classList.add('adm-dark');
+                }
             } catch (e) {}
         })();
     </script>
@@ -106,12 +109,7 @@
                 @yield('content')
             </main>
 
-            <!-- Modern Footer -->
-            <footer class="py-3 px-4 text-center border-top" style="background: #FFFFFF; border-color: rgba(226, 232, 240, 0.8) !important;">
-                <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between text-muted font-jakarta" style="font-size: 0.78rem;">
-                    <span>&copy; {{ date('Y') }} DRVN Store &bull; Admin Developer Suite</span>
-                </div>
-            </footer>
+
 
         </div>
         <!-- End of Content Wrapper -->
@@ -197,16 +195,17 @@
 
             window.admin.toast = function (msg, type) {
                 var isErr = type === 'err';
-                if (admSwalToast) {
-                    admSwalToast.fire({
-                        icon: isErr ? 'error' : 'success',
-                        title: msg,
-                        timer: isErr ? 5000 : 3200
-                    });
-                    return;
-                }
-                // Fallback
-                alert(msg);
+                try {
+                    if (window.Swal && typeof Swal.mixin === 'function') {
+                        Swal.mixin({
+                            toast: true, position: 'top-end', showConfirmButton: false,
+                            timer: isErr ? 5000 : 3200, timerProgressBar: true, showCloseButton: true,
+                            customClass: { popup: 'adm-swal-toast' }
+                        }).fire({ icon: isErr ? 'error' : 'success', title: msg });
+                        return;
+                    }
+                } catch (e) { console.error('Toast error', e); }
+                try { alert(msg); } catch (e2) {}
             };
 
             // Modern confirm helper
@@ -267,12 +266,32 @@
             });
 
             // Session flash alerts
-            @if (session('success'))
-                window.admin.toast({{ json_encode(session('success')) }}, 'ok');
-            @endif
-            @if (session('error'))
-                window.admin.toast({{ json_encode(session('error')) }}, 'err');
-            @endif
+            (function() {
+                try {
+                    @if (session('success'))
+                        if (window.Swal && typeof window.Swal.fire === 'function') {
+                            window.Swal.fire({
+                                toast: true, position: 'top-end', icon: 'success',
+                                title: {!! json_encode(session('success')) !!},
+                                showConfirmButton: false, timer: 3200, timerProgressBar: true
+                            });
+                        } else {
+                            alert({!! json_encode(session('success')) !!});
+                        }
+                    @endif
+                    @if (session('error'))
+                        if (window.Swal && typeof window.Swal.fire === 'function') {
+                            window.Swal.fire({
+                                toast: true, position: 'top-end', icon: 'error',
+                                title: {!! json_encode(session('error')) !!},
+                                showConfirmButton: false, timer: 5000, timerProgressBar: true
+                            });
+                        } else {
+                            alert({!! json_encode(session('error')) !!});
+                        }
+                    @endif
+                } catch (e) { console.error('Flash toast error', e); try { alert('Flash error: ' + e.message); } catch (e2) {} }
+            })();
 
             // Mobile Sidebar Drawer Toggle
             var sidebar = document.getElementById('adminSidebar');
@@ -313,6 +332,24 @@
                     var collapsed = document.body.classList.toggle('adm-sidebar-collapsed');
                     try { localStorage.setItem('adm_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
                     syncDesktopSidebarIcon();
+                });
+            }
+
+            // Dark Mode Toggle
+            var darkToggle = document.getElementById('btnAdminDarkToggle');
+            var darkIcon = document.getElementById('adminDarkToggleIcon');
+            function syncAdminDarkIcon() {
+                var dark = document.body.classList.contains('adm-dark');
+                if (darkIcon) darkIcon.setAttribute('icon', dark ? 'lucide:sun' : 'lucide:moon');
+                if (darkToggle) darkToggle.setAttribute('title', dark ? 'Light Mode' : 'Dark Mode');
+            }
+            syncAdminDarkIcon();
+            if (darkToggle) {
+                darkToggle.addEventListener('click', function () {
+                    var dark = document.body.classList.toggle('adm-dark');
+                    try { localStorage.setItem('adm_theme', dark ? 'dark' : 'light'); } catch (e) {}
+                    syncAdminDarkIcon();
+                    window.dispatchEvent(new Event('adm-theme-change'));
                 });
             }
 
@@ -575,15 +612,17 @@
                     var pulseEl = document.getElementById('notifPulseWrapper');
                     var listContainer = document.getElementById('notifListContainer');
 
+                    function notifToken(n) { return n.token || ((n.id || '') + ':' + (n.status || '')); }
+
                     var count = notifications ? notifications.length : 0;
-                    var sig = (notifications || []).map(function (n) { return (n.id || '') + ':' + (n.status || ''); }).join('|');
+                    var sig = (notifications || []).map(notifToken).join('|');
                     window.__admNotifTotal = count;
                     window.__admNotifSig = sig;
                     var seenSig = window.__admNotifSeenSig || localStorage.getItem('adm_notif_seen_sig') || '';
                     var seenSet = seenSig ? seenSig.split('|') : [];
                     var newCount = 0;
                     (notifications || []).forEach(function (n) {
-                        var t = (n.id || '') + ':' + (n.status || '');
+                        var t = notifToken(n);
                         if (seenSet.indexOf(t) === -1) newCount++;
                     });
                     var hasNew = newCount > 0;
@@ -605,7 +644,7 @@
                         if (count > 0) {
                             var html = '';
                             notifications.forEach(function (notif) {
-                                var token = (notif.id || '') + ':' + (notif.status || '');
+                                var token = notifToken(notif);
                                 var isNew = seenSet.indexOf(token) === -1;
                                 html += '<a href="' + notif.url + '" data-notif-token="' + token + '" class="list-group-item list-group-item-action p-3 border-bottom text-decoration-none adm-notif-item ' + (isNew ? 'is-new' : '') + '">' +
                                     '<div class="d-flex align-items-start gap-2">' +
@@ -683,6 +722,51 @@
             })();
         })();
     </script>
+
+    @auth
+    @if(auth()->user()->role === 'admin')
+    <style>
+    .wa-popups{position:fixed;top:20px;right:20px;z-index:12000;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 24px));}
+    .wa-popup{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #25D366;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:14px 14px 12px;cursor:pointer;animation:waPop .2s ease-out;}
+    .wa-popup__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+    .wa-popup__title{font-size:13px;font-weight:700;color:#111827;line-height:1.3;}
+    .wa-popup__time{font-size:11px;color:#6b7280;white-space:nowrap;}
+    .wa-popup__msg{font-size:13px;color:#374151;line-height:1.45;word-break:break-word;white-space:pre-line;}
+    .wa-popup__close{border:none;background:transparent;color:#9ca3af;font-size:18px;line-height:1;padding:0 0 0 8px;cursor:pointer;}
+    @keyframes waPop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    @media (max-width:575.98px){.wa-popups{left:12px;right:12px;top:12px;width:auto;}}
+    </style>
+    <div class="wa-popups" id="waPopups"></div>
+    <script>
+    (function(){
+        var url = @json(route('admin.notifications.popup'));
+        var box = document.getElementById('waPopups');
+        if(!box) return;
+        function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+        function show(n){
+            var el = document.createElement('div');
+            el.className = 'wa-popup';
+            el.innerHTML = '<div class="wa-popup__head"><div class="wa-popup__title">'+esc(n.title||'Notifikasi')+'</div><div style="display:flex;align-items:center;"><span class="wa-popup__time">'+esc(n.time||'')+'</span><button type="button" class="wa-popup__close" aria-label="Close">&times;</button></div></div>'
+                + '<div class="wa-popup__msg">'+esc(n.message||'')+'</div>';
+            el.addEventListener('click', function(e){
+                if(e.target.closest('.wa-popup__close')){ el.remove(); return; }
+                if(n.url) window.location.href = n.url;
+            });
+            box.appendChild(el);
+            setTimeout(function(){ if(el.parentNode) el.remove(); }, 7000);
+        }
+        function poll(){
+            fetch(url, {headers:{'Accept':'application/json'}})
+                .then(function(r){return r.json();})
+                .then(function(d){ (d.notifications||[]).slice().reverse().forEach(show); })
+                .catch(function(){});
+        }
+        setInterval(poll, 5000);
+        setTimeout(poll, 1500);
+    })();
+    </script>
+    @endif
+    @endauth
 
     {{-- Page-specific scripts --}}
     @stack('scripts')

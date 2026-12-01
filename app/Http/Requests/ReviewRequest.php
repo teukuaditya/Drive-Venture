@@ -16,6 +16,10 @@ class ReviewRequest extends FormRequest
         return [
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'required|string|min:5|max:1000',
+            'images' => 'nullable|array|max:5',
+            'images.*' => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+            'remove_images' => 'nullable|array',
+            'remove_images.*' => 'string',
         ];
     }
 }

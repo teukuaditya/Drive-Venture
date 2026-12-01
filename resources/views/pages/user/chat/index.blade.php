@@ -1,0 +1,406 @@
+@extends('layouts.main')
+
+@section('content')
+<section class="bg0 p-b-60 account-page">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-4 mb-4 mb-lg-0">
+                @include('layouts.partials.user-nav')
+            </div>
+
+            <div class="col-lg-8 col-md-8">
+                <div class="account-card chat-card" id="chatCard" data-chat-theme="dark">
+                    <div class="account-card__header chat-card__header">
+                        <div>
+                            <span class="account-card__eyebrow">Support</span>
+                            <h2 class="account-card__title">Chat Penjual</h2>
+                            <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Tanya produk, pesanan, atau kirim gambar ke admin.</p>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="chat-status"><span class="chat-status__dot"></span>Online</span>
+                        </div>
+                    </div>
+
+                    <div class="chat-messages" id="chatMessages">
+                        @php $lastDate = null; @endphp
+                        @forelse($messages as $m)
+                            @php
+                                $dateKey = $m->created_at?->format('Y-m-d');
+                                $dateLabel = null;
+                                if ($dateKey && $dateKey !== $lastDate) {
+                                    $d = $m->created_at->copy()->startOfDay();
+                                    $today = now()->startOfDay();
+                                    if ($d->equalTo($today)) $dateLabel = 'Hari ini';
+                                    elseif ($d->equalTo($today->copy()->subDay())) $dateLabel = 'Kemarin';
+                                    else $dateLabel = $d->translatedFormat('d F Y');
+                                    $lastDate = $dateKey;
+                                }
+                            @endphp
+                            @if($dateLabel)
+                                <div class="chat-date" data-date="{{ $dateKey }}"><span>{{ $dateLabel }}</span></div>
+                            @endif
+                            <div class="chat-msg {{ $m->is_admin ? 'is-admin' : 'is-me' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}">
+                                <div class="chat-msg__bubble">
+                                    @if($m->image_path)
+                                        <a href="{{ $m->image_url }}" target="_blank" class="chat-msg__image-link">
+                                            <img src="{{ $m->image_url }}" alt="Image" class="chat-msg__image">
+                                        </a>
+                                    @endif
+                                    @if($m->body)
+                                        <div class="chat-msg__text">{!! nl2br(e($m->body)) !!}</div>
+                                    @endif
+                                    <div class="chat-msg__meta">{{ $m->is_admin ? 'Admin' : 'Anda' }} · {{ $m->created_at?->format('H:i') }}</div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="chat-empty" id="chatEmpty">
+                                <i class="fas fa-comments"></i>
+                                <p>Belum ada pesan. Mulai chat dengan penjual.</p>
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <div class="chat-compose">
+                        @if(!empty($askProduct))
+                            @php
+                                $askImg = is_array($askProduct->image) ? ($askProduct->image[0] ?? '') : $askProduct->image;
+                                $askUrl = route('user.products.show', $askProduct->id);
+                                $askPrefill = "Halo Admin, saya ingin bertanya tentang produk ini:\n" . $askProduct->title . "\n" . $askUrl;
+                            @endphp
+                            <div class="chat-ask-product" id="chatAskProduct">
+                                <a href="{{ $askUrl }}" class="chat-ask-product__img" target="_blank">
+                                    <img src="{{ $askImg ? asset('storage/products/' . $askImg) : asset('images/drvn-logo.png') }}" alt="{{ $askProduct->title }}">
+                                </a>
+                                <div class="chat-ask-product__info">
+                                    <div class="chat-ask-product__label"><i class="fas fa-tag"></i> Tanya Produk</div>
+                                    <div class="chat-ask-product__title">{{ $askProduct->title }}</div>
+                                    <div class="chat-ask-product__price">Rp {{ number_format($askProduct->price, 0, ',', '.') }}</div>
+                                </div>
+                                <button type="button" class="chat-ask-product__close" id="chatAskProductClose" aria-label="Hapus">&times;</button>
+                            </div>
+                        @endif
+                        <div id="chatPreviewWrap" class="chat-preview" style="display:none;">
+                            <img id="chatPreviewImg" src="" alt="Preview">
+                            <button type="button" id="chatRemoveImage" class="chat-preview__remove" aria-label="Hapus gambar">&times;</button>
+                        </div>
+                        <form id="chatForm" enctype="multipart/form-data" autocomplete="off">
+                            @csrf
+                            <div class="chat-compose__row">
+                                <label for="chatImage" class="chat-compose__attach" title="Pilih gambar">
+                                    <i class="fas fa-image"></i>
+                                </label>
+                            <input type="file" id="chatImage" accept="image/*" style="display:none;">
+                            <button type="button" id="chatCameraBtn" class="chat-compose__attach" title="Ambil dari kamera">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <input type="file" id="chatCamera" accept="image/*" capture="environment" style="display:none;">
+                                <textarea id="chatBody" name="body" class="chat-compose__input" rows="1" placeholder="Tulis pesan..." maxlength="2000">{{ !empty($askPrefill) ? $askPrefill : '' }}</textarea>
+                                <button type="submit" class="chat-compose__send" id="chatSendBtn">
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                        </form>
+                        <div id="webcamModal" class="webcam-modal" style="display:none;">
+                            <div class="webcam-modal__dialog">
+                                <div class="webcam-modal__head">
+                                    <strong>Ambil Foto</strong>
+                                    <button type="button" id="webcamClose" class="webcam-modal__close">&times;</button>
+                                </div>
+                                <div class="webcam-modal__body">
+                                    <video id="webcamVideo" autoplay playsinline muted></video>
+                                    <canvas id="webcamCanvas" style="display:none;"></canvas>
+                                </div>
+                                <div class="webcam-modal__foot">
+                                    <button type="button" id="webcamCancel" class="webcam-btn webcam-btn--ghost">Batal</button>
+                                    <button type="button" id="webcamCapture" class="webcam-btn webcam-btn--primary"><i class="fas fa-camera"></i> Ambil Foto</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@endsection
+
+@push('styles')
+<style>
+.chat-card { overflow: hidden; }
+.chat-card__header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.chat-status { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:#166534; background:#DCFCE7; padding:7px 12px; border-radius:999px; white-space:nowrap; }
+.chat-status__dot { width:8px; height:8px; border-radius:50%; background:#22C55E; box-shadow:0 0 0 4px rgba(34,197,94,.15); }
+.chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+.chat-theme-toggle:hover{background:#F3F4F6;}
+.chat-messages { height: 52vh; min-height: 360px; overflow-y: auto; padding: 24px 32px; background-color:#efeae2; background-image:url("{{ asset('images/chat-bg-light.svg') }}?v={{ filemtime(public_path('images/chat-bg-light.svg')) }}"); background-size: 360px 360px; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-messages::-webkit-scrollbar { display:none; }
+.chat-date { display:flex; justify-content:center; margin:10px 0 16px; position:relative; }
+.chat-date span { background:rgba(255,255,255,.92); color:#54656f; font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.chat-card[data-chat-theme="dark"] .chat-messages{background-color:#0b141a;background-image:url("{{ asset('images/chat-bg-dark.svg') }}?v={{ filemtime(public_path('images/chat-bg-dark.svg')) }}");}
+.chat-card[data-chat-theme="dark"] .chat-card__header{background:#111827;border-bottom-color:#1f2937;}
+.chat-card[data-chat-theme="dark"] .account-card__eyebrow{color:#9CA3AF;}
+.chat-card[data-chat-theme="dark"] .account-card__title{color:#F9FAFB;}
+.chat-card[data-chat-theme="dark"] .chat-card__header p{color:#9CA3AF !important;}
+.chat-card[data-chat-theme="dark"] .chat-status{background:rgba(34,197,94,.15);color:#86efac;}
+.chat-card[data-chat-theme="dark"] .chat-theme-toggle{background:#1f2937;color:#F9FAFB;border-color:#374151;}
+.chat-card[data-chat-theme="dark"] .chat-theme-toggle:hover{background:#374151;}
+.chat-card[data-chat-theme="dark"] .chat-msg.is-admin .chat-msg__bubble{background:#202c33;color:#e9edef;border-color:#202c33;}
+.chat-card[data-chat-theme="dark"] .chat-msg.is-me .chat-msg__bubble{background:#005c4b;color:#e9edef;}
+.chat-card[data-chat-theme="dark"] .chat-date span{background:rgba(32,44,51,.92);color:#d1d7db;}
+.chat-card[data-chat-theme="dark"] .chat-compose{background:#111827;border-top-color:#1f2937;}
+.chat-card[data-chat-theme="dark"] .chat-compose__input{background:#202c33 !important;color:#e9edef !important;-webkit-text-fill-color:#e9edef !important;caret-color:#e9edef;border-color:#374151 !important;}
+.chat-card[data-chat-theme="dark"] .chat-compose__input::placeholder{color:#8696a0 !important;-webkit-text-fill-color:#8696a0 !important;}
+.chat-card[data-chat-theme="dark"] .chat-compose__attach{background:#202c33;color:#e9edef;}
+.chat-card[data-chat-theme="dark"] .chat-compose__send{background:#00a884;color:#111b21;}
+.chat-card[data-chat-theme="dark"] .chat-empty{color:#8696a0;}
+.chat-card[data-chat-theme="dark"] .chat-empty i{color:#374151;}
+.chat-msg { display:flex; margin-bottom:14px; }
+.chat-msg.is-me { justify-content:flex-end; }
+.chat-msg.is-admin { justify-content:flex-start; }
+.chat-msg__bubble { max-width: min(78%, 560px); padding:12px 14px; border-radius:18px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
+.chat-msg.is-me .chat-msg__bubble { background:#111827; color:#fff; border-bottom-right-radius:6px; }
+.chat-msg.is-admin .chat-msg__bubble { background:#fff; color:#111827; border:1px solid #E5E7EB; border-bottom-left-radius:6px; }
+.chat-msg__text { font-size:14px; line-height:1.6; word-break:break-word; }
+.chat-msg__meta { margin-top:8px; font-size:11px; opacity:.72; }
+.chat-msg.is-me .chat-msg__meta { text-align:right; }
+.chat-msg__image-link { display:block; margin-bottom:8px; }
+.chat-msg__image { max-width:100%; max-height:260px; border-radius:12px; display:block; object-fit:cover; }
+.chat-empty { height:100%; min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#9CA3AF; text-align:center; }
+.chat-empty i { font-size:38px; margin-bottom:12px; color:#CBD5E1; }
+.chat-empty p { margin:0; font-size:14px; }
+.chat-compose { padding:18px 24px; border-top:1px solid #EEF2F7; background:#fff; }
+.chat-compose__row { display:flex; align-items:flex-end; gap:10px; }
+.chat-compose__attach { width:44px; height:44px; border-radius:12px; background:#F3F4F6; color:#374151; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin:0; flex:0 0 44px; border:none; }
+.chat-compose__attach:hover { background:#E5E7EB; }
+.webcam-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;}
+.webcam-modal__dialog{width:min(100%,560px);background:#111827;color:#e5e7eb;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);}
+.webcam-modal__head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #1f2937;}
+.webcam-modal__close{background:none;border:none;color:#9ca3af;font-size:24px;line-height:1;cursor:pointer;}
+.webcam-modal__body{padding:12px;background:#000;}
+.webcam-modal__body video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;}
+.webcam-modal__foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 16px;border-top:1px solid #1f2937;}
+.webcam-btn{border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;border:1px solid transparent;cursor:pointer;}
+.webcam-btn--ghost{background:#1f2937;color:#e5e7eb;border-color:#374151;}
+.webcam-btn--primary{background:#00a884;color:#111b21;}
+.chat-compose__input { flex:1; min-height:44px; max-height:140px; resize:none; border:1px solid #DDE5F0; border-radius:14px; padding:11px 14px; font-size:14px; outline:none; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-compose__input::-webkit-scrollbar { display:none; }
+.chat-compose__input:focus { border-color:#111827; box-shadow:0 0 0 3px rgba(17,24,39,.08); }
+.chat-compose__send { width:44px; height:44px; border:none; border-radius:12px; background:#111827; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex:0 0 44px; }
+.chat-compose__send:disabled { opacity:.6; cursor:not-allowed; }
+.chat-preview { position:relative; display:inline-block; margin-bottom:12px; }
+.chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
+.chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
+.chat-ask-product{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid #E5E7EB;border-radius:14px;background:#F8FAFC;}
+.chat-ask-product__img{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:0 0 52px;background:#E5E7EB;display:block;}
+.chat-ask-product__img img{width:100%;height:100%;object-fit:cover;display:block;}
+.chat-ask-product__info{min-width:0;flex:1;}
+.chat-ask-product__label{font-size:11px;font-weight:700;color:#6366F1;display:flex;align-items:center;gap:4px;margin-bottom:2px;text-transform:uppercase;letter-spacing:.03em;}
+.chat-ask-product__title{font-size:13px;font-weight:600;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chat-ask-product__price{font-size:12px;color:#6B7280;margin-top:2px;}
+.chat-ask-product__close{border:none;background:transparent;color:#9CA3AF;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;}
+.chat-ask-product__close:hover{color:#111827;}
+.chat-card[data-chat-theme="dark"] .chat-ask-product{background:#202c33;border-color:#374151;}
+.chat-card[data-chat-theme="dark"] .chat-ask-product__label{color:#a5b4fc;}
+.chat-card[data-chat-theme="dark"] .chat-ask-product__title{color:#e9edef;}
+.chat-card[data-chat-theme="dark"] .chat-ask-product__price{color:#8696a0;}
+.chat-card[data-chat-theme="dark"] .chat-ask-product__close{color:#8696a0;}
+.chat-card[data-chat-theme="dark"] .chat-ask-product__close:hover{color:#e9edef;}
+@media (max-width: 767.98px) {
+    .chat-messages { padding:20px; height:50vh; }
+    .chat-compose { padding:16px 20px; }
+    .chat-msg__bubble { max-width: 88%; }
+}
+</style>
+@endpush
+
+@push('scripts')
+<script>
+(function () {
+    var messagesEl = document.getElementById('chatMessages');
+    var form = document.getElementById('chatForm');
+    var bodyInput = document.getElementById('chatBody');
+    var imageInput = document.getElementById('chatImage');
+    var cameraInput = document.getElementById('chatCamera');
+    var cameraBtn = document.getElementById('chatCameraBtn');
+    var webcamModal = document.getElementById('webcamModal');
+    var webcamVideo = document.getElementById('webcamVideo');
+    var webcamCanvas = document.getElementById('webcamCanvas');
+    var webcamCapture = document.getElementById('webcamCapture');
+    var webcamClose = document.getElementById('webcamClose');
+    var webcamCancel = document.getElementById('webcamCancel');
+    var webcamStream = null;
+    var selectedImageFile = null;
+    var previewWrap = document.getElementById('chatPreviewWrap');
+    var previewImg = document.getElementById('chatPreviewImg');
+    var removeImage = document.getElementById('chatRemoveImage');
+    var askProduct = document.getElementById('chatAskProduct');
+    var askProductClose = document.getElementById('chatAskProductClose');
+    var sendBtn = document.getElementById('chatSendBtn');
+    var fetchUrl = @json(route('user.chat.fetch'));
+    var storeUrl = @json(route('user.chat.store'));
+    var csrf = @json(csrf_token());
+    var lastId = {{ $messages->last()?->id ?? 0 }};
+    var lastDateKey = @json($messages->last()?->created_at?->format('Y-m-d'));
+    var chatCard = document.getElementById('chatCard');
+    if (chatCard) chatCard.setAttribute('data-chat-theme', 'dark');
+
+    function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+    function renderMessage(m) {
+        var empty = document.getElementById('chatEmpty');
+        if (empty) empty.remove();
+        if (m.date_key && m.date_key !== lastDateKey) {
+            var sep = document.createElement('div');
+            sep.className = 'chat-date';
+            sep.dataset.date = m.date_key;
+            sep.innerHTML = '<span>'+esc(m.date_label || m.date_key)+'</span>';
+            messagesEl.appendChild(sep);
+            lastDateKey = m.date_key;
+        }
+        var wrap = document.createElement('div');
+        wrap.className = 'chat-msg ' + (m.is_admin ? 'is-admin' : 'is-me');
+        wrap.dataset.id = m.id;
+        wrap.dataset.date = m.date_key || '';
+        var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank" class="chat-msg__image-link"><img src="'+esc(m.image_url)+'" alt="Image" class="chat-msg__image"></a>' : '';
+        var body = m.body ? '<div class="chat-msg__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
+        wrap.innerHTML = '<div class="chat-msg__bubble">'+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+'</div></div>';
+        messagesEl.appendChild(wrap);
+        lastId = Math.max(lastId, parseInt(m.id, 10) || 0);
+    }
+
+    function setSelectedImage(file){
+        selectedImageFile = file || null;
+        if (!file) { previewWrap.style.display = 'none'; previewImg.src = ''; return; }
+        previewImg.src = URL.createObjectURL(file);
+        previewWrap.style.display = 'inline-block';
+    }
+    imageInput.addEventListener('change', function () {
+        var file = imageInput.files && imageInput.files[0];
+        if (file && cameraInput) cameraInput.value = '';
+        setSelectedImage(file);
+    });
+    function stopWebcam() {
+        if (webcamStream) { webcamStream.getTracks().forEach(function(t){ t.stop(); }); webcamStream = null; }
+        if (webcamVideo) webcamVideo.srcObject = null;
+        if (webcamModal) webcamModal.style.display = 'none';
+    }
+    async function openWebcam() {
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+            if (cameraInput) cameraInput.click();
+            return;
+        }
+        try {
+            webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+            if (webcamVideo) webcamVideo.srcObject = webcamStream;
+            if (webcamModal) webcamModal.style.display = 'flex';
+        } catch (err) {
+            if (cameraInput) cameraInput.click();
+        }
+    }
+    if (cameraBtn) cameraBtn.addEventListener('click', openWebcam);
+    if (webcamClose) webcamClose.addEventListener('click', stopWebcam);
+    if (webcamCancel) webcamCancel.addEventListener('click', stopWebcam);
+    if (webcamModal) webcamModal.addEventListener('click', function(e){ if (e.target === webcamModal) stopWebcam(); });
+    if (webcamCapture) webcamCapture.addEventListener('click', function () {
+        if (!webcamVideo || !webcamCanvas) return;
+        var w = webcamVideo.videoWidth || 1280;
+        var h = webcamVideo.videoHeight || 720;
+        webcamCanvas.width = w; webcamCanvas.height = h;
+        var ctx = webcamCanvas.getContext('2d');
+        ctx.drawImage(webcamVideo, 0, 0, w, h);
+        webcamCanvas.toBlob(function (blob) {
+            if (!blob) return;
+            var file = new File([blob], 'camera-' + Date.now() + '.jpg', { type: 'image/jpeg' });
+            if (cameraInput) cameraInput.value = '';
+            if (imageInput) imageInput.value = '';
+            setSelectedImage(file);
+            stopWebcam();
+        }, 'image/jpeg', 0.92);
+    });
+    if (cameraInput) cameraInput.addEventListener('change', function () {
+        var file = cameraInput.files && cameraInput.files[0];
+        if (file) imageInput.value = '';
+        setSelectedImage(file);
+    });
+    removeImage.addEventListener('click', function () {
+        imageInput.value = '';
+        if (cameraInput) cameraInput.value = '';
+        setSelectedImage(null);
+    });
+    var askPrefillText = @json(!empty($askPrefill) ? $askPrefill : '');
+    function dismissAskProduct(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        var card = document.getElementById('chatAskProduct');
+        if (card) { card.style.setProperty('display', 'none', 'important'); card.remove(); }
+        if (askPrefillText && bodyInput && bodyInput.value.trim() === askPrefillText.trim()) {
+            bodyInput.value = '';
+            bodyInput.style.height = 'auto';
+        }
+    }
+    if (askProductClose) askProductClose.addEventListener('click', dismissAskProduct);
+    document.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('#chatAskProductClose')) dismissAskProduct(e);
+    });
+    if (askProduct && bodyInput && bodyInput.value.trim() !== '') {
+        bodyInput.style.height = 'auto';
+        bodyInput.style.height = Math.min(bodyInput.scrollHeight, 140) + 'px';
+        bodyInput.focus();
+        bodyInput.setSelectionRange(bodyInput.value.length, bodyInput.value.length);
+    }
+    bodyInput.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+    });
+    bodyInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            if (typeof form.requestSubmit === 'function') form.requestSubmit();
+            else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var body = bodyInput.value.trim();
+        var hasImage = !!selectedImageFile;
+        if (!body && !hasImage) return;
+        sendBtn.disabled = true;
+        var fd = new FormData(form);
+        fd.delete('image');
+        if (selectedImageFile) fd.append('image', selectedImageFile);
+        fetch(storeUrl, {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+            body: fd
+        }).then(function (r) { return r.json().then(function(d){ return {ok:r.ok, data:d}; }); })
+        .then(function (res) {
+            if (!res.ok) throw new Error(res.data.message || 'Gagal mengirim pesan');
+            renderMessage(res.data.message);
+            bodyInput.value = '';
+            imageInput.value = '';
+            if (cameraInput) cameraInput.value = '';
+            setSelectedImage(null);
+            bodyInput.style.height = 'auto';
+            scrollBottom();
+        }).catch(function (err) {
+            alert(err.message || 'Gagal mengirim pesan');
+        }).finally(function () { sendBtn.disabled = false; bodyInput.focus(); });
+    });
+
+    function poll() {
+        fetch(fetchUrl + '?after=' + lastId, { headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data.messages && data.messages.length) {
+                    var nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 120;
+                    data.messages.forEach(renderMessage);
+                    if (nearBottom) scrollBottom();
+                }
+            }).catch(function(){});
+    }
+
+    scrollBottom();
+    setInterval(poll, 4000);
+})();
+</script>
+@endpush

@@ -105,13 +105,9 @@
                             </div>
                             <!-- Quantity and Add to Cart -->
                             <div class="flex-w flex-r-m p-b-10">
-                                <div class="size-204 flex-w flex-m respon6-next">
+                                <div class="size-204 flex-w flex-m respon6-next" style="column-gap:12px;">
                                     @if((int) $product->stock <= 0)
-                                        <button type="button" disabled
-                                            class="flex-c-m stext-101 cl0 size-101 bor1 p-lr-15 trans-04 mt-2"
-                                            style="background:#CBD5E1;border-color:#CBD5E1;cursor:not-allowed;opacity:.9;">
-                                            <i class="zmdi zmdi-block mr-2"></i> Out of Stock
-                                        </button>
+                                        {{-- Out of stock: no add-to-cart button, Tanya Produk still shown below --}}
                                     @else
                                         <div class="d-flex align-items-center">
                                             <!-- Quantity input -->
@@ -139,6 +135,11 @@
                                         </button>
                                     @endif
                         </form>
+                        <a href="{{ auth()->check() ? route('user.chat.index', ['product_id' => $product->id]) : route('login') }}"
+                            class="flex-c-m stext-101 size-101 bor1 p-lr-15 trans-04 mt-2 pdp-ask-btn"
+                            style="gap:8px;text-decoration:none;min-width:160px;">
+                            <i class="zmdi zmdi-comments" style="font-size:18px;"></i> Tanya Produk
+                        </a>
                     </div>
                 </div>
             </div>
@@ -150,116 +151,254 @@
                 </p>
             </div>
 
-            {{-- ===================== REVIEWS ===================== --}}
-            <div class="pdp-reviews bor10 p-t-25 p-b-25 p-l-20 p-r-20 mt-3 bg-white">
-                <div class="row">
-                    {{-- Ringkasan rating --}}
-                    <div class="col-md-4 p-r-20 p-r-0-lg">
-                        <div class="pdp-rsummary bg0 p-all-20 bor10">
-                            <div class="pdp-rsummary__avg mtext-106 cl2">
-                                {{ $rating['avg'] !== null ? number_format($rating['avg'], 1) : '–' }}
-                                <small class="cl6 stext-103">/ 5</small>
-                            </div>
-                            <div class="pdp-stars">
-                                @php $avg = $rating['avg'] !== null ? round($rating['avg'] * 2) / 2 : 0; @endphp
-                                @for ($i = 1; $i <= 5; $i++)
-                                    @php
-                                        $starClass = $avg >= $i ? ' pdp-star--on' : ($avg >= $i - 0.5 ? ' pdp-star--half' : '');
-                                    @endphp
-                                    <i class="fa fa-star{{ $starClass }}"></i>
-                                @endfor
-                            </div>
-                            <p class="stext-107 cl6 p-t-8">
-                                {{ $rating['count'] }} {{ Str::plural('review', $rating['count']) }}
-                            </p>
-                        </div>
-                    </div>
+        </div>
+        </div>
+        </div>
 
-                    {{-- Daftar review --}}
-                    <div class="col-md-8">
-                        <h5 class="mtext-101 cl2 p-b-15">Ulasan Pembeli</h5>
-
-                        @forelse ($product->reviews->sortByDesc('created_at') as $rv)
-                            <div class="pdp-review bor8 p-all-15 mb-3">
-                                <div class="pdp-widgets flex-w flex-sb-m">
-                                    <div>
-                                        <strong class="stext-107 cl2">{{ $rv->user->name ?? 'Pembeli' }}</strong>
-                                        <span class="stext-107 cl6 p-l-10">{{ $rv->created_at->translatedFormat('d M Y') }}</span>
-                                    </div>
-                                    <div class="pdp-stars pdp-stars--sm">
-                                        @for ($i = 1; $i <= 5; $i++)
-                                            <i class="fa fa-star{{ $i <= $rv->rating ? ' pdp-star--on' : '' }}"></i>
-                                        @endfor
-                                    </div>
+        {{-- ===================== REVIEWS ===================== --}}
+        <div class="row p-t-30 justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="pdp-reviews bor10 p-t-25 p-b-25 p-l-20 p-r-20 bg-white">
+                    <div class="row">
+                        {{-- Ringkasan rating --}}
+                        <div class="col-md-4 col-lg-3 p-r-20 p-r-0-lg">
+                            <div class="pdp-rsummary bg0 p-all-20 bor10">
+                                <div class="pdp-rsummary__avg mtext-106 cl2">
+                                    {{ $rating['avg'] !== null ? number_format($rating['avg'], 1) : '–' }}
+                                    <small class="cl6 stext-103">/ 5</small>
                                 </div>
-                                <p class="stext-107 cl6 p-t-10">{{ $rv->comment }}</p>
-
-                                @if (auth()->check() && auth()->id() === $rv->user_id)
-                                    <div class="p-t-10">
-                                        <small class="stext-101 cl6">
-                                            <button type="button" class="btn btn-link btn-sm pl-0 js-edit-review">Edit review saya</button>
-                                            <form action="{{ route('user.reviews.destroy', $rv->id) }}" method="POST" class="d-inline" data-confirm="Hapus review Anda?" data-confirm-title="Hapus Review">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-link btn-sm text-danger">Hapus</button>
-                                            </form>
-                                        </small>
-                                    </div>
-                                @endif
+                                <div class="pdp-stars">
+                                    @php $avg = $rating['avg'] !== null ? round($rating['avg'] * 2) / 2 : 0; @endphp
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        @php
+                                            $starClass = $avg >= $i ? ' pdp-star--on' : ($avg >= $i - 0.5 ? ' pdp-star--half' : '');
+                                        @endphp
+                                        <i class="fa fa-star{{ $starClass }}"></i>
+                                    @endfor
+                                </div>
+                                <p class="stext-107 cl6 p-t-8">
+                                    {{ $rating['count'] }} {{ Str::plural('review', $rating['count']) }}
+                                </p>
                             </div>
-                        @empty
-                            <p class="stext-107 cl6">
-                                Belum ada review. Jadilah yang pertama memberi ulasan!
-                            </p>
-                        @endforelse
+                        </div>
 
-                        {{-- Form review (auth) --}}
-                        @if (auth()->check())
-                            <div class="pdp-form bor8 p-all-20 mt-3" id="reviewForm">
-                                <h6 class="stext-108 cl2 m-b-10">
-                                    {{ $myReview ? 'Edit review Anda' : 'Tulis review Anda' }}
-                                </h6>
-                                <form action="{{ route('user.reviews.store', $product->id) }}" method="POST">
-                                    @csrf
-                                    @if (session('success'))
-                                        <div class="alert alert-success py-2 px-3 small">{{ session('success') }}</div>
-                                    @endif
-                                    @if (session('info'))
-                                        <div class="alert alert-info py-2 px-3 small">{{ session('info') }}</div>
-                                    @endif
+                        {{-- Daftar review --}}
+                        <div class="col-md-8 col-lg-9">
+                            <h5 class="mtext-101 cl2 p-b-15">Ulasan Pembeli</h5>
 
-                                    <div class="flex-w mb-2">
-                                        <label class="stext-107 cl2 p-r-12">Rating:</label>
-                                        <div id="starPick" class="pdp-stars pdp-stars--pick">
+                            {{-- Filter ulasan --}}
+                            <div class="pdp-rfilters flex-w p-b-20" id="reviewFilters">
+                                <button type="button" class="pdp-rfilter is-active" data-filter="all">All <span class="pdp-rfilter__count">({{ $reviewCounts['all'] ?? 0 }})</span></button>
+                                @for ($s = 5; $s >= 1; $s--)
+                                    <button type="button" class="pdp-rfilter" data-filter="star-{{ $s }}">{{ $s }} Bintang <span class="pdp-rfilter__count">({{ $reviewCounts[(string)$s] ?? 0 }})</span></button>
+                                @endfor
+                                <button type="button" class="pdp-rfilter" data-filter="with_comment">Dengan Komentar <span class="pdp-rfilter__count">({{ $reviewCounts['with_comment'] ?? 0 }})</span></button>
+                                <button type="button" class="pdp-rfilter" data-filter="with_media">Dengan Media <span class="pdp-rfilter__count">({{ $reviewCounts['with_media'] ?? 0 }})</span></button>
+                            </div>
+
+                            <div id="reviewList">
+                            @forelse ($product->reviews->sortByDesc('created_at') as $rv)
+                                @php
+                                    $hasComment = filled(trim((string) $rv->comment));
+                                    $rvImages = is_array($rv->images) ? $rv->images : [];
+                                    $hasMedia = count($rvImages) > 0;
+                                @endphp
+                                <div class="pdp-review bor8 p-all-15 mb-3" data-rating="{{ $rv->rating }}" data-has-comment="{{ $hasComment ? '1' : '0' }}" data-has-media="{{ $hasMedia ? '1' : '0' }}">
+                                    <div class="pdp-widgets flex-w flex-sb-m">
+                                        <div>
+                                            <strong class="stext-107 cl2">{{ $rv->user->name ?? 'Pembeli' }}</strong>
+                                            <span class="stext-107 cl6 p-l-10">{{ $rv->created_at->translatedFormat('d M Y') }}</span>
+                                        </div>
+                                        <div class="pdp-stars pdp-stars--sm">
                                             @for ($i = 1; $i <= 5; $i++)
-                                                <i class="fa fa-star {{ $myReview && $i <= $myReview->rating ? 'pdp-star--on' : '' }}"
-                                                   data-value="{{ $i }}"></i>
+                                                <i class="fa fa-star{{ $i <= $rv->rating ? ' pdp-star--on' : '' }}"></i>
                                             @endfor
                                         </div>
-                                        <input type="hidden" name="rating" id="ratingInput"
-                                               value="{{ $myReview ? $myReview->rating : '5' }}" required>
                                     </div>
+                                    <p class="stext-107 cl6 p-t-10">{{ $rv->comment }}</p>
 
-                                    <textarea name="comment" class="w-full stext-107 cl6 bor8 p-all-15 pdp-textarea"
-                                              rows="3" required
-                                              placeholder="Bagaimana kualitas produknya?">{{ $myReview ? $myReview->comment : old('comment') }}</textarea>
-                                    @error('comment') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
+                                    @if ($hasMedia)
+                                        <div class="pdp-review-media flex-w p-t-10">
+                                            @foreach ($rvImages as $img)
+                                                <a href="{{ asset('storage/reviews/' . $img) }}" target="_blank" class="pdp-review-media__item">
+                                                    <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto ulasan" loading="lazy">
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    @endif
 
-                                    <button type="submit" class="flex-c-m stext-101 cl0 size-105 bg1 bor1 hov-btn1 p-lr-15 m-t-10">
-                                        {{ $myReview ? 'Perbarui Review' : 'Kirim Review' }}
-                                    </button>
-                                </form>
+                                    @if (!empty($rv->admin_reply))
+                                        <div class="pdp-admin-reply m-t-12">
+                                            <div class="pdp-admin-reply__head">
+                                                <i class="fa fa-store"></i>
+                                                <strong>Balasan Admin</strong>
+                                                @if ($rv->replied_at)
+                                                    <span class="pdp-admin-reply__time">{{ $rv->replied_at->translatedFormat('d M Y, H:i') }}</span>
+                                                @endif
+                                            </div>
+                                            <div class="pdp-admin-reply__body">{{ $rv->admin_reply }}</div>
+                                        </div>
+                                    @endif
+
+                                    @if (auth()->check() && auth()->id() === $rv->user_id)
+                                        <div class="p-t-10">
+                                            <small class="stext-101 cl6">
+                                                <button type="button" class="btn btn-link btn-sm pl-0 js-edit-review">Edit review saya</button>
+                                                <form action="{{ route('user.reviews.destroy', $rv->id) }}" method="POST" class="d-inline" data-confirm="Hapus review Anda?" data-confirm-title="Hapus Review">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-link btn-sm text-danger">Hapus</button>
+                                                </form>
+                                            </small>
+                                        </div>
+                                    @endif
+                                </div>
+                            @empty
+                                <p class="stext-107 cl6" id="reviewEmptyDefault">
+                                    Belum ada review. Jadilah yang pertama memberi ulasan!
+                                </p>
+                            @endforelse
                             </div>
-                        @else
-                            <div class="bor8 bg-light p-all-15 mt-3 stext-107 cl6">
-                                <a href="{{ route('login') }}" class="stext-107 cl2">Login</a>
-                                untuk menulis review.
-                            </div>
-                        @endif
+                            <p class="stext-107 cl6" id="reviewFilterEmpty" style="display:none;">Tidak ada ulasan yang sesuai filter.</p>
+
+                            {{-- Form review (auth) --}}
+                            @if (auth()->check() && !empty($canReview))
+                                @php
+                                    $reviewFormHasErrors = $errors->has('rating') || $errors->has('comment') || $errors->has('images') || $errors->has('images.*') || $errors->has('remove_images') || $errors->has('remove_images.*');
+                                @endphp
+                                @if ($myReview)
+                                    {{-- Edit review as popup modal --}}
+                                    <div class="modal fade" id="reviewEditModal" tabindex="-1" role="dialog" aria-labelledby="reviewEditModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered" role="document">
+                                            <div class="modal-content" style="border-radius:14px;border:0;overflow:hidden;">
+                                                <div class="modal-header" style="border-bottom:1px solid #eef2f7;">
+                                                    <h5 class="modal-title stext-108 cl2" id="reviewEditModalLabel" style="font-weight:600;">Perbarui Review</h5>
+                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                </div>
+                                                <div class="modal-body p-all-20">
+                                                    <div id="reviewForm">
+                                                        <form action="{{ route('user.reviews.store', $product->id) }}" method="POST" enctype="multipart/form-data">
+                                                            @csrf
+                                                            @if ($reviewFormHasErrors)
+                                                                <div class="alert alert-danger py-2 px-3 small">Periksa kembali input review Anda.</div>
+                                                            @endif
+
+                                                            <div class="flex-w mb-2">
+                                                                <label class="stext-107 cl2 p-r-12">Rating:</label>
+                                                                <div id="starPick" class="pdp-stars pdp-stars--pick">
+                                                                    @for ($i = 1; $i <= 5; $i++)
+                                                                        <i class="fa fa-star {{ $i <= $myReview->rating ? 'pdp-star--on' : '' }}" data-value="{{ $i }}"></i>
+                                                                    @endfor
+                                                                </div>
+                                                                <input type="hidden" name="rating" id="ratingInput" value="{{ $myReview->rating }}" required>
+                                                            </div>
+
+                                                            <textarea name="comment" class="w-full stext-107 cl6 bor8 p-all-15 pdp-textarea" rows="4" required placeholder="Bagaimana kualitas produknya?">{{ old('comment', $myReview->comment) }}</textarea>
+                                                            @error('comment') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
+
+                                                            @if (!empty($myReview->images))
+                                                                <div class="p-t-10" id="existingReviewImagesWrap">
+                                                                    <div class="stext-107 cl2 m-b-6">Foto Anda:</div>
+                                                                    <div class="pdp-review-media flex-w" id="existingReviewImages">
+                                                                        @foreach ($myReview->images as $img)
+                                                                            <div class="pdp-review-media__item pdp-review-media__item--editable">
+                                                                                <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto ulasan">
+                                                                                <label class="pdp-review-media__remove" title="Hapus foto">
+                                                                                    <input type="checkbox" name="remove_images[]" value="{{ $img }}">
+                                                                                    <span>&times;</span>
+                                                                                </label>
+                                                                            </div>
+                                                                        @endforeach
+                                                                    </div>
+                                                                    <div class="stext-107 cl6" style="font-size:12px;margin-top:4px;">Centang &times; untuk menghapus foto.</div>
+                                                                </div>
+                                                            @endif
+
+                                                            <div class="p-t-10">
+                                                                <label class="stext-107 cl2 m-b-6" style="display:block;">Tambah Foto (maks 5, opsional)</label>
+                                                                <div class="pdp-upload">
+                                                                    <input type="file" name="images[]" id="reviewImages" class="pdp-upload__input" accept="image/jpeg,image/png,image/jpg,image/webp" multiple>
+                                                                    <label for="reviewImages" class="pdp-upload__btn">
+                                                                        <i class="fa fa-camera" aria-hidden="true"></i>
+                                                                        <span>Pilih Foto</span>
+                                                                    </label>
+                                                                    <span class="pdp-upload__hint" id="reviewImagesHint">JPG, PNG, WEBP · maks 2MB/foto</span>
+                                                                </div>
+                                                                @error('images') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
+                                                                @error('images.*') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
+                                                                <div id="reviewImagePreview" class="pdp-review-media flex-w p-t-8"></div>
+                                                            </div>
+
+                                                            <div class="flex-w p-t-15" style="gap:10px;justify-content:flex-end;">
+                                                                <button type="button" class="flex-c-m stext-101 cl2 size-105 bg0 bor1 p-lr-15" data-dismiss="modal" style="border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:10px;height:42px;">Batal</button>
+                                                                <button type="submit" class="flex-c-m stext-101 cl0 size-105 bg1 bor1 hov-btn1 p-lr-15" style="border-radius:10px;height:42px;">Perbarui Review</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @else
+                                    {{-- New review inline --}}
+                                    <div class="pdp-form bor8 p-all-20 mt-3" id="reviewForm">
+                                        <h6 class="stext-108 cl2 m-b-10">Tulis review Anda</h6>
+                                        <form action="{{ route('user.reviews.store', $product->id) }}" method="POST" enctype="multipart/form-data">
+                                            @csrf
+                                            @if (session('success'))
+                                                <div class="alert alert-success py-2 px-3 small">{{ session('success') }}</div>
+                                            @endif
+                                            @if (session('info'))
+                                                <div class="alert alert-info py-2 px-3 small">{{ session('info') }}</div>
+                                            @endif
+
+                                            <div class="flex-w mb-2">
+                                                <label class="stext-107 cl2 p-r-12">Rating:</label>
+                                                <div id="starPick" class="pdp-stars pdp-stars--pick">
+                                                    @for ($i = 1; $i <= 5; $i++)
+                                                        <i class="fa fa-star {{ $i <= 5 ? 'pdp-star--on' : '' }}" data-value="{{ $i }}"></i>
+                                                    @endfor
+                                                </div>
+                                                <input type="hidden" name="rating" id="ratingInput" value="{{ old('rating', 5) }}" required>
+                                            </div>
+
+                                            <textarea name="comment" class="w-full stext-107 cl6 bor8 p-all-15 pdp-textarea" rows="3" required placeholder="Bagaimana kualitas produknya?">{{ old('comment') }}</textarea>
+                                            @error('comment') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
+
+                                            <div class="p-t-10">
+                                                <label class="stext-107 cl2 m-b-6" style="display:block;">Tambah Foto (maks 5, opsional)</label>
+                                                <div class="pdp-upload">
+                                                    <input type="file" name="images[]" id="reviewImages" class="pdp-upload__input" accept="image/jpeg,image/png,image/jpg,image/webp" multiple>
+                                                    <label for="reviewImages" class="pdp-upload__btn">
+                                                        <i class="fa fa-camera" aria-hidden="true"></i>
+                                                        <span>Pilih Foto</span>
+                                                    </label>
+                                                    <span class="pdp-upload__hint" id="reviewImagesHint">JPG, PNG, WEBP · maks 2MB/foto</span>
+                                                </div>
+                                                @error('images') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
+                                                @error('images.*') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
+                                                <div id="reviewImagePreview" class="pdp-review-media flex-w p-t-8"></div>
+                                            </div>
+
+                                            <button type="submit" class="flex-c-m stext-101 cl0 size-105 bg1 bor1 hov-btn1 p-lr-15 m-t-10">Kirim Review</button>
+                                        </form>
+                                    </div>
+                                @endif
+                            @elseif (auth()->check())
+                                <div class="bor8 p-all-15 mt-3 stext-107 cl6" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;">
+                                    <i class="fa fa-shopping-bag" style="margin-right:6px;"></i>
+                                    Anda hanya dapat memberi ulasan setelah membeli produk ini.
+                                </div>
+                            @else
+                                <div class="bor8 bg-light p-all-15 mt-3 stext-107 cl6">
+                                    <a href="{{ route('login') }}" class="stext-107 cl2">Login</a>
+                                    untuk menulis review.
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
         </div>
         </div>
     </section>
@@ -286,12 +425,63 @@
 
     .pdp-stars--pick .fa-star { cursor: pointer; font-size: 22px; margin-right: 6px; }
     .pdp-textarea { resize: vertical; }
+    .pdp-ask-btn { background:#fff !important; color:#16a34a !important; border:1.5px solid #16a34a !important; border-radius:23px !important; }
+    .pdp-ask-btn:hover { background:#16a34a !important; color:#fff !important; }
+    @media (max-width: 575.98px) { .pdp-ask-btn { margin-left:0 !important; width:100%; } }
 
     /* Hover preview bintang di form */
     .pdp-stars--pick .fa-star:hover { color: #f8b64b; }
-
-    /* Perlihatkan 5 bintang terpilih saat hover — minimal: mereka tetap merah muda */
     a.text-primary { text-decoration: none; }
+
+    /* Review filters */
+    .pdp-rfilters { gap: 8px; }
+    .pdp-rfilter {
+        border: 1px solid #e5e7eb; background: #fff; color: #374151;
+        border-radius: 20px; padding: 6px 14px; font-size: 13px; line-height: 1.2;
+        cursor: pointer; transition: all .15s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pdp-rfilter:hover { border-color: #ee4d2d; color: #ee4d2d; }
+    .pdp-rfilter.is-active { border-color: #ee4d2d; color: #ee4d2d; background: #fff5f5; font-weight: 600; }
+    .pdp-rfilter__count { font-size: 12px; color: inherit; opacity: .85; }
+
+    /* Review media */
+    .pdp-review-media { gap: 8px; }
+    .pdp-review-media__item {
+        width: 72px; height: 72px; border-radius: 6px; overflow: hidden;
+        border: 1px solid #e5e7eb; display: inline-block; position: relative; background: #f3f4f6;
+    }
+    .pdp-review-media__item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pdp-review-media__item--editable .pdp-review-media__remove {
+        position: absolute; top: 2px; right: 2px; width: 22px; height: 22px;
+        background: rgba(0,0,0,.55); color: #fff; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; line-height: 1;
+    }
+    .pdp-review-media__item--editable .pdp-review-media__remove input { display: none; }
+    .pdp-review-media__item--editable .pdp-review-media__remove input:checked + span { color: #ff6b6b; }
+    .pdp-review-media__item--editable:has(input:checked) { outline: 2px solid #ef4444; opacity: .55; }
+
+    /* Admin reply */
+    .pdp-admin-reply { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; }
+    .pdp-admin-reply__head { display:flex; align-items:center; gap:8px; font-size:12px; color:#334155; margin-bottom:6px; flex-wrap:wrap; }
+    .pdp-admin-reply__head i { color:#6366f1; }
+    .pdp-admin-reply__time { color:#94a3b8; font-weight:400; margin-left:auto; font-size:11px; }
+    .pdp-admin-reply__body { font-size:13px; color:#475569; line-height:1.55; white-space:pre-wrap; }
+
+    /* Review edit modal fix */
+    #reviewEditModal { z-index: 11000 !important; }
+    .modal-backdrop.show { z-index: 10990 !important; }
+
+    /* Modern upload */
+    .pdp-upload { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pdp-upload__input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .pdp-upload__btn {
+        display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+        border-radius: 10px; border: 1px dashed #cbd5e1; background: #f8fafc; color: #334155;
+        font-size: 13px; font-weight: 600; cursor: pointer; transition: all .18s ease; margin: 0;
+    }
+    .pdp-upload__btn:hover { border-color: #ee4d2d; color: #ee4d2d; background: #fff5f5; }
+    .pdp-upload__btn i { font-size: 14px; }
+    .pdp-upload__hint { font-size: 12px; color: #64748b; }
 </style>
 @endpush
 
@@ -396,15 +586,104 @@
                 });
             });
 
-            var editBtn = document.querySelector('.js-edit-review');
-            if (editBtn) {
+            var editBtns = document.querySelectorAll('.js-edit-review');
+            editBtns.forEach(function (editBtn) {
                 editBtn.addEventListener('click', function () {
+                    var modal = $('#reviewEditModal');
+                    if (modal.length) {
+                        modal.modal('show');
+                        return;
+                    }
                     var form = document.getElementById('reviewForm');
+                    var existingWrap = document.getElementById('existingReviewImagesWrap');
+                    if (form) form.style.display = '';
+                    if (existingWrap) existingWrap.style.display = '';
                     if (form) {
-                        form.scrollIntoView({ behavior: 'smooth' });
+                        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         var ta = form.querySelector('textarea');
                         if (ta) ta.focus();
                     }
+                });
+            });
+
+            var reviewModal = $('#reviewEditModal');
+            if (reviewModal.length) {
+                if (reviewModal.parent().get(0) !== document.body) {
+                    reviewModal.appendTo('body');
+                }
+                reviewModal.on('shown.bs.modal', function () {
+                    var ta = reviewModal.find('textarea[name="comment"]').get(0);
+                    if (ta) ta.focus();
+                });
+                reviewModal.on('hidden.bs.modal', function () {
+                    var imgPreview = document.getElementById('reviewImagePreview');
+                    var imgInput = document.getElementById('reviewImages');
+                    var imgHint = document.getElementById('reviewImagesHint');
+                    if (imgPreview) imgPreview.innerHTML = '';
+                    if (imgInput) imgInput.value = '';
+                    if (imgHint) imgHint.textContent = 'JPG, PNG, WEBP · maks 2MB/foto';
+                });
+                @if (!empty($myReview) && !empty($reviewFormHasErrors ?? false))
+                reviewModal.modal('show');
+                @endif
+            }
+
+            // Review filters
+            var filterWrap = document.getElementById('reviewFilters');
+            var reviewList = document.getElementById('reviewList');
+            var filterEmpty = document.getElementById('reviewFilterEmpty');
+            if (filterWrap && reviewList) {
+                var filterBtns = filterWrap.querySelectorAll('.pdp-rfilter');
+                var reviewItems = reviewList.querySelectorAll('.pdp-review');
+                filterBtns.forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+                        btn.classList.add('is-active');
+                        var f = btn.getAttribute('data-filter');
+                        var shown = 0;
+                        reviewItems.forEach(function (item) {
+                            var rating = parseInt(item.getAttribute('data-rating') || '0', 10);
+                            var hasComment = item.getAttribute('data-has-comment') === '1';
+                            var hasMedia = item.getAttribute('data-has-media') === '1';
+                            var ok = f === 'all'
+                                || (f === 'star-5' && rating === 5)
+                                || (f === 'star-4' && rating === 4)
+                                || (f === 'star-3' && rating === 3)
+                                || (f === 'star-2' && rating === 2)
+                                || (f === 'star-1' && rating === 1)
+                                || (f === 'with_comment' && hasComment)
+                                || (f === 'with_media' && hasMedia);
+                            item.style.display = ok ? '' : 'none';
+                            if (ok) shown++;
+                        });
+                        if (filterEmpty) filterEmpty.style.display = shown === 0 && reviewItems.length > 0 ? '' : 'none';
+                    });
+                });
+            }
+
+            // Review image preview
+            var imgInput = document.getElementById('reviewImages');
+            var imgPreview = document.getElementById('reviewImagePreview');
+            var imgHint = document.getElementById('reviewImagesHint');
+            if (imgInput && imgPreview) {
+                imgInput.addEventListener('change', function () {
+                    imgPreview.innerHTML = '';
+                    var files = Array.prototype.slice.call(imgInput.files || []).slice(0, 5);
+                    if (imgHint) imgHint.textContent = files.length ? files.length + ' foto dipilih' : 'JPG, PNG, WEBP · maks 2MB/foto';
+                    files.forEach(function (file) {
+                        if (!file.type.match(/^image\//)) return;
+                        var reader = new FileReader();
+                        reader.onload = function (e) {
+                            var wrap = document.createElement('div');
+                            wrap.className = 'pdp-review-media__item';
+                            var img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.alt = 'Preview';
+                            wrap.appendChild(img);
+                            imgPreview.appendChild(wrap);
+                        };
+                        reader.readAsDataURL(file);
+                    });
                 });
             }
         });

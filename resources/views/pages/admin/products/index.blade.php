@@ -198,7 +198,7 @@
 
                             <div class="form-group" style="margin:0;">
                                 <label for="weight" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Weight (grams)</label>
-                                <input type="number" class="form-control" id="weight" name="weight" min="0" value="0" required placeholder="0"
+                                <input type="number" class="form-control" id="weight" name="weight" min="0" value="{{ old('weight') }}" required placeholder="0"
                                     style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                             </div>
 
@@ -344,7 +344,7 @@
             }
 
             // Set nilai berat produk
-            $(this).find('#weight').val(button.data('weight') || 0); // Default 0 jika tidak ada data
+            $(this).find('#weight').val(button.data('id') ? (button.data('weight') ?? 0) : '');
         });
 
         // Fungsi untuk menghapus gambar

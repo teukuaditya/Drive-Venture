@@ -46,6 +46,16 @@
             <iconify-icon icon="lucide:rotate-cw" id="refreshIcon" width="18" height="18"></iconify-icon>
         </button>
 
+        <!-- Dark Mode Toggle -->
+        <button type="button"
+                id="btnAdminDarkToggle"
+                class="btn p-2 d-flex align-items-center justify-content-center text-slate-600 bg-white border border-slate-200 btn-press smooth-all"
+                style="width: 42px; height: 42px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
+                title="Toggle Dark Mode"
+                aria-label="Toggle Dark Mode">
+            <iconify-icon icon="lucide:moon" id="adminDarkToggleIcon" width="18" height="18"></iconify-icon>
+        </button>
+
         <!-- Notification Bell with Pulse Badge & Live Feeds -->
         <div class="dropdown">
             <button type="button"
@@ -59,7 +69,7 @@
                 <iconify-icon icon="lucide:bell" width="18" height="18"></iconify-icon>
                 @php
                     $notifCount = isset($notifications) ? count($notifications) : 0;
-                    $notifSignature = $notificationSignature ?? collect($notifications ?? [])->map(fn($n) => ($n['id'] ?? '').':'.($n['status'] ?? ''))->implode('|');
+                    $notifSignature = $notificationSignature ?? collect($notifications ?? [])->map(fn($n) => ($n['token'] ?? ''))->filter()->implode('|');
                 @endphp
                 <!-- Numeric Badge (muncul bila ada notifikasi baru / status berubah) -->
                 <span id="notifPulseWrapper" class="position-absolute {{ $notifCount > 0 ? '' : 'd-none' }}" style="top: 4px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9999px; background: #4F46E5; color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff;">{{ $notifCount }}</span>
@@ -75,8 +85,7 @@
                 <div class="list-group list-group-flush" id="notifListContainer" style="max-height: 280px; overflow-y: auto;">
                     @if($notifCount > 0)
                         @foreach($notifications as $notif)
-                            @php $notifToken = ($notif['id'] ?? '') . ':' . ($notif['status'] ?? ''); @endphp
-                            <a href="{{ $notif['url'] }}" data-notif-token="{{ $notifToken }}" class="list-group-item list-group-item-action p-3 border-bottom text-decoration-none adm-notif-item">
+                            <a href="{{ $notif['url'] }}" data-notif-token="{{ $notif['token'] ?? '' }}" class="list-group-item list-group-item-action p-3 border-bottom text-decoration-none adm-notif-item">
                                 <div class="d-flex align-items-start gap-2">
                                     <span class="p-1.5 rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="background: {{ $notif['icon_bg'] }}; width: 28px; height: 28px;">
                                         <iconify-icon icon="{{ $notif['icon'] }}" width="14" height="14"></iconify-icon>

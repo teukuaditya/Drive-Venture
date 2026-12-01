@@ -26,6 +26,16 @@
                                     'expire', 'failed', 'cancel', 'deny' => 'is-danger',
                                     default => 'is-info',
                                 };
+                                $shipStatus = $transaction->shipping_status;
+                                $shipLabel = $transaction->shippingStatusLabel();
+                                $shipClass = match ($shipStatus) {
+                                    'diproses' => 'is-info',
+                                    'dikemas' => 'is-warning',
+                                    'dikirim' => 'is-info',
+                                    'sampai' => 'is-success',
+                                    'dibatalkan' => 'is-danger',
+                                    default => $transaction->isPaid() ? 'is-info' : 'is-warning',
+                                };
                             @endphp
                             <article class="order-card">
                                 <div class="order-card__head">
@@ -34,6 +44,21 @@
                                         <p class="order-card__id">{{ $transaction->order_id }}</p>
                                     </div>
                                     <p class="order-card__time">{{ $transaction->transaction_time }}</p>
+                                </div>
+
+                                <div class="order-shipping">
+                                    <div class="order-shipping__row">
+                                        <span class="order-shipping__label">Status Pengiriman</span>
+                                        <span class="order-status {{ $shipClass }}">{{ $shipLabel }}</span>
+                                    </div>
+                                    <div class="order-shipping__row">
+                                        <span class="order-shipping__label">Kurir</span>
+                                        <span class="order-shipping__value">{{ strtoupper($transaction->courier ?? '-') }}{{ $transaction->courier_service ? ' - '.$transaction->courier_service : '' }}</span>
+                                    </div>
+                                    <div class="order-shipping__row">
+                                        <span class="order-shipping__label">No. Resi</span>
+                                        <span class="order-shipping__value">{{ $transaction->shipping_resi ?: '-' }}</span>
+                                    </div>
                                 </div>
 
                                 <div class="order-card__items">
@@ -201,6 +226,11 @@ $(document).ready(function() {
   .order-action-note { font-size:13px; font-weight:600; }
   .order-action-note.is-danger { color:#DC2626; }
   .order-action-note.is-success { color:#16A34A; }
+  .order-shipping { background:#F8FAFC; border:1px solid #E5E7EB; border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+  .order-shipping__row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; }
+  .order-shipping__row + .order-shipping__row { border-top:1px dashed #E5E7EB; }
+  .order-shipping__label { font-size:13px; color:#6B7280; }
+  .order-shipping__value { font-size:13px; color:#111827; font-weight:600; text-align:right; word-break:break-word; }
   @media (max-width: 575.98px) {
     .order-card__head, .order-card__foot { flex-direction:column; align-items:flex-start; }
     .order-card__time { white-space:normal; }

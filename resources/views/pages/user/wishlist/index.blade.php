@@ -81,6 +81,12 @@
                                         {{ $product->title }}
                                     </a>
 
+                                    @php $pAvgRating = (float) ($product->reviews_avg_rating ?? 0); @endphp
+                                    <div class="d-flex align-items-center" style="gap:3px;margin-bottom:6px;">
+                                        <i class="fa fa-star" style="font-size:11px;color:{{ $pAvgRating > 0 ? '#F8B64B' : '#D8D8DC' }};"></i>
+                                        <span style="font-size:11px;color:#6B7280;">{{ $pAvgRating > 0 ? number_format($pAvgRating, 1) : '0.0' }}</span>
+                                    </div>
+
                                     <div class="d-flex align-items-center justify-content-between" style="gap:8px;width:100%;">
                                         <a href="{{ route('user.products.show', $product->id) }}" class="stext-105 cl5 hov-cl1 trans-04 home-prod-price" style="font-weight:700; color:#111827;">
                                             Rp {{ number_format($product->price, 0, ',', '.') }}

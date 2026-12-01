@@ -18,6 +18,11 @@ use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProductController as UserProductController;
 use App\Http\Controllers\User\ReviewController as UserReviewController;
 use App\Http\Controllers\User\UserController as UserUserController;
+use App\Http\Controllers\User\ChatController as UserChatController;
+use App\Http\Controllers\User\NotificationController as UserNotificationController;
+use App\Http\Controllers\Admin\ChatController as AdminChatController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -122,6 +127,16 @@ Route::prefix('user')->name('user.')->group(function () {
                tidak ada (Always 500). Frontend autocomplete memakai
                /api/search-destinations. */
         });
+
+        // Chat
+        Route::prefix('chat')->name('chat.')->group(function () {
+            Route::get('/', [UserChatController::class, 'index'])->name('index');
+            Route::get('/fetch', [UserChatController::class, 'fetch'])->name('fetch');
+            Route::post('/', [UserChatController::class, 'store'])->name('store');
+        });
+
+        Route::post('/notifications/read', [UserNotificationController::class, 'markRead'])->name('notifications.read');
+        Route::get('/notifications/popup', [UserNotificationController::class, 'popup'])->name('notifications.popup');
     });
 });
 
@@ -139,6 +154,15 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
     Route::put('settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
 
+    Route::get('chats', [AdminChatController::class, 'index'])->name('chats.index');
+    Route::get('chats/list', [AdminChatController::class, 'list'])->name('chats.list');
+    Route::get('chats/{conversation}/fetch', [AdminChatController::class, 'fetch'])->name('chats.fetch');
+    Route::post('chats/{conversation}', [AdminChatController::class, 'store'])->name('chats.store');
+    Route::get('notifications/popup', [AdminNotificationController::class, 'popup'])->name('notifications.popup');
+
+    Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+    Route::post('reviews/{review}/reply', [AdminReviewController::class, 'reply'])->name('reviews.reply');
+
     /* CRUD Category & Product memakai modal di halaman index —
        create/show/edit tidak dipakai (tidak ada view-nya) */
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -147,6 +171,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     /* Transaksi, Detail Transaksi, Cart — read-only (index).
        CartController/Sub-controller lain tidak punya method/grid aksi. */
     Route::resource('transactions', TransactionController::class)->only(['index']);
+    Route::patch('transactions/{transaction}/shipping', [TransactionController::class, 'updateShipping'])->name('transactions.shipping.update');
     Route::resource('transactions-details', TransactionDetailController::class)->only(['index']);
     Route::resource('carts', CartController::class)->only(['index']);
 

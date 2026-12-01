@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AppNotification;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Product;
@@ -63,30 +64,48 @@ class AppServiceProvider extends ServiceProvider
          */
         view()->composer('layouts.partials.admin-topbar', function ($view) {
             if (! $view->offsetExists('notifications')) {
-                $notifications = Transaction::latest('updated_at')->latest('id')->limit(8)->get()->map(function ($nt) {
+                $txNotifs = Transaction::latest('updated_at')->latest('id')->limit(6)->get()->map(function ($nt) {
                     $isPaid = $nt->transaction_status === 'settlement';
                     $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
                     $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
                     $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
                     return [
-                        'id' => $nt->id,
-                        'status' => $nt->transaction_status ?? 'pending',
+                        'token' => 'tx:' . $nt->id . ':' . ($nt->transaction_status ?? 'pending'),
                         'title' => $isPaid ? 'Pembayaran #' . $nt->order_id : 'Pesanan #' . $nt->order_id . ' (' . $statusLabel . ')',
                         'desc' => 'Rp ' . number_format($nt->gross_amount, 0, ',', '.') . ' • ' . ($nt->customer_name ?? 'Customer'),
                         'time_ago' => $time ? \Carbon\Carbon::parse($time)->diffForHumans() : 'baru saja',
                         'icon' => $isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'),
                         'icon_bg' => $isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'),
                         'url' => route('admin.transactions.index'),
+                        'created_at' => $time ? \Carbon\Carbon::parse($time) : now(),
                     ];
-                })->values();
+                });
+
+                $appNotifs = collect();
+                if (Schema::hasTable('app_notifications')) {
+                    $appNotifs = AppNotification::where('target_role', 'admin')
+                        ->latest('created_at')->limit(6)->get()->map(function ($n) {
+                            $isChat = $n->type === 'chat';
+                            return [
+                                'token' => 'an:' . $n->id . ':' . ($n->read_at ? 'r' : 'u'),
+                                'title' => $n->title,
+                                'desc' => $n->message ?? '',
+                                'time_ago' => $n->created_at ? $n->created_at->diffForHumans() : 'baru saja',
+                                'icon' => $isChat ? 'lucide:message-circle' : 'lucide:bell',
+                                'icon_bg' => $isChat ? '#0EA5E9' : '#6366F1',
+                                'url' => $n->url ?: route('admin.dashboard.index'),
+                                'created_at' => $n->created_at ?? now(),
+                            ];
+                        });
+                }
+
+                $notifications = $txNotifs->concat($appNotifs)->sortByDesc('created_at')->take(8)->values();
                 $view->with('notifications', $notifications);
             }
 
             if (! $view->offsetExists('notificationSignature')) {
                 $notifications = $view->offsetExists('notifications') ? $view->getData()['notifications'] : collect();
-                $signature = collect($notifications)->map(function ($n) {
-                    return ($n['id'] ?? '') . ':' . ($n['status'] ?? '');
-                })->implode('|');
+                $signature = collect($notifications)->map(fn ($n) => $n['token'] ?? '')->filter()->implode('|');
                 $view->with('notificationSignature', $signature);
             }
         });

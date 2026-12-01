@@ -311,26 +311,56 @@ class DashboardController extends Controller
             return $item;
         }, $activityFeed);
 
-        // 6. Real Notifications - include status changes (pending->settlement etc.)
-        $notifications = Transaction::latest('updated_at')->latest('id')->limit(8)->get()->map(function ($nt) {
+        // 6. Real Notifications - unified with AppServiceProvider (tx + app notifications)
+        $txNotifs = Transaction::latest('updated_at')->latest('id')->limit(6)->get()->map(function ($nt) {
             $isPaid = $nt->transaction_status === 'settlement';
             $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
             $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
             $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
+            $token = 'tx:' . $nt->id . ':' . ($nt->transaction_status ?? 'pending');
             return [
                 'id' => $nt->id,
                 'status' => $nt->transaction_status ?? 'pending',
+                'token' => $token,
                 'title' => $isPaid ? 'Pembayaran #' . $nt->order_id : 'Pesanan #' . $nt->order_id . ' (' . $statusLabel . ')',
                 'desc' => 'Rp ' . number_format($nt->gross_amount, 0, ',', '.') . ' • ' . ($nt->customer_name ?? 'Customer'),
                 'time_ago' => $time ? Carbon::parse($time)->diffForHumans() : 'baru saja',
                 'icon' => $isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'),
                 'icon_bg' => $isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'),
                 'url' => route('admin.transactions.index'),
+                'created_at' => $time ? Carbon::parse($time) : now(),
             ];
-        })->values();
+        });
+
+        $appNotifs = collect();
+        if (\Illuminate\Support\Facades\Schema::hasTable('app_notifications')) {
+            $appNotifs = \App\Models\AppNotification::where('target_role', 'admin')
+                ->latest('created_at')->limit(6)->get()->map(function ($n) {
+                    $isChat = $n->type === 'chat';
+                    $isReview = $n->type === 'review';
+                    $token = 'an:' . $n->id . ':' . ($n->read_at ? 'r' : 'u');
+                    return [
+                        'id' => 'an-' . $n->id,
+                        'status' => $n->read_at ? 'read' : 'unread',
+                        'token' => $token,
+                        'title' => $n->title,
+                        'desc' => $n->message ?? '',
+                        'time_ago' => $n->created_at ? $n->created_at->diffForHumans() : 'baru saja',
+                        'icon' => $isChat ? 'lucide:message-circle' : ($isReview ? 'lucide:star' : 'lucide:bell'),
+                        'icon_bg' => $isChat ? '#0EA5E9' : ($isReview ? '#F59E0B' : '#6366F1'),
+                        'url' => $n->url ?: route('admin.dashboard.index'),
+                        'created_at' => $n->created_at ?? now(),
+                    ];
+                });
+        }
+
+        $notifications = $txNotifs->concat($appNotifs)->sortByDesc('created_at')->take(8)->values()->map(function ($n) {
+            unset($n['created_at']);
+            return $n;
+        });
 
         $notificationSignature = $notifications->map(function ($n) {
-            return $n['id'] . ':' . $n['status'];
+            return $n['token'] ?? (($n['id'] ?? '') . ':' . ($n['status'] ?? ''));
         })->implode('|');
 
         // Backward compatibility for existing Blade references

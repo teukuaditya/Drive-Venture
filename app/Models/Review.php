@@ -14,10 +14,15 @@ class Review extends Model
         'product_id',
         'rating',
         'comment',
+        'images',
+        'admin_reply',
+        'replied_at',
     ];
 
     protected $casts = [
         'rating' => 'integer',
+        'images' => 'array',
+        'replied_at' => 'datetime',
     ];
 
     public function user()

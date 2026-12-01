@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\Transaction;
 use App\Models\Wishlist;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,6 +26,7 @@ class ProductController extends Controller
             ->withSum(['transactionDetails as sold_count' => function ($q) {
                 $q->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
             }], 'quantity')
+            ->withAvg('reviews', 'rating')
             ->when($query !== '', function ($q) use ($query) {
                 $q->where(function ($sub) use ($query) {
                     $sub->where('title', 'LIKE', "%{$query}%")
@@ -79,10 +81,27 @@ class ProductController extends Controller
         $myReview = auth()->check()
             ? $product->reviews->firstWhere('user_id', auth()->id())
             : null;
+        $canReview = auth()->check()
+            ? Transaction::where('user_id', auth()->id())
+                ->whereIn('transaction_status', ['settlement', 'capture', 'paid', 'completed', 'success'])
+                ->whereHas('details', fn ($q) => $q->where('product_id', $product->id))
+                ->exists()
+            : false;
+
+        $reviewCounts = [
+            'all' => $product->reviews->count(),
+            '5' => $product->reviews->where('rating', 5)->count(),
+            '4' => $product->reviews->where('rating', 4)->count(),
+            '3' => $product->reviews->where('rating', 3)->count(),
+            '2' => $product->reviews->where('rating', 2)->count(),
+            '1' => $product->reviews->where('rating', 1)->count(),
+            'with_comment' => $product->reviews->filter(fn ($r) => filled(trim((string) $r->comment)))->count(),
+            'with_media' => $product->reviews->filter(fn ($r) => !empty($r->images))->count(),
+        ];
 
         return view(
             'pages.user.products.detail',
-            compact('product', 'rating', 'myReview')
+            compact('product', 'rating', 'myReview', 'canReview', 'reviewCounts')
         );
     }
 }

@@ -192,7 +192,7 @@
                     </div>
 
                     <!-- View Switcher (Monthly / Weekly) -->
-                    <div class="d-flex align-items-center p-1 rounded-2xl border border-slate-200 bg-slate-100/80" style="border-radius: 14px;">
+                    <div class="d-flex align-items-center p-1 rounded-2xl border border-slate-200 bg-slate-100/80 adm-view-toggle" style="border-radius: 14px;">
                         <button type="button"
                                 id="btnViewWeekly"
                                 class="btn btn-sm px-3 py-1.5 font-jakarta font-weight-bold rounded-xl smooth-all"
@@ -652,21 +652,24 @@
 
         function setView(weekly) {
             isWeekly = weekly;
+            var dark = document.body.classList.contains('adm-dark');
+            var activeBg = dark ? '#334155' : '#FFFFFF';
+            var activeColor = dark ? '#A5B4FC' : '#4F46E5';
+            var activeShadow = dark ? '0 1px 3px rgba(0,0,0,.3)' : '0 1px 3px rgba(0,0,0,0.08)';
+            var inactiveColor = dark ? '#94A3B8' : '#64748B';
             if (isWeekly) {
-                btnWeekly.style.background = '#FFFFFF';
-                btnWeekly.style.color = '#4F46E5';
-                btnWeekly.style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)';
-
+                btnWeekly.style.background = activeBg;
+                btnWeekly.style.color = activeColor;
+                btnWeekly.style.boxShadow = activeShadow;
                 btnMonthly.style.background = 'transparent';
-                btnMonthly.style.color = '#64748B';
+                btnMonthly.style.color = inactiveColor;
                 btnMonthly.style.boxShadow = 'none';
             } else {
-                btnMonthly.style.background = '#FFFFFF';
-                btnMonthly.style.color = '#4F46E5';
-                btnMonthly.style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)';
-
+                btnMonthly.style.background = activeBg;
+                btnMonthly.style.color = activeColor;
+                btnMonthly.style.boxShadow = activeShadow;
                 btnWeekly.style.background = 'transparent';
-                btnWeekly.style.color = '#64748B';
+                btnWeekly.style.color = inactiveColor;
                 btnWeekly.style.boxShadow = 'none';
             }
             renderChart();
@@ -675,6 +678,8 @@
         if (btnWeekly && btnMonthly) {
             btnWeekly.addEventListener('click', function () { setView(true); });
             btnMonthly.addEventListener('click', function () { setView(false); });
+            setView(isWeekly);
+            window.addEventListener('adm-theme-change', function () { setView(isWeekly); });
         }
 
         // SVG Tooltips Binding

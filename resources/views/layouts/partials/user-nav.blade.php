@@ -24,6 +24,13 @@
         </a>
     </div>
 
+    <div class="account-sidebar__group">
+        <div class="account-sidebar__label">Support</div>
+        <a href="{{ route('user.chat.index') }}" class="account-sidebar__link {{ request()->routeIs('user.chat.*') ? 'is-active' : '' }}">
+            <span class="account-sidebar__icon"><i class="fas fa-comments"></i></span><span>Chat Penjual</span>
+        </a>
+    </div>
+
     <div class="account-sidebar__group" style="margin-bottom:0;">
         <div class="account-sidebar__label">Account</div>
         <a href="#" class="account-sidebar__link" onclick="event.preventDefault(); window.confirmLogout ? window.confirmLogout('logout-form') : document.getElementById('logout-form').submit();">
