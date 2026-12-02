@@ -91,15 +91,7 @@
                             <div class="chat-msg {{ $m->is_admin ? 'is-me' : 'is-user' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}" data-created-at="{{ $m->created_at?->toIso8601String() }}">
                                 <div class="chat-msg__bubble">
                                     @if($m->product)
-                                        @php($pimgUrl = $m->product->primaryImageUrl(asset('images/drvn-logo.png')))
-                                        <a href="{{ route('user.products.show', $m->product->id) }}" class="chat-product" target="_blank">
-                                            <img src="{{ $pimgUrl }}" alt="{{ $m->product->title }}" class="chat-product__img">
-                                            <div class="chat-product__body">
-                                                <div class="chat-product__label"><i class="fas fa-tag"></i> Produk</div>
-                                                <div class="chat-product__title">{{ $m->product->title }}</div>
-                                                <div class="chat-product__price">Rp {{ number_format((int) $m->product->price, 0, ',', '.') }}</div>
-                                            </div>
-                                        </a>
+                                        <x-chat.product-card :product="$m->product" />
                                     @endif
                                     @if($m->image_path)
                                         <a href="{{ $m->image_url }}" target="_blank" class="chat-msg__image-link">
