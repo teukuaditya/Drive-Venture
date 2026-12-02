@@ -119,43 +119,13 @@ class MidtransController extends Controller
             $calculatedItemsTotal += ($price * $qty);
         }
 
-        // ===========================
-        //  Tambah Ongkir (server-side dari quote tersimpan)
-        // ===========================
-        $courier = strtolower(trim((string) $request->input('courier', '')));
-        $service = strtolower(trim((string) $request->input('service', '')));
-        $shippingCost = 0;
-
-        if ($courier !== '' || $service !== '') {
-            $quote = session('checkout_shipping_quote');
-            $quoteOk = is_array($quote)
-                && ($quote['courier'] ?? '') === $courier
-                && isset($quote['services'][$service])
-                && (int) ($quote['created_at'] ?? 0) >= now()->subHours(2)->timestamp;
-
-            $cartSignature = sha1(collect($items)->map(function ($item) {
-                $pid = $item['id'] ?? null;
-                $qty = max(1, (int) ($item['quantity'] ?? 1));
-
-                return $pid.':'.$qty;
-            })->sort()->implode('|'));
-            if ($quoteOk && ! empty($quote['cart_signature']) && $quote['cart_signature'] !== $cartSignature) {
-                $quoteOk = false;
-            }
-
-            if (! $quoteOk) {
-                return response()->json([
-                    'error' => 'Quote ongkir tidak valid/kadaluarsa. Silakan pilih layanan pengiriman lagi.',
-                ], 422);
-            }
-
-            $shippingCost = max(0, (int) ($quote['services'][$service]['cost_raw'] ?? 0));
-            $itemDetails[] = [
-                'id' => 'shipping',
-                'quantity' => 1,
-                'name' => mb_substr('Shipping ('.strtoupper($courier).' - '.strtoupper($service).')', 0, 50),
-                'price' => $shippingCost,
-            ];
+        $shipping = $this->resolveShippingQuote($request, $items);
+        if (isset($shipping['error'])) {
+            return $shipping['error'];
+        }
+        $shippingCost = $shipping['cost'];
+        if ($shipping['item']) {
+            $itemDetails[] = $shipping['item'];
         }
 
         // Total gross amount yang diverifikasi di server
@@ -322,5 +292,48 @@ class MidtransController extends Controller
         $fallbackSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
 
         return $signatureKey === $expectedSignature || $signatureKey === $fallbackSignature;
+    }
+
+    private function resolveShippingQuote(Request $request, array $items): array
+    {
+        $courier = strtolower(trim((string) $request->input('courier', '')));
+        $service = strtolower(trim((string) $request->input('service', '')));
+        if ($courier === '' && $service === '') {
+            return ['cost' => 0, 'item' => null];
+        }
+
+        $quote = session('checkout_shipping_quote');
+        $quoteOk = is_array($quote)
+            && ($quote['courier'] ?? '') === $courier
+            && isset($quote['services'][$service])
+            && (int) ($quote['created_at'] ?? 0) >= now()->subHours(2)->timestamp;
+
+        $cartSignature = sha1(collect($items)->map(function ($item) {
+            $pid = $item['id'] ?? null;
+            $qty = max(1, (int) ($item['quantity'] ?? 1));
+
+            return $pid.':'.$qty;
+        })->sort()->implode('|'));
+        if ($quoteOk && ! empty($quote['cart_signature']) && $quote['cart_signature'] !== $cartSignature) {
+            $quoteOk = false;
+        }
+
+        if (! $quoteOk) {
+            return ['error' => response()->json([
+                'error' => 'Quote ongkir tidak valid/kadaluarsa. Silakan pilih layanan pengiriman lagi.',
+            ], 422)];
+        }
+
+        $shippingCost = max(0, (int) ($quote['services'][$service]['cost_raw'] ?? 0));
+
+        return [
+            'cost' => $shippingCost,
+            'item' => [
+                'id' => 'shipping',
+                'quantity' => 1,
+                'name' => mb_substr('Shipping ('.strtoupper($courier).' - '.strtoupper($service).')', 0, 50),
+                'price' => $shippingCost,
+            ],
+        ];
     }
 }
