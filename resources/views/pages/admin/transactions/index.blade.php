@@ -29,9 +29,39 @@
                     <span class="adm-table-card__title-icon"><i class="fas fa-file-invoice-dollar"></i></span>
                     Transaction List
                 </h2>
-                <span class="adm-table-card__meta">{{ $transactions->count() }} transactions</span>
+                <span class="adm-table-card__meta" id="transactionsMeta">{{ $transactions->total() }} transaksi</span>
             </div>
             <div class="adm-table-card__body">
+                <form id="transactionsFilterForm" class="mb-3" method="GET" action="{{ route('admin.transactions.index') }}">
+                    <div class="form-row align-items-end">
+                        <div class="col-md-4 mb-2">
+                            <label class="small text-muted mb-1" for="txFilterQ">Cari</label>
+                            <input type="text" id="txFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Order ID / customer / gateway ID">
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="small text-muted mb-1" for="txFilterPayment">Status Bayar</label>
+                            <select id="txFilterPayment" name="payment_status" class="form-control form-control-sm">
+                                <option value="">Semua</option>
+                                @foreach(['pending','settlement','capture','expire','cancel','deny','failure'] as $st)
+                                    <option value="{{ $st }}" @selected(($filters['payment_status'] ?? '') === $st)>{{ ucfirst($st) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="small text-muted mb-1" for="txFilterShipping">Status Pengiriman</label>
+                            <select id="txFilterShipping" name="shipping_status" class="form-control form-control-sm">
+                                <option value="">Semua</option>
+                                @foreach(\App\Models\Transaction::SHIPPING_STATUSES as $value => $label)
+                                    <option value="{{ $value }}" @selected(($filters['shipping_status'] ?? '') === $value)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2 mb-2 d-flex" style="gap:6px;">
+                            <button type="submit" class="btn btn-sm btn-dark flex-fill">Filter</button>
+                            <a href="{{ route('admin.transactions.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="txFilterReset">Reset</a>
+                        </div>
+                    </div>
+                </form>
                 <div id="transactionsTableWrap">
                     @include('pages.admin.transactions._table')
                 </div>
@@ -145,6 +175,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 wrap.innerHTML = data.html || wrap.innerHTML;
                 initTooltips(wrap);
                 bindShippingButtons(wrap);
+                var meta = document.getElementById('transactionsMeta');
+                if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' transaksi';
                 if (push) window.history.pushState({ txUrl: url }, '', url);
                 wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
             })
@@ -161,6 +193,24 @@ document.addEventListener('DOMContentLoaded', function () {
             e.preventDefault();
             loadTransactionsPage(link.href, true);
         });
+    }
+
+    var filterForm = document.getElementById('transactionsFilterForm');
+    if (filterForm) {
+        filterForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var params = new URLSearchParams(new FormData(filterForm));
+            var url = filterForm.action + '?' + params.toString();
+            loadTransactionsPage(url, true);
+        });
+        var resetBtn = document.getElementById('txFilterReset');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                filterForm.reset();
+                loadTransactionsPage(filterForm.action, true);
+            });
+        }
     }
 
     window.addEventListener('popstate', function (e) {

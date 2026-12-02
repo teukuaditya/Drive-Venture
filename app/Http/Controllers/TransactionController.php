@@ -10,18 +10,43 @@ class TransactionController extends Controller
 {
     public function index(\Illuminate\Http\Request $request)
     {
-        $transactions = Transaction::with('user')
-            ->latest('created_at')
-            ->paginate(20)
-            ->withQueryString();
+        $query = Transaction::with('user')->latest('created_at');
+
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_id', 'like', "%{$search}%")
+                    ->orWhere('customer_name', 'like', "%{$search}%")
+                    ->orWhere('recipient_name', 'like', "%{$search}%")
+                    ->orWhere('payment_gateway_transaction_id', 'like', "%{$search}%");
+            });
+        }
+
+        $paymentStatus = trim((string) $request->input('payment_status', ''));
+        if ($paymentStatus !== '') {
+            $query->where('transaction_status', $paymentStatus);
+        }
+
+        $shippingStatus = trim((string) $request->input('shipping_status', ''));
+        if ($shippingStatus !== '') {
+            $query->where('shipping_status', $shippingStatus);
+        }
+
+        $transactions = $query->paginate(20)->withQueryString();
+        $filters = [
+            'q' => $search,
+            'payment_status' => $paymentStatus,
+            'shipping_status' => $shippingStatus,
+        ];
 
         if ($request->ajax()) {
             return response()->json([
                 'html' => view('pages.admin.transactions._table', compact('transactions'))->render(),
+                'total' => $transactions->total(),
             ]);
         }
 
-        return view('pages.admin.transactions.index', compact('transactions'));
+        return view('pages.admin.transactions.index', compact('transactions', 'filters'));
     }
 
     public function show(Transaction $transaction)
