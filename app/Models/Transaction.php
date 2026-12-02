@@ -161,4 +161,40 @@ class Transaction extends Model
             $this->shipped_at = null;
         }
     }
+
+    /**
+     * Apply a verified payment status transition. Caller must hold lock and wrap in DB transaction.
+     */
+    public function applyVerifiedPaymentStatus(string $newStatus, bool $settled, string $actor, ?string $note = null, $paidAt = null): void
+    {
+        $oldStatus = (string) $this->transaction_status;
+        $oldShipping = $this->shipping_status;
+
+        if ($oldStatus === self::PAYMENT_SETTLEMENT) {
+            return;
+        }
+
+        if ($settled) {
+            $this->transaction_status = self::PAYMENT_SETTLEMENT;
+            $this->paid_at = $this->paid_at ?: ($paidAt ? now()->parse($paidAt) : now());
+        } elseif (in_array($newStatus, self::TERMINAL_PAYMENT_FAILURES, true)) {
+            if (! in_array($oldStatus, array_merge(self::TERMINAL_PAYMENT_FAILURES, [self::PAYMENT_SETTLEMENT]), true)) {
+                $this->restoreDetailStock();
+            }
+            $this->transaction_status = $newStatus;
+            $this->shipping_status = self::SHIPPING_DIBATALKAN;
+            $this->delivered_at = null;
+        } elseif ($newStatus === self::PAYMENT_PENDING && $oldStatus !== self::PAYMENT_SETTLEMENT) {
+            $this->transaction_status = $newStatus;
+        }
+
+        $this->save();
+
+        if ($oldStatus !== $this->transaction_status) {
+            $this->logStatus('payment', $oldStatus, $this->transaction_status, $actor, $note ?? ('Status pembayaran: '.$newStatus));
+        }
+        if ($oldShipping !== $this->shipping_status) {
+            $this->logStatus('shipping', $oldShipping, $this->shipping_status, $actor, 'Pengiriman dibatalkan karena pembayaran '.$this->transaction_status.'.');
+        }
+    }
 }

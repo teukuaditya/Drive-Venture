@@ -146,10 +146,7 @@ class TransactionController extends Controller
             }
 
             $oldPayment = (string) $locked->transaction_status;
-            $oldShipping = $locked->shipping_status;
-            $terminalFail = ['expire', 'cancel', 'failure', 'deny'];
-
-            if ($oldPayment === 'settlement' || $oldPayment === $verifiedStatus) {
+            if ($oldPayment === Transaction::PAYMENT_SETTLEMENT || $oldPayment === $verifiedStatus) {
                 return;
             }
 
@@ -162,33 +159,11 @@ class TransactionController extends Controller
                 'sync_received_at' => now()->toIso8601String(),
             ]);
 
-            if (in_array($verifiedStatus, ['settlement', 'capture'], true)) {
-                $locked->transaction_status = 'settlement';
-                $paidAt = $payload['settlement_time'] ?? $payload['transaction_time'] ?? null;
-                $locked->paid_at = $locked->paid_at ?: ($paidAt ? now()->parse($paidAt) : now());
-            } elseif (in_array($verifiedStatus, $terminalFail, true)) {
-                if (! in_array($oldPayment, array_merge($terminalFail, ['settlement']), true)) {
-                    foreach ($locked->details as $detail) {
-                        if ($detail->product) {
-                            $detail->product->increment('stock', $detail->quantity);
-                        }
-                    }
-                }
-                $locked->transaction_status = $verifiedStatus;
-                $locked->shipping_status = Transaction::SHIPPING_DIBATALKAN;
-                $locked->delivered_at = null;
-            } else {
-                $locked->transaction_status = $verifiedStatus;
-            }
-
+            $settled = in_array($verifiedStatus, [Transaction::PAYMENT_SETTLEMENT, Transaction::PAYMENT_CAPTURE], true);
+            $paidAt = $payload['settlement_time'] ?? $payload['transaction_time'] ?? null;
             $locked->save();
 
-            if ($oldPayment !== $locked->transaction_status) {
-                $locked->logStatus('payment', $oldPayment, $locked->transaction_status, 'system', 'Auto-sync Midtrans di halaman admin transaksi.');
-            }
-            if ($oldShipping !== $locked->shipping_status) {
-                $locked->logStatus('shipping', $oldShipping, $locked->shipping_status, 'system', 'Pengiriman dibatalkan karena pembayaran '.$locked->transaction_status.'.');
-            }
+            $locked->applyVerifiedPaymentStatus($verifiedStatus, $settled, 'system', 'Auto-sync Midtrans di halaman admin transaksi.', $paidAt);
 
             $transaction->forceFill($locked->only([
                 'transaction_status', 'shipping_status', 'payment_gateway_transaction_id',

@@ -311,30 +311,9 @@ class MidtransController extends Controller
                 }
             }
 
-            if ($settled) {
-                $transaction->transaction_status = Transaction::PAYMENT_SETTLEMENT;
-                $paidAt = $request->input('settlement_time') ?: $request->input('transaction_time');
-                $transaction->paid_at = $transaction->paid_at ?: ($paidAt ? now()->parse($paidAt) : now());
-            } elseif (in_array($newStatus, Transaction::TERMINAL_PAYMENT_FAILURES, true)) {
-                if (! in_array($oldStatus, array_merge(Transaction::TERMINAL_PAYMENT_FAILURES, [Transaction::PAYMENT_SETTLEMENT]), true)) {
-                    $transaction->restoreDetailStock();
-                    Log::info('Stock restored because payment failed/expired.', ['order_id' => $orderId]);
-                }
-                $transaction->transaction_status = $newStatus;
-                $transaction->shipping_status = Transaction::SHIPPING_DIBATALKAN;
-                $transaction->delivered_at = null;
-            } elseif ($newStatus === Transaction::PAYMENT_PENDING && $oldStatus !== Transaction::PAYMENT_SETTLEMENT) {
-                $transaction->transaction_status = $newStatus;
-            }
-
+            $paidAt = $request->input('settlement_time') ?: $request->input('transaction_time');
             $transaction->save();
-
-            if ($oldStatus !== $transaction->transaction_status) {
-                $transaction->logStatus('payment', $oldStatus, $transaction->transaction_status, 'midtrans', 'Callback Midtrans: '.$newStatus);
-            }
-            if ($oldShipping !== $transaction->shipping_status) {
-                $transaction->logStatus('shipping', $oldShipping, $transaction->shipping_status, 'midtrans', 'Pengiriman dibatalkan karena pembayaran '.$transaction->transaction_status.'.');
-            }
+            $transaction->applyVerifiedPaymentStatus($newStatus, $settled, 'midtrans', 'Callback Midtrans: '.$newStatus, $paidAt);
         });
 
         Log::info('Transaction updated successfully', [
