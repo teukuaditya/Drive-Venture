@@ -39,10 +39,11 @@ class FullApplicationFlowTest extends TestCase
 
     public function test_guest_can_view_public_pages(): void
     {
-        $this->get('/')->assertOk();
-        $this->get('/products')->assertOk();
-        $this->get('/categories')->assertOk();
-        $this->get('/about')->assertOk();
+        $this->get('/')->assertRedirect('/user');
+        $this->get('/user')->assertOk();
+        $this->get('/user/products')->assertOk();
+        $this->get('/user/categories')->assertOk();
+        $this->get('/user/about')->assertOk();
         $this->get('/login')->assertOk();
         $this->get('/register')->assertOk();
     }
@@ -121,11 +122,11 @@ class FullApplicationFlowTest extends TestCase
         Setting::setValue('store_address', 'Alamat Baru Test', 'general', 'textarea');
         Cache::forget('shares.company');
 
-        $resp = $this->get('/about')->assertOk();
+        $resp = $this->get('/user/about')->assertOk();
         $resp->assertSee('about@mail.test');
         $resp->assertSee('Alamat Baru Test');
 
-        $home = $this->get('/')->assertOk();
+        $home = $this->get('/user')->assertOk();
         $home->assertSee('about@mail.test');
     }
 
@@ -247,10 +248,10 @@ class FullApplicationFlowTest extends TestCase
         $cart = Cart::where('user_id', $this->user->id)->where('product_id', $product->id)->first();
         $this->assertNotNull($cart);
 
-        $this->patch(route('user.cart.update', $cart->id), ['quantity' => 2])->assertStatus(200);
+        $this->put(route('user.cart.update', $cart->id), ['quantity' => 2])->assertStatus(200);
         $this->assertDatabaseHas('carts', ['id' => $cart->id, 'quantity' => 2]);
 
-        $this->delete(route('user.cart.destroy', $cart->id))->assertRedirect();
+        $this->delete(route('user.cart.remove', $cart->id))->assertRedirect();
         $this->assertDatabaseMissing('carts', ['id' => $cart->id]);
     }
 
@@ -261,8 +262,9 @@ class FullApplicationFlowTest extends TestCase
         $product = Product::firstOrFail();
         $this->get(route('user.products.show', $product->id))->assertOk();
 
-        $this->get('/products?q=' . urlencode(substr($product->title, 0, 3)))->assertOk();
-        $ajax = $this->getJson('/products?q=' . urlencode(substr($product->title, 0, 3)), ['X-Requested-With' => 'XMLHttpRequest']);
+        $searchUrl = '/products/search?query=' . urlencode(substr($product->title, 0, 3));
+        $this->get($searchUrl)->assertOk();
+        $ajax = $this->getJson($searchUrl, ['X-Requested-With' => 'XMLHttpRequest']);
         $ajax->assertOk()->assertJsonStructure(['count', 'query', 'html', 'pagination']);
     }
 
@@ -384,7 +386,7 @@ class FullApplicationFlowTest extends TestCase
         Setting::setValue('show_out_of_stock', '0', 'commerce', 'boolean');
         Cache::flush();
 
-        $resp = $this->get('/products');
+        $resp = $this->get('/user/products');
         $resp->assertOk();
         $resp->assertSee($inStock->title);
         $resp->assertDontSee($outStock->title);
@@ -392,6 +394,9 @@ class FullApplicationFlowTest extends TestCase
 
     public function test_admin_settings_upload_logo(): void
     {
+        if (! function_exists('imagecreatetruecolor')) {
+            $this->markTestSkipped('GD extension not installed.');
+        }
         Storage::fake('public');
         $this->actingAs($this->admin);
 
