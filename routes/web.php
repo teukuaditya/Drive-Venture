@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/user', 302);
 
 // Search Products (alias root route name products.search to user search)
-Route::get('/products/search', [ProductController::class, 'search'])->name('products.search');
+Route::get('/products/search', [ProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
 
 /**
  * -------------------------------------------------------
@@ -63,7 +63,7 @@ Route::prefix('user')->name('user.')->group(function () {
         ->name('categories.products')->whereNumber('id');
 
     // Search Products
-    Route::get('/products/search', [ProductController::class, 'search'])->name('products.search');
+    Route::get('/products/search', [ProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
 
     /**
      * -----------------------------------------------
@@ -136,8 +136,8 @@ Route::prefix('user')->name('user.')->group(function () {
             Route::post('/', [UserChatController::class, 'store'])->middleware('throttle:chat-send')->name('store');
         });
 
-        Route::post('/notifications/read', [UserNotificationController::class, 'markRead'])->name('notifications.read');
-        Route::get('/notifications/popup', [UserNotificationController::class, 'popup'])->name('notifications.popup');
+        Route::post('/notifications/read', [UserNotificationController::class, 'markRead'])->middleware('throttle:30,1')->name('notifications.read');
+        Route::get('/notifications/popup', [UserNotificationController::class, 'popup'])->middleware('throttle:60,1')->name('notifications.popup');
     });
 });
 
@@ -159,7 +159,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('chats/list', [AdminChatController::class, 'list'])->middleware('throttle:chat-poll')->name('chats.list');
     Route::get('chats/{conversation}/fetch', [AdminChatController::class, 'fetch'])->middleware('throttle:chat-poll')->name('chats.fetch');
     Route::post('chats/{conversation}', [AdminChatController::class, 'store'])->middleware('throttle:chat-send')->name('chats.store');
-    Route::get('notifications/popup', [AdminNotificationController::class, 'popup'])->name('notifications.popup');
+    Route::get('notifications/popup', [AdminNotificationController::class, 'popup'])->middleware('throttle:60,1')->name('notifications.popup');
 
     Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
     Route::post('reviews/{review}/reply', [AdminReviewController::class, 'reply'])->name('reviews.reply');
