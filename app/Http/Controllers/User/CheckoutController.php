@@ -230,16 +230,7 @@ class CheckoutController extends Controller
                 $product = $line['product'];
                 $qty = $line['qty'];
                 $price = $line['price'];
-                $image = $product->getRawOriginal('image') ?? $product->image;
-                if (is_array($image)) {
-                    $image = $image[0] ?? null;
-                }
-                if (is_string($image)) {
-                    $decoded = json_decode($image, true);
-                    if (is_array($decoded)) {
-                        $image = $decoded[0] ?? null;
-                    }
-                }
+                $image = $product->primaryImagePath();
 
                 TransactionDetail::create([
                     'transaction_id' => $transaction->id,

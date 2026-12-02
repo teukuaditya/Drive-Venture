@@ -42,12 +42,7 @@
                             <div class="chat-msg {{ $m->is_admin ? 'is-admin' : 'is-me' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}" data-created-at="{{ $m->created_at?->toIso8601String() }}">
                                 <div class="chat-msg__bubble">
                                     @if($m->product)
-                                        @php
-                                            $pimg = $m->product->getRawOriginal('image') ?? $m->product->image;
-                                            if (is_array($pimg)) $pimg = $pimg[0] ?? null;
-                                            if (is_string($pimg) && str_starts_with($pimg, '[')) { $d = json_decode($pimg, true); if (is_array($d)) $pimg = $d[0] ?? null; }
-                                            $pimgUrl = $pimg ? (preg_match('/^https?:\/\//', ltrim($pimg,'/')) ? ltrim($pimg,'/') : (str_contains(ltrim($pimg,'/'), '/') ? asset('storage/'.ltrim($pimg,'/')) : asset('storage/products/'.ltrim($pimg,'/')))) : asset('images/drvn-logo.png');
-                                        @endphp
+                                        @php($pimgUrl = $m->product->primaryImageUrl(asset('images/drvn-logo.png')))
                                         <a href="{{ route('user.products.show', $m->product->id) }}" class="chat-product" target="_blank">
                                             <img src="{{ $pimgUrl }}" alt="{{ $m->product->title }}" class="chat-product__img">
                                             <div class="chat-product__body">

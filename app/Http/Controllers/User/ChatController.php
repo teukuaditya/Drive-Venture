@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Http\Controllers\Concerns\FormatsChatMessages;
 use App\Http\Controllers\Controller;
 use App\Models\AppNotification;
 use App\Models\Conversation;
@@ -13,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ChatController extends Controller
 {
+    use FormatsChatMessages;
     public function index(Request $request)
     {
         $conversation = $this->getOrCreateConversation();
@@ -46,7 +48,7 @@ class ChatController extends Controller
                 'admin_last_read_at' => optional($conversation->admin_last_read_at)->toIso8601String(),
                 'user_last_read_at' => optional($conversation->user_last_read_at)->toIso8601String(),
             ],
-            'messages' => $messages->map(fn ($m) => $this->serializeMessage($m, Auth::id(), $conversation)),
+            'messages' => $messages->map(fn ($m) => $this->serializeChatMessage($m, Auth::id(), $conversation)),
         ]);
     }
 
@@ -108,58 +110,13 @@ class ChatController extends Controller
         $message->load(['sender:id,name,role', 'product:id,title,price,image']);
 
         return response()->json([
-            'message' => $this->serializeMessage($message, Auth::id(), $conversation),
+            'message' => $this->serializeChatMessage($message, Auth::id(), $conversation),
         ], 201);
     }
 
     private function getOrCreateConversation(): Conversation
     {
         return Conversation::firstOrCreate(['user_id' => Auth::id()]);
-    }
-
-    private function serializeMessage(Message $m, int $authId, ?Conversation $conversation = null): array
-    {
-        $created = $m->created_at;
-        $isMine = (int) $m->sender_id === $authId;
-        $isRead = false;
-        if ($isMine && $conversation) {
-            $readAt = $m->is_admin ? $conversation->user_last_read_at : $conversation->admin_last_read_at;
-            $isRead = $readAt && $created && $created->lte($readAt);
-        }
-        $product = null;
-        $p = $m->relationLoaded('product') ? $m->product : $m->product()->select('id', 'title', 'price', 'image')->first();
-        if ($p) {
-            $img = $p->getRawOriginal('image') ?? $p->image;
-            if (is_array($img)) $img = $img[0] ?? null;
-            if (is_string($img) && str_starts_with($img, '[')) { $d = json_decode($img, true); if (is_array($d)) $img = $d[0] ?? null; }
-            $imgUrl = null;
-            if (is_string($img) && $img !== '') {
-                $img = ltrim($img, '/');
-                $imgUrl = preg_match('/^https?:\/\//', $img) ? $img : (str_contains($img, '/') ? asset('storage/' . $img) : asset('storage/products/' . $img));
-            }
-            $product = [
-                'id' => $p->id,
-                'title' => $p->title,
-                'price' => (int) $p->price,
-                'price_formatted' => 'Rp ' . number_format((int) $p->price, 0, ',', '.'),
-                'image_url' => $imgUrl,
-                'url' => route('user.products.show', $p->id),
-            ];
-        }
-        return [
-            'id' => $m->id,
-            'body' => $m->body,
-            'image_url' => $m->image_url,
-            'is_admin' => (bool) $m->is_admin,
-            'is_mine' => $isMine,
-            'is_read' => (bool) $isRead,
-            'sender_name' => $m->is_admin ? 'Admin' : ($m->sender?->name ?? 'You'),
-            'created_at' => $created?->format('H:i'),
-            'created_at_iso' => $created?->toIso8601String(),
-            'date_key' => $created?->format('Y-m-d'),
-            'date_label' => $this->dateLabel($created),
-            'product' => $product,
-        ];
     }
 
     public function unread(Request $request)
@@ -175,13 +132,4 @@ class ChatController extends Controller
         return response()->json(['unread' => $unread]);
     }
 
-    private function dateLabel($date): ?string
-    {
-        if (! $date) return null;
-        $d = \Carbon\Carbon::parse($date)->startOfDay();
-        $today = now()->startOfDay();
-        if ($d->equalTo($today)) return 'Hari ini';
-        if ($d->equalTo($today->copy()->subDay())) return 'Kemarin';
-        return $d->translatedFormat('d F Y');
-    }
 }

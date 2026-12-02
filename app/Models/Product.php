@@ -62,4 +62,61 @@ class Product extends Model
     {
         return $value ? json_decode($value, true) : [];
     }
+
+    /**
+     * Resolve the primary product image into a normalized relative path or URL.
+     */
+    public function primaryImagePath(): ?string
+    {
+        $img = $this->getRawOriginal('image');
+        if ($img === null || $img === '') {
+            $img = $this->attributes['image'] ?? null;
+        }
+
+        if (is_array($img)) {
+            $img = $img[0] ?? null;
+        }
+
+        if (is_string($img)) {
+            $trimmed = trim($img);
+            if ($trimmed === '') {
+                return null;
+            }
+            if (str_starts_with($trimmed, '[')) {
+                $decoded = json_decode($trimmed, true);
+                if (is_array($decoded)) {
+                    $img = $decoded[0] ?? null;
+                } else {
+                    $img = $trimmed;
+                }
+            } else {
+                $img = $trimmed;
+            }
+        }
+
+        if (! is_string($img) || trim($img) === '') {
+            return null;
+        }
+
+        return ltrim($img, '/');
+    }
+
+    /**
+     * Resolve the primary image URL for display.
+     */
+    public function primaryImageUrl(?string $default = null): ?string
+    {
+        $img = $this->primaryImagePath();
+        if ($img === null) {
+            return $default;
+        }
+
+        if (preg_match('/^https?:\/\//', $img)) {
+            return $img;
+        }
+
+        return str_contains($img, '/')
+            ? asset('storage/' . $img)
+            : asset('storage/products/' . $img);
+    }
 }
