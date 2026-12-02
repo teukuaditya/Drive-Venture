@@ -135,7 +135,7 @@
                         {{ Auth::user()->name ?? 'Administrator' }}
                     </div>
                     <div class="font-mono-code" style="font-size: 0.65rem; color: #6366F1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;">
-                        SUPER ADMIN &bull; DEV
+                        ADMIN
                     </div>
                 </div>
                 <iconify-icon icon="lucide:chevron-down" class="text-slate-400 d-none d-lg-block" width="14" height="14"></iconify-icon>
