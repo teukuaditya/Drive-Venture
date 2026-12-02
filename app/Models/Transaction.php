@@ -139,4 +139,26 @@ class Transaction extends Model
             }
         }
     }
+
+    public function applyShippingStatus(string $status, ?string $resi = null): void
+    {
+        $this->shipping_status = $status;
+        $this->shipping_resi = $resi ?: null;
+
+        if ($status === self::SHIPPING_DIKIRIM && ! $this->shipped_at) {
+            $this->shipped_at = now();
+        }
+        if ($status === self::SHIPPING_SAMPAI) {
+            $this->delivered_at = now();
+            if (! $this->shipped_at) {
+                $this->shipped_at = now();
+            }
+        }
+        if (in_array($status, [self::SHIPPING_DIPROSES, self::SHIPPING_DIKEMAS, self::SHIPPING_DIBATALKAN], true)) {
+            $this->delivered_at = null;
+        }
+        if (in_array($status, [self::SHIPPING_DIPROSES, self::SHIPPING_DIKEMAS], true)) {
+            $this->shipped_at = null;
+        }
+    }
 }

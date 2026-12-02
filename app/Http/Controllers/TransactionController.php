@@ -92,24 +92,7 @@ class TransactionController extends Controller
         }
 
         $oldShipping = $transaction->shipping_status;
-        $transaction->shipping_status = $data['shipping_status'];
-        $transaction->shipping_resi = $data['shipping_resi'] ?: null;
-
-        if ($data['shipping_status'] === Transaction::SHIPPING_DIKIRIM && ! $transaction->shipped_at) {
-            $transaction->shipped_at = now();
-        }
-        if ($data['shipping_status'] === Transaction::SHIPPING_SAMPAI) {
-            $transaction->delivered_at = now();
-            if (! $transaction->shipped_at) {
-                $transaction->shipped_at = now();
-            }
-        }
-        if (in_array($data['shipping_status'], [Transaction::SHIPPING_DIPROSES, Transaction::SHIPPING_DIKEMAS, Transaction::SHIPPING_DIBATALKAN], true)) {
-            $transaction->delivered_at = null;
-        }
-        if (in_array($data['shipping_status'], [Transaction::SHIPPING_DIPROSES, Transaction::SHIPPING_DIKEMAS], true)) {
-            $transaction->shipped_at = null;
-        }
+        $transaction->applyShippingStatus($data['shipping_status'], $data['shipping_resi'] ?? null);
 
         $transaction->timestamps = false;
         $transaction->save();
