@@ -86,22 +86,12 @@ class ChatController extends Controller
         ]);
 
         $senderName = Auth::user()->name ?? 'User';
-        $notif = AppNotification::where('target_role', 'admin')
-            ->where('type', 'chat')
-            ->where('read_at', null)
-            ->where('data->conversation_id', $conversation->id)
-            ->first();
-        $notifData = [
-            'user_id' => null,
-            'target_role' => 'admin',
-            'type' => 'chat',
+        AppNotification::upsertUnreadChat($conversation->id, 'admin', null, [
             'title' => 'Pesan baru dari ' . $senderName,
             'message' => mb_substr($preview, 0, 200),
             'url' => route('admin.chats.index', ['conversation' => $conversation->id]),
-            'data' => ['conversation_id' => $conversation->id, 'sender_id' => Auth::id()],
-            'read_at' => null,
-        ];
-        if ($notif) { $notif->update($notifData); } else { AppNotification::create($notifData); }
+            'data' => ['sender_id' => Auth::id()],
+        ]);
 
         $message->load(['sender:id,name,role', 'product:id,title,price,image']);
 

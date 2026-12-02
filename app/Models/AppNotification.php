@@ -22,4 +22,35 @@ class AppNotification extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public static function upsertUnreadChat(int $conversationId, string $targetRole, ?int $userId, array $attributes): self
+    {
+        $query = static::query()
+            ->where('target_role', $targetRole)
+            ->where('type', 'chat')
+            ->whereNull('read_at')
+            ->where('data->conversation_id', $conversationId);
+
+        if ($userId !== null) {
+            $query->where('user_id', $userId);
+        } else {
+            $query->whereNull('user_id');
+        }
+
+        $notification = $query->first();
+        $payload = array_merge($attributes, [
+            'user_id' => $userId,
+            'target_role' => $targetRole,
+            'type' => 'chat',
+            'read_at' => null,
+            'data' => array_merge($attributes['data'] ?? [], ['conversation_id' => $conversationId]),
+        ]);
+
+        if ($notification) {
+            $notification->update($payload);
+            return $notification;
+        }
+
+        return static::create($payload);
+    }
 }
