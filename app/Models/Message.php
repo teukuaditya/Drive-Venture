@@ -15,6 +15,7 @@ class Message extends Model
         'is_admin',
         'body',
         'image_path',
+        'product_id',
     ];
 
     protected $casts = [
@@ -29,6 +30,11 @@ class Message extends Model
     public function sender()
     {
         return $this->belongsTo(User::class, 'sender_id');
+    }
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
     }
 
     public function getImageUrlAttribute(): ?string

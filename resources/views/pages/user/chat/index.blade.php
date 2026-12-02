@@ -41,6 +41,22 @@
                             @endif
                             <div class="chat-msg {{ $m->is_admin ? 'is-admin' : 'is-me' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}" data-created-at="{{ $m->created_at?->toIso8601String() }}">
                                 <div class="chat-msg__bubble">
+                                    @if($m->product)
+                                        @php
+                                            $pimg = $m->product->getRawOriginal('image') ?? $m->product->image;
+                                            if (is_array($pimg)) $pimg = $pimg[0] ?? null;
+                                            if (is_string($pimg) && str_starts_with($pimg, '[')) { $d = json_decode($pimg, true); if (is_array($d)) $pimg = $d[0] ?? null; }
+                                            $pimgUrl = $pimg ? (preg_match('/^https?:\/\//', ltrim($pimg,'/')) ? ltrim($pimg,'/') : (str_contains(ltrim($pimg,'/'), '/') ? asset('storage/'.ltrim($pimg,'/')) : asset('storage/products/'.ltrim($pimg,'/')))) : asset('images/drvn-logo.png');
+                                        @endphp
+                                        <a href="{{ route('user.products.show', $m->product->id) }}" class="chat-product" target="_blank">
+                                            <img src="{{ $pimgUrl }}" alt="{{ $m->product->title }}" class="chat-product__img">
+                                            <div class="chat-product__body">
+                                                <div class="chat-product__label"><i class="fas fa-tag"></i> Produk</div>
+                                                <div class="chat-product__title">{{ $m->product->title }}</div>
+                                                <div class="chat-product__price">Rp {{ number_format((int) $m->product->price, 0, ',', '.') }}</div>
+                                            </div>
+                                        </a>
+                                    @endif
                                     @if($m->image_path)
                                         <a href="{{ $m->image_url }}" target="_blank" class="chat-msg__image-link">
                                             <img src="{{ $m->image_url }}" alt="Image" class="chat-msg__image">
@@ -94,6 +110,7 @@
                         </div>
                         <form id="chatForm" enctype="multipart/form-data" autocomplete="off">
                             @csrf
+                            <input type="hidden" name="product_id" id="chatProductId" value="{{ !empty($askProduct) ? $askProduct->id : '' }}">
                             <div class="chat-compose__row">
                                 <label for="chatImage" class="chat-compose__attach" title="Pilih gambar">
                                     <i class="fas fa-image"></i>
@@ -176,10 +193,20 @@
 .chat-ticks.is-read{color:#53bdeb;opacity:1;}
 .chat-msg__image-link { display:block; margin-bottom:8px; }
 .chat-msg__image { max-width:100%; max-height:260px; border-radius:12px; display:block; object-fit:cover; }
+.chat-product{display:flex;gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:inherit;margin-bottom:8px;}
+.chat-msg.is-admin .chat-product{background:#f8fafc;border-color:#e5e7eb;color:#111827;}
+.chat-product__img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e5e7eb;flex:0 0 64px;}
+.chat-product__body{min-width:0;flex:1;}
+.chat-product__label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#a5b4fc;margin-bottom:2px;}
+.chat-msg.is-admin .chat-product__label{color:#6366f1;}
+.chat-product__title{font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.chat-product__price{font-size:12px;margin-top:4px;opacity:.9;}
+.chat-card[data-chat-theme="dark"] .chat-msg.is-admin .chat-product{background:#111827;border-color:#374151;color:#e9edef;}
+.chat-card[data-chat-theme="dark"] .chat-msg.is-admin .chat-product__label{color:#a5b4fc;}
 .chat-empty { height:100%; min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#9CA3AF; text-align:center; }
 .chat-empty i { font-size:38px; margin-bottom:12px; color:#CBD5E1; }
 .chat-empty p { margin:0; font-size:14px; }
-.chat-compose { padding:18px 24px; border-top:1px solid #EEF2F7; background:#fff; }
+.chat-compose { padding:18px 24px; border-top:1px solid #EEF2F7; background:#fff; position:relative; }
 .chat-compose__row { display:flex; align-items:flex-end; gap:10px; }
 .chat-compose__attach { width:44px; height:44px; border-radius:12px; background:#F3F4F6; color:#374151; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin:0; flex:0 0 44px; border:none; }
 .chat-compose__attach:hover { background:#E5E7EB; }
@@ -201,7 +228,7 @@
 .chat-preview { position:relative; display:inline-block; margin-bottom:12px; }
 .chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
 .chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
-.chat-ask-product{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border:1px solid #E5E7EB;border-radius:14px;background:#F8FAFC;}
+.chat-ask-product{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #E5E7EB;border-radius:14px;background:#F8FAFC;position:absolute;left:24px;right:24px;bottom:calc(100% - 8px);margin:0;z-index:5;box-shadow:0 8px 24px rgba(15,23,42,.12);}
 .chat-ask-product__img{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:0 0 52px;background:#E5E7EB;display:block;}
 .chat-ask-product__img img{width:100%;height:100%;object-fit:cover;display:block;}
 .chat-ask-product__info{min-width:0;flex:1;}
@@ -219,6 +246,7 @@
 @media (max-width: 767.98px) {
     .chat-messages { padding:20px; height:50vh; }
     .chat-compose { padding:16px 20px; }
+    .chat-ask-product { left:20px; right:20px; }
     .chat-msg__bubble { max-width: 88%; }
 }
 </style>
@@ -273,10 +301,15 @@
         wrap.dataset.id = m.id;
         wrap.dataset.date = m.date_key || '';
         wrap.dataset.createdAt = m.created_at_iso || '';
+        var product = '';
+        if (m.product) {
+            var pimg = m.product.image_url ? '<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Produk')+'" class="chat-product__img">' : '<div class="chat-product__img"></div>';
+            product = '<a href="'+esc(m.product.url || '#')+'" class="chat-product" target="_blank">'+pimg+'<div class="chat-product__body"><div class="chat-product__label"><i class="fas fa-tag"></i> Produk</div><div class="chat-product__title">'+esc(m.product.title||'Produk')+'</div><div class="chat-product__price">'+esc(m.product.price_formatted||'')+'</div></div></a>';
+        }
         var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank" class="chat-msg__image-link"><img src="'+esc(m.image_url)+'" alt="Image" class="chat-msg__image"></a>' : '';
         var body = m.body ? '<div class="chat-msg__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
         var ticks = m.is_mine ? '<span class="chat-ticks '+(m.is_read?'is-read':'')+'" aria-label="'+(m.is_read?'Dibaca':'Terkirim')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
-        wrap.innerHTML = '<div class="chat-msg__bubble">'+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+' '+ticks+'</div></div>';
+        wrap.innerHTML = '<div class="chat-msg__bubble">'+product+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+' '+ticks+'</div></div>';
         messagesEl.appendChild(wrap);
         lastId = Math.max(lastId, parseInt(m.id, 10) || 0);
     }
@@ -344,16 +377,11 @@
     function dismissAskProduct(e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
         var card = document.getElementById('chatAskProduct');
-        if (card) { card.style.setProperty('display', 'none', 'important'); card.remove(); }
-        if (askPrefillText && bodyInput && bodyInput.value.trim() === askPrefillText.trim()) {
-            bodyInput.value = '';
-            bodyInput.style.height = 'auto';
-        }
+        if (card) { card.style.display = 'none'; }
+        var pid = document.getElementById('chatProductId');
+        if (pid) pid.value = '';
     }
     if (askProductClose) askProductClose.addEventListener('click', dismissAskProduct);
-    document.addEventListener('click', function (e) {
-        if (e.target.closest && e.target.closest('#chatAskProductClose')) dismissAskProduct(e);
-    });
     if (askProduct && bodyInput && bodyInput.value.trim() !== '') {
         bodyInput.style.height = 'auto';
         bodyInput.style.height = Math.min(bodyInput.scrollHeight, 140) + 'px';
@@ -393,6 +421,11 @@
             imageInput.value = '';
             if (cameraInput) cameraInput.value = '';
             setSelectedImage(null);
+            var askCard = document.getElementById('chatAskProduct');
+            if (askCard) { askCard.remove(); }
+            var pid = document.getElementById('chatProductId');
+            if (pid) pid.value = '';
+            askPrefillText = '';
             bodyInput.style.height = 'auto';
             scrollBottom();
         }).catch(function (err) {

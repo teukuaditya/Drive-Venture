@@ -278,6 +278,11 @@
                                 </p>
                             @endforelse
                             </div>
+                            <div id="reviewLoadMoreWrap" class="text-center p-t-10 p-b-10" style="display:none;">
+                                <button type="button" id="reviewLoadMoreBtn" class="flex-c-m stext-101 cl2 size-101 bg0 bor1 hov-btn1 p-lr-15 trans-04" style="height:42px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;margin:0 auto;min-width:180px;">
+                                    Muat lebih banyak
+                                </button>
+                            </div>
                             <p class="stext-107 cl6" id="reviewFilterEmpty" style="display:none;">Tidak ada ulasan yang sesuai filter.</p>
 
                             {{-- Form review (auth) --}}
@@ -658,38 +663,7 @@
                 @endif
             }
 
-            // Review filters
-            var filterWrap = document.getElementById('reviewFilters');
-            var reviewList = document.getElementById('reviewList');
-            var filterEmpty = document.getElementById('reviewFilterEmpty');
-            if (filterWrap && reviewList) {
-                var filterBtns = filterWrap.querySelectorAll('.pdp-rfilter');
-                var reviewItems = reviewList.querySelectorAll('.pdp-review');
-                filterBtns.forEach(function (btn) {
-                    btn.addEventListener('click', function () {
-                        filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
-                        btn.classList.add('is-active');
-                        var f = btn.getAttribute('data-filter');
-                        var shown = 0;
-                        reviewItems.forEach(function (item) {
-                            var rating = parseInt(item.getAttribute('data-rating') || '0', 10);
-                            var hasComment = item.getAttribute('data-has-comment') === '1';
-                            var hasMedia = item.getAttribute('data-has-media') === '1';
-                            var ok = f === 'all'
-                                || (f === 'star-5' && rating === 5)
-                                || (f === 'star-4' && rating === 4)
-                                || (f === 'star-3' && rating === 3)
-                                || (f === 'star-2' && rating === 2)
-                                || (f === 'star-1' && rating === 1)
-                                || (f === 'with_comment' && hasComment)
-                                || (f === 'with_media' && hasMedia);
-                            item.style.display = ok ? '' : 'none';
-                            if (ok) shown++;
-                        });
-                        if (filterEmpty) filterEmpty.style.display = shown === 0 && reviewItems.length > 0 ? '' : 'none';
-                    });
-                });
-            }
+            // Review filters + load more dipindah ke script standalone di bawah agar tetap jalan walau DOMContentLoaded sudah lewat.
 
             // Review image preview (upload form)
             var imgInput = document.getElementById('reviewImages');
@@ -770,5 +744,60 @@
                 });
             });
         });
+    </script>
+    <script>
+    (function(){
+        function initReviewLoadMore(){
+            var filterWrap = document.getElementById('reviewFilters');
+            var reviewList = document.getElementById('reviewList');
+            var filterEmpty = document.getElementById('reviewFilterEmpty');
+            var loadMoreWrap = document.getElementById('reviewLoadMoreWrap');
+            var loadMoreBtn = document.getElementById('reviewLoadMoreBtn');
+            if (!filterWrap || !reviewList) return;
+            var filterBtns = filterWrap.querySelectorAll('.pdp-rfilter');
+            var reviewItems = Array.prototype.slice.call(reviewList.querySelectorAll('.pdp-review'));
+            var activeFilter = 'all';
+            var reviewVisible = 5;
+            var reviewStep = 5;
+            function matchesFilter(item, f) {
+                var rating = parseInt(item.getAttribute('data-rating') || '0', 10);
+                var hasComment = item.getAttribute('data-has-comment') === '1';
+                var hasMedia = item.getAttribute('data-has-media') === '1';
+                return f === 'all'
+                    || (f === 'star-5' && rating === 5)
+                    || (f === 'star-4' && rating === 4)
+                    || (f === 'star-3' && rating === 3)
+                    || (f === 'star-2' && rating === 2)
+                    || (f === 'star-1' && rating === 1)
+                    || (f === 'with_comment' && hasComment)
+                    || (f === 'with_media' && hasMedia);
+            }
+            function applyReviewView() {
+                var matched = 0, shown = 0;
+                reviewItems.forEach(function (item) {
+                    var ok = matchesFilter(item, activeFilter);
+                    if (!ok) { item.style.display = 'none'; return; }
+                    matched++;
+                    item.style.display = shown < reviewVisible ? '' : 'none';
+                    if (shown < reviewVisible) shown++;
+                });
+                if (filterEmpty) filterEmpty.style.display = matched === 0 && reviewItems.length > 0 ? '' : 'none';
+                if (loadMoreWrap) loadMoreWrap.style.display = matched > reviewVisible ? '' : 'none';
+            }
+            filterBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+                    btn.classList.add('is-active');
+                    activeFilter = btn.getAttribute('data-filter') || 'all';
+                    reviewVisible = 5;
+                    applyReviewView();
+                });
+            });
+            if (loadMoreBtn) loadMoreBtn.addEventListener('click', function () { reviewVisible += reviewStep; applyReviewView(); });
+            applyReviewView();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReviewLoadMore);
+        else initReviewLoadMore();
+    })();
     </script>
 @endpush

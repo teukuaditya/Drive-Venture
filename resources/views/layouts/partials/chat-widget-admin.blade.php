@@ -110,6 +110,12 @@
 .drvn-acw__msg.is-user .drvn-acw__bubble{background:#202c33;color:#e9edef;border-bottom-left-radius:4px;}
 .drvn-acw__text{white-space:pre-wrap;}
 .drvn-acw__img{display:block;max-width:220px;width:100%;border-radius:10px;margin-bottom:6px;}
+.drvn-acw__product{display:flex;gap:8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:inherit;margin-bottom:6px;}
+.drvn-acw__product-img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#374151;flex:0 0 52px;}
+.drvn-acw__product-body{min-width:0;flex:1;}
+.drvn-acw__product-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#a5b4fc;margin-bottom:2px;}
+.drvn-acw__product-title{font-size:12px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.drvn-acw__product-price{font-size:11px;margin-top:2px;opacity:.9;}
 .drvn-acw__meta{font-size:10px;margin-top:4px;opacity:.75;text-align:right;color:#d1d7db;}
 .drvn-acw__ticks{display:inline-flex;vertical-align:middle;margin-left:3px;color:#8696a0;}
 .drvn-acw__ticks.is-read{color:#53bdeb;}
@@ -183,10 +189,12 @@
     if(m.date_key && m.date_key!==lastDateKey){var d=document.createElement('div');d.className='drvn-acw__date';d.innerHTML='<span>'+esc(m.date_label||m.date_key)+'</span>';msgsEl.appendChild(d);lastDateKey=m.date_key;}
     var wrap=document.createElement('div'); wrap.className='drvn-acw__msg '+(m.is_mine?'is-me':'is-user');
     wrap.dataset.createdAt = m.created_at_iso || '';
+    var product='';
+    if(m.product){var pimg=m.product.image_url?'<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Produk')+'" class="drvn-acw__product-img">':'<div class="drvn-acw__product-img"></div>';product='<a href="'+esc(m.product.url||'#')+'" class="drvn-acw__product" target="_blank">'+pimg+'<div class="drvn-acw__product-body"><div class="drvn-acw__product-label">Produk</div><div class="drvn-acw__product-title">'+esc(m.product.title||'Produk')+'</div><div class="drvn-acw__product-price">'+esc(m.product.price_formatted||'')+'</div></div></a>'; }
     var img=m.image_url?'<a href="'+esc(m.image_url)+'" target="_blank"><img src="'+esc(m.image_url)+'" class="drvn-acw__img" alt="img"></a>':'';
     var body=m.body?'<div class="drvn-acw__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>':'';
     var ticks=m.is_mine?'<span class="drvn-acw__ticks '+(m.is_read?'is-read':'')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'';
-    wrap.innerHTML='<div class="drvn-acw__bubble">'+img+body+'<div class="drvn-acw__meta">'+esc(m.sender_name)+' · '+esc(m.created_at||'')+' '+ticks+'</div></div>';
+    wrap.innerHTML='<div class="drvn-acw__bubble">'+product+img+body+'<div class="drvn-acw__meta">'+esc(m.sender_name)+' · '+esc(m.created_at||'')+' '+ticks+'</div></div>';
     msgsEl.appendChild(wrap); lastId=Math.max(lastId, parseInt(m.id,10)||0);
   }
   function showList(){chatEl.style.display='none';listEl.style.display='';backBtn.style.display='none';titleEl.textContent='Chat Pelanggan';subEl.textContent='Admin inbox';currentId=null;clearInterval(pollTimer);}

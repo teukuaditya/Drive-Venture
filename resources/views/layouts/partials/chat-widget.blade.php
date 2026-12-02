@@ -114,6 +114,12 @@
 .drvn-cw__msg.is-admin .drvn-cw__bubble{background:#202c33;color:#e9edef;border-bottom-left-radius:4px;}
 .drvn-cw__text{white-space:pre-wrap;}
 .drvn-cw__img{display:block;max-width:220px;width:100%;border-radius:10px;margin-bottom:6px;}
+.drvn-cw__product{display:flex;gap:8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:inherit;margin-bottom:6px;}
+.drvn-cw__product-img{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#374151;flex:0 0 52px;}
+.drvn-cw__product-body{min-width:0;flex:1;}
+.drvn-cw__product-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#a5b4fc;margin-bottom:2px;}
+.drvn-cw__product-title{font-size:12px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.drvn-cw__product-price{font-size:11px;margin-top:2px;opacity:.9;}
 .drvn-cw__meta{font-size:10px;margin-top:4px;opacity:.75;text-align:right;color:#d1d7db;}
 .drvn-cw__ticks{display:inline-flex;vertical-align:middle;margin-left:3px;color:#8696a0;}
 .drvn-cw__ticks.is-read{color:#53bdeb;}
@@ -224,10 +230,15 @@
     var wrap = document.createElement('div');
     wrap.className = 'drvn-cw__msg ' + (m.is_admin ? 'is-admin' : 'is-me');
     wrap.dataset.createdAt = m.created_at_iso || '';
+    var product = '';
+    if (m.product) {
+      var pimg = m.product.image_url ? '<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Produk')+'" class="drvn-cw__product-img">' : '<div class="drvn-cw__product-img"></div>';
+      product = '<a href="'+esc(m.product.url||'#')+'" class="drvn-cw__product" target="_blank">'+pimg+'<div class="drvn-cw__product-body"><div class="drvn-cw__product-label">Produk</div><div class="drvn-cw__product-title">'+esc(m.product.title||'Produk')+'</div><div class="drvn-cw__product-price">'+esc(m.product.price_formatted||'')+'</div></div></a>';
+    }
     var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank"><img src="'+esc(m.image_url)+'" alt="Image" class="drvn-cw__img"></a>' : '';
     var body = m.body ? '<div class="drvn-cw__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
     var ticks = m.is_mine ? '<span class="drvn-cw__ticks '+(m.is_read?'is-read':'')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
-    wrap.innerHTML = '<div class="drvn-cw__bubble">'+img+body+'<div class="drvn-cw__meta">'+esc(m.created_at || '')+' '+ticks+'</div></div>';
+    wrap.innerHTML = '<div class="drvn-cw__bubble">'+product+img+body+'<div class="drvn-cw__meta">'+esc(m.created_at || '')+' '+ticks+'</div></div>';
     messagesEl.appendChild(wrap);
     lastId = Math.max(lastId, parseInt(m.id,10)||0);
   }

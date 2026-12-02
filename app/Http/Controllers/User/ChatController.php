@@ -16,7 +16,7 @@ class ChatController extends Controller
     public function index(Request $request)
     {
         $conversation = $this->getOrCreateConversation();
-        $messages = $conversation->messages()->with('sender:id,name,role')->orderBy('id')->get();
+        $messages = $conversation->messages()->with(['sender:id,name,role', 'product:id,title,price,image'])->orderBy('id')->get();
         $conversation->update(['user_last_read_at' => now()]);
 
         $askProduct = null;
@@ -34,7 +34,7 @@ class ChatController extends Controller
         $afterId = (int) $request->query('after', 0);
 
         $messages = $conversation->messages()
-            ->with('sender:id,name,role')
+            ->with(['sender:id,name,role', 'product:id,title,price,image'])
             ->when($afterId > 0, fn ($q) => $q->where('id', '>', $afterId))
             ->orderBy('id')
             ->get();
@@ -55,12 +55,14 @@ class ChatController extends Controller
         $request->validate([
             'body' => ['nullable', 'string', 'max:2000'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'product_id' => ['nullable', 'integer', 'exists:products,id'],
         ]);
 
         $body = trim((string) $request->input('body'));
         $hasImage = $request->hasFile('image');
-        if ($body === '' && ! $hasImage) {
-            return response()->json(['message' => 'Pesan atau gambar wajib diisi.'], 422);
+        $productId = $request->input('product_id') ? (int) $request->input('product_id') : null;
+        if ($body === '' && ! $hasImage && ! $productId) {
+            return response()->json(['message' => 'Pesan, gambar, atau produk wajib diisi.'], 422);
         }
 
         $conversation = $this->getOrCreateConversation();
@@ -71,9 +73,14 @@ class ChatController extends Controller
             'is_admin' => false,
             'body' => $body !== '' ? $body : null,
             'image_path' => $imagePath,
+            'product_id' => $productId,
         ]);
 
-        $preview = $body !== '' ? $body : 'Foto';
+        $preview = $body !== '' ? $body : ($hasImage ? 'Foto' : 'Produk');
+        if ($productId && $body === '' && ! $hasImage) {
+            $p = \App\Models\Product::select('id', 'title')->find($productId);
+            $preview = 'Produk: ' . ($p->title ?? 'Produk');
+        }
         $conversation->update([
             'last_message_at' => now(),
             'last_message_preview' => mb_substr($preview, 0, 255),
@@ -98,7 +105,7 @@ class ChatController extends Controller
         ];
         if ($notif) { $notif->update($notifData); } else { AppNotification::create($notifData); }
 
-        $message->load('sender:id,name,role');
+        $message->load(['sender:id,name,role', 'product:id,title,price,image']);
 
         return response()->json([
             'message' => $this->serializeMessage($message, Auth::id(), $conversation),
@@ -119,6 +126,26 @@ class ChatController extends Controller
             $readAt = $m->is_admin ? $conversation->user_last_read_at : $conversation->admin_last_read_at;
             $isRead = $readAt && $created && $created->lte($readAt);
         }
+        $product = null;
+        $p = $m->relationLoaded('product') ? $m->product : $m->product()->select('id', 'title', 'price', 'image')->first();
+        if ($p) {
+            $img = $p->getRawOriginal('image') ?? $p->image;
+            if (is_array($img)) $img = $img[0] ?? null;
+            if (is_string($img) && str_starts_with($img, '[')) { $d = json_decode($img, true); if (is_array($d)) $img = $d[0] ?? null; }
+            $imgUrl = null;
+            if (is_string($img) && $img !== '') {
+                $img = ltrim($img, '/');
+                $imgUrl = preg_match('/^https?:\/\//', $img) ? $img : (str_contains($img, '/') ? asset('storage/' . $img) : asset('storage/products/' . $img));
+            }
+            $product = [
+                'id' => $p->id,
+                'title' => $p->title,
+                'price' => (int) $p->price,
+                'price_formatted' => 'Rp ' . number_format((int) $p->price, 0, ',', '.'),
+                'image_url' => $imgUrl,
+                'url' => route('user.products.show', $p->id),
+            ];
+        }
         return [
             'id' => $m->id,
             'body' => $m->body,
@@ -131,6 +158,7 @@ class ChatController extends Controller
             'created_at_iso' => $created?->toIso8601String(),
             'date_key' => $created?->format('Y-m-d'),
             'date_label' => $this->dateLabel($created),
+            'product' => $product,
         ];
     }
 
