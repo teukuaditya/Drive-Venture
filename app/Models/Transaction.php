@@ -17,6 +17,27 @@ class Transaction extends Model
         'dibatalkan' => 'Dibatalkan',
     ];
 
+    public const SHIPPING_DIPROSES = 'diproses';
+    public const SHIPPING_DIKEMAS = 'dikemas';
+    public const SHIPPING_DIKIRIM = 'dikirim';
+    public const SHIPPING_SAMPAI = 'sampai';
+    public const SHIPPING_DIBATALKAN = 'dibatalkan';
+
+    public const PAYMENT_PENDING = 'pending';
+    public const PAYMENT_SETTLEMENT = 'settlement';
+    public const PAYMENT_CAPTURE = 'capture';
+    public const PAYMENT_EXPIRE = 'expire';
+    public const PAYMENT_CANCEL = 'cancel';
+    public const PAYMENT_DENY = 'deny';
+    public const PAYMENT_FAILURE = 'failure';
+
+    public const TERMINAL_PAYMENT_FAILURES = [
+        self::PAYMENT_EXPIRE,
+        self::PAYMENT_CANCEL,
+        self::PAYMENT_FAILURE,
+        self::PAYMENT_DENY,
+    ];
+
     protected $fillable = [
         'order_id',
         'user_id',
@@ -61,6 +82,16 @@ class Transaction extends Model
     public function isPaid(): bool
     {
         return in_array(strtolower((string) $this->transaction_status), ['settlement', 'capture', 'paid', 'completed', 'success'], true);
+    }
+
+    public function isSettlement(): bool
+    {
+        return strtolower((string) $this->transaction_status) === self::PAYMENT_SETTLEMENT;
+    }
+
+    public function isTerminalPaymentFailure(): bool
+    {
+        return in_array(strtolower((string) $this->transaction_status), self::TERMINAL_PAYMENT_FAILURES, true);
     }
 
     public function shippingStatusLabel(): string

@@ -20,7 +20,7 @@ class FixExpiredTransactions extends Command
             ->whereIn('transaction_status', $terminal)
             ->where(function ($q) {
                 $q->whereNull('shipping_status')
-                    ->orWhere('shipping_status', '!=', 'dibatalkan');
+                    ->orWhere('shipping_status', '!=', Transaction::SHIPPING_DIBATALKAN);
             });
 
         $count = 0;
@@ -34,7 +34,7 @@ class FixExpiredTransactions extends Command
                     if (! in_array($locked->transaction_status, $terminal, true)) {
                         return;
                     }
-                    if ($locked->shipping_status === 'dibatalkan') {
+                    if ($locked->shipping_status === Transaction::SHIPPING_DIBATALKAN) {
                         return;
                     }
 
@@ -59,7 +59,7 @@ class FixExpiredTransactions extends Command
                     }
 
                     if (! $dry) {
-                        $locked->shipping_status = 'dibatalkan';
+                        $locked->shipping_status = Transaction::SHIPPING_DIBATALKAN;
                         $locked->delivered_at = null;
                         $locked->save();
 
@@ -71,7 +71,7 @@ class FixExpiredTransactions extends Command
                             'transaction_id' => $locked->id,
                             'type' => 'shipping',
                             'old_status' => $oldShipping,
-                            'new_status' => 'dibatalkan',
+                            'new_status' => Transaction::SHIPPING_DIBATALKAN,
                             'actor' => 'system',
                             'note' => 'Data fix expired: pengiriman dibatalkan otomatis.'.$stockNote,
                         ]);

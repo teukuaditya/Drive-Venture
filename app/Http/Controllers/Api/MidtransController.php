@@ -261,17 +261,15 @@ class MidtransController extends Controller
         $oldStatus = (string) $transaction->transaction_status;
         $newStatus = (string) $request->input('transaction_status');
 
-        if ($oldStatus === 'settlement') {
+        if ($oldStatus === Transaction::PAYMENT_SETTLEMENT) {
             Log::info('Transaction already settled, skipping update.', ['order_id' => $orderId]);
 
             return response()->json(['success' => 'Transaction is already settled']);
         }
 
-        $terminalFail = ['expire', 'cancel', 'failure', 'deny'];
-
-        DB::transaction(function () use ($orderId, $request, $newStatus, $terminalFail, $grossAmount) {
-            $settled = in_array($newStatus, ['settlement', 'capture'], true);
-            if ($newStatus === 'capture' && $request->input('fraud_status') === 'challenge') {
+        DB::transaction(function () use ($orderId, $request, $newStatus, $grossAmount) {
+            $settled = in_array($newStatus, [Transaction::PAYMENT_SETTLEMENT, Transaction::PAYMENT_CAPTURE], true);
+            if ($newStatus === Transaction::PAYMENT_CAPTURE && $request->input('fraud_status') === 'challenge') {
                 $settled = false;
             }
             $transaction = Transaction::with(['details.product'])->where('order_id', $orderId)->lockForUpdate()->first();
@@ -280,7 +278,7 @@ class MidtransController extends Controller
             }
 
             $oldStatus = (string) $transaction->transaction_status;
-            if ($oldStatus === 'settlement') {
+            if ($oldStatus === Transaction::PAYMENT_SETTLEMENT) {
                 return;
             }
             $oldShipping = $transaction->shipping_status;
@@ -315,11 +313,11 @@ class MidtransController extends Controller
             }
 
             if ($settled) {
-                $transaction->transaction_status = 'settlement';
+                $transaction->transaction_status = Transaction::PAYMENT_SETTLEMENT;
                 $paidAt = $request->input('settlement_time') ?: $request->input('transaction_time');
                 $transaction->paid_at = $transaction->paid_at ?: ($paidAt ? now()->parse($paidAt) : now());
-            } elseif (in_array($newStatus, $terminalFail, true)) {
-                if (! in_array($oldStatus, array_merge($terminalFail, ['settlement']), true)) {
+            } elseif (in_array($newStatus, Transaction::TERMINAL_PAYMENT_FAILURES, true)) {
+                if (! in_array($oldStatus, array_merge(Transaction::TERMINAL_PAYMENT_FAILURES, [Transaction::PAYMENT_SETTLEMENT]), true)) {
                     foreach ($transaction->details as $detail) {
                         if ($detail->product) {
                             $detail->product->increment('stock', $detail->quantity);
@@ -328,9 +326,9 @@ class MidtransController extends Controller
                     Log::info('Stock restored because payment failed/expired.', ['order_id' => $orderId]);
                 }
                 $transaction->transaction_status = $newStatus;
-                $transaction->shipping_status = 'dibatalkan';
+                $transaction->shipping_status = Transaction::SHIPPING_DIBATALKAN;
                 $transaction->delivered_at = null;
-            } elseif ($newStatus === 'pending' && $oldStatus !== 'settlement') {
+            } elseif ($newStatus === Transaction::PAYMENT_PENDING && $oldStatus !== Transaction::PAYMENT_SETTLEMENT) {
                 $transaction->transaction_status = $newStatus;
             }
 

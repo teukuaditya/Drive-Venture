@@ -90,7 +90,7 @@ class TransactionController extends Controller
             'shipping_resi' => ['nullable', 'string', 'max:100'],
         ]);
 
-        if (! $transaction->isPaid() && $data['shipping_status'] !== 'dibatalkan') {
+        if (! $transaction->isPaid() && $data['shipping_status'] !== Transaction::SHIPPING_DIBATALKAN) {
             return back()->withErrors([
                 'shipping_status' => 'Status pengiriman hanya bisa diubah setelah pembayaran berhasil (settlement).',
             ])->withInput();
@@ -100,22 +100,19 @@ class TransactionController extends Controller
         $transaction->shipping_status = $data['shipping_status'];
         $transaction->shipping_resi = $data['shipping_resi'] ?: null;
 
-        if ($data['shipping_status'] === 'dikirim' && ! $transaction->shipped_at) {
+        if ($data['shipping_status'] === Transaction::SHIPPING_DIKIRIM && ! $transaction->shipped_at) {
             $transaction->shipped_at = now();
         }
-        if ($data['shipping_status'] === 'sampai') {
+        if ($data['shipping_status'] === Transaction::SHIPPING_SAMPAI) {
             $transaction->delivered_at = now();
             if (! $transaction->shipped_at) {
                 $transaction->shipped_at = now();
             }
         }
-        if (in_array($data['shipping_status'], ['diproses', 'dikemas', 'dibatalkan'], true)) {
+        if (in_array($data['shipping_status'], [Transaction::SHIPPING_DIPROSES, Transaction::SHIPPING_DIKEMAS, Transaction::SHIPPING_DIBATALKAN], true)) {
             $transaction->delivered_at = null;
-            if ($data['shipping_status'] !== 'dikirim') {
-                // keep shipped_at if previously shipped? better reset only when going back before shipped
-            }
         }
-        if (in_array($data['shipping_status'], ['diproses', 'dikemas'], true)) {
+        if (in_array($data['shipping_status'], [Transaction::SHIPPING_DIPROSES, Transaction::SHIPPING_DIKEMAS], true)) {
             $transaction->shipped_at = null;
         }
 
@@ -201,7 +198,7 @@ class TransactionController extends Controller
                     }
                 }
                 $locked->transaction_status = $verifiedStatus;
-                $locked->shipping_status = 'dibatalkan';
+                $locked->shipping_status = Transaction::SHIPPING_DIBATALKAN;
                 $locked->delivered_at = null;
             } else {
                 $locked->transaction_status = $verifiedStatus;
