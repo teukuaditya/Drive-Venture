@@ -15,7 +15,7 @@ class FixExpiredTransactions extends Command
 
     public function handle(): int
     {
-        $terminal = ['expire', 'cancel', 'failure', 'deny'];
+        $terminal = Transaction::TERMINAL_PAYMENT_FAILURES;
         $query = Transaction::with(['details.product'])
             ->whereIn('transaction_status', $terminal)
             ->where(function ($q) {
@@ -51,11 +51,7 @@ class FixExpiredTransactions extends Command
                     $dry = (bool) $this->option('dry-run');
                     $doRestock = ! $dry && ! $alreadyFixed && ! $hasTerminalProcessingLog && (bool) $this->option('restock');
                     if ($doRestock) {
-                        foreach ($locked->details as $detail) {
-                            if ($detail->product) {
-                                $detail->product->increment('stock', $detail->quantity);
-                            }
-                        }
+                        $locked->restoreDetailStock();
                     }
 
                     if (! $dry) {
@@ -67,14 +63,13 @@ class FixExpiredTransactions extends Command
                             ? ' Stok dikembalikan.'
                             : ($hasTerminalProcessingLog || $alreadyFixed ? ' Stok tidak diubah (sudah pernah diproses/fix).' : ' Stok tidak diubah otomatis; jalankan dengan --restock jika perlu.');
 
-                        TransactionStatusLog::create([
-                            'transaction_id' => $locked->id,
-                            'type' => 'shipping',
-                            'old_status' => $oldShipping,
-                            'new_status' => Transaction::SHIPPING_DIBATALKAN,
-                            'actor' => 'system',
-                            'note' => 'Data fix expired: pengiriman dibatalkan otomatis.'.$stockNote,
-                        ]);
+                        $locked->logStatus(
+                            'shipping',
+                            $oldShipping,
+                            Transaction::SHIPPING_DIBATALKAN,
+                            'system',
+                            'Data fix expired: pengiriman dibatalkan otomatis.'.$stockNote
+                        );
                     }
 
                     $count++;

@@ -7,7 +7,6 @@ use App\Models\Cart;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
-use App\Models\TransactionStatusLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -318,11 +317,7 @@ class MidtransController extends Controller
                 $transaction->paid_at = $transaction->paid_at ?: ($paidAt ? now()->parse($paidAt) : now());
             } elseif (in_array($newStatus, Transaction::TERMINAL_PAYMENT_FAILURES, true)) {
                 if (! in_array($oldStatus, array_merge(Transaction::TERMINAL_PAYMENT_FAILURES, [Transaction::PAYMENT_SETTLEMENT]), true)) {
-                    foreach ($transaction->details as $detail) {
-                        if ($detail->product) {
-                            $detail->product->increment('stock', $detail->quantity);
-                        }
-                    }
+                    $transaction->restoreDetailStock();
                     Log::info('Stock restored because payment failed/expired.', ['order_id' => $orderId]);
                 }
                 $transaction->transaction_status = $newStatus;
@@ -335,24 +330,10 @@ class MidtransController extends Controller
             $transaction->save();
 
             if ($oldStatus !== $transaction->transaction_status) {
-                TransactionStatusLog::create([
-                    'transaction_id' => $transaction->id,
-                    'type' => 'payment',
-                    'old_status' => $oldStatus,
-                    'new_status' => $transaction->transaction_status,
-                    'actor' => 'midtrans',
-                    'note' => 'Callback Midtrans: '.$newStatus,
-                ]);
+                $transaction->logStatus('payment', $oldStatus, $transaction->transaction_status, 'midtrans', 'Callback Midtrans: '.$newStatus);
             }
             if ($oldShipping !== $transaction->shipping_status) {
-                TransactionStatusLog::create([
-                    'transaction_id' => $transaction->id,
-                    'type' => 'shipping',
-                    'old_status' => $oldShipping,
-                    'new_status' => $transaction->shipping_status,
-                    'actor' => 'midtrans',
-                    'note' => 'Pengiriman dibatalkan karena pembayaran '.$transaction->transaction_status.'.',
-                ]);
+                $transaction->logStatus('shipping', $oldShipping, $transaction->shipping_status, 'midtrans', 'Pengiriman dibatalkan karena pembayaran '.$transaction->transaction_status.'.');
             }
         });
 

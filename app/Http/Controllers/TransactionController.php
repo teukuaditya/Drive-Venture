@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\AppNotification;
 use App\Models\Transaction;
-use App\Models\TransactionStatusLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -120,14 +119,13 @@ class TransactionController extends Controller
         $transaction->save();
 
         if ($oldShipping !== $transaction->shipping_status) {
-            TransactionStatusLog::create([
-                'transaction_id' => $transaction->id,
-                'type' => 'shipping',
-                'old_status' => $oldShipping,
-                'new_status' => $transaction->shipping_status,
-                'actor' => 'admin:'.(auth()->id() ?? 'unknown'),
-                'note' => $transaction->shipping_resi ? 'Resi: '.$transaction->shipping_resi : null,
-            ]);
+            $transaction->logStatus(
+                'shipping',
+                $oldShipping,
+                $transaction->shipping_status,
+                'admin:'.(auth()->id() ?? 'unknown'),
+                $transaction->shipping_resi ? 'Resi: '.$transaction->shipping_resi : null
+            );
         }
 
         if ($transaction->user_id) {
@@ -207,24 +205,10 @@ class TransactionController extends Controller
             $locked->save();
 
             if ($oldPayment !== $locked->transaction_status) {
-                TransactionStatusLog::create([
-                    'transaction_id' => $locked->id,
-                    'type' => 'payment',
-                    'old_status' => $oldPayment,
-                    'new_status' => $locked->transaction_status,
-                    'actor' => 'system',
-                    'note' => 'Auto-sync Midtrans di halaman admin transaksi.',
-                ]);
+                $locked->logStatus('payment', $oldPayment, $locked->transaction_status, 'system', 'Auto-sync Midtrans di halaman admin transaksi.');
             }
             if ($oldShipping !== $locked->shipping_status) {
-                TransactionStatusLog::create([
-                    'transaction_id' => $locked->id,
-                    'type' => 'shipping',
-                    'old_status' => $oldShipping,
-                    'new_status' => $locked->shipping_status,
-                    'actor' => 'system',
-                    'note' => 'Pengiriman dibatalkan karena pembayaran '.$locked->transaction_status.'.',
-                ]);
+                $locked->logStatus('shipping', $oldShipping, $locked->shipping_status, 'system', 'Pengiriman dibatalkan karena pembayaran '.$locked->transaction_status.'.');
             }
 
             $transaction->forceFill($locked->only([

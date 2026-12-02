@@ -118,4 +118,25 @@ class Transaction extends Model
     {
         return $this->hasMany(TransactionStatusLog::class, 'transaction_id', 'id')->orderBy('created_at');
     }
+
+    public function logStatus(string $type, ?string $oldStatus, ?string $newStatus, string $actor, ?string $note = null): TransactionStatusLog
+    {
+        return $this->statusLogs()->create([
+            'type' => $type,
+            'old_status' => $oldStatus,
+            'new_status' => $newStatus,
+            'actor' => $actor,
+            'note' => $note,
+        ]);
+    }
+
+    public function restoreDetailStock(): void
+    {
+        $this->loadMissing('details.product');
+        foreach ($this->details as $detail) {
+            if ($detail->product) {
+                $detail->product->increment('stock', $detail->quantity);
+            }
+        }
+    }
 }

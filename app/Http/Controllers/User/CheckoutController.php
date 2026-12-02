@@ -9,7 +9,6 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
-use App\Models\TransactionStatusLog;
 use App\Support\AddressFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -246,22 +245,8 @@ class CheckoutController extends Controller
                 $product->decrement('stock', $qty);
             }
 
-            TransactionStatusLog::create([
-                'transaction_id' => $transaction->id,
-                'type' => 'payment',
-                'old_status' => null,
-                'new_status' => 'pending',
-                'actor' => 'system',
-                'note' => 'Transaksi dibuat saat checkout.',
-            ]);
-            TransactionStatusLog::create([
-                'transaction_id' => $transaction->id,
-                'type' => 'shipping',
-                'old_status' => null,
-                'new_status' => $transaction->shipping_status,
-                'actor' => 'system',
-                'note' => 'Status pengiriman awal (menunggu pembayaran).',
-            ]);
+            $transaction->logStatus('payment', null, 'pending', 'system', 'Transaksi dibuat saat checkout.');
+            $transaction->logStatus('shipping', null, $transaction->shipping_status, 'system', 'Status pengiriman awal (menunggu pembayaran).');
 
             DB::commit();
             session()->forget('checkout_shipping_quote');
