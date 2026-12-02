@@ -33,7 +33,7 @@
             </div>
             <div class="adm-table-card__body">
                 <div class="table-responsive">
-                    <table class="table adm-table" id="dataTable" width="100%" cellspacing="0">
+                    <table class="table adm-table" id="dataTable" data-server="true" width="100%" cellspacing="0">
                         <thead>
                             <tr>
                                 <th>ID</th>

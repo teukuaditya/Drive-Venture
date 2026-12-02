@@ -6,6 +6,7 @@ $(document).ready(function () {
   $tables.each(function () {
     var $t = $(this);
     if ($.fn.DataTable.isDataTable($t)) return;
+    if ($t.data('server') === true || $t.data('server') === 'true') return;
 
     $t.DataTable({
       order: [[0, 'desc']],
