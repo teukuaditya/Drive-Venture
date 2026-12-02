@@ -8,12 +8,18 @@ use App\Models\Transaction;
 
 class TransactionController extends Controller
 {
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
         $transactions = Transaction::with('user')
             ->latest('created_at')
             ->paginate(20)
             ->withQueryString();
+
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('pages.admin.transactions._table', compact('transactions'))->render(),
+            ]);
+        }
 
         return view('pages.admin.transactions.index', compact('transactions'));
     }
