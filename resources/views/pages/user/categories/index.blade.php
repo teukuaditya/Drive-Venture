@@ -232,8 +232,8 @@
     border: 1px solid rgba(0, 0, 0, 0.08);
 }
 .cat-meta__count {
-    color: var(--drvn-indigo);
-    border: 1px solid rgba(79, 70, 229, 0.18);
+    color: #374151;
+    border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 /* [BARU] Panah "→" pada link Explore — hanya menimpa anak, bukan aturan lama */

@@ -6,15 +6,14 @@
     supaya CSS hover di public/css/main.css (baris 1994-2070) tetap berfungsi.
 
     Yang DITAMBAHKAN saja (murni elemen baru, tidak mengubah aturan lama):
-      1. .cat-meta      -> nomor index (01/02/03) + jumlah produk di pojok kartu
+      1. .cat-meta      -> jumlah produk di pojok kartu
       2. .cat-arrow     -> panah "→" di dalam link Explore (geser saat hover)
       3. data-reveal    -> scroll reveal bertahap (IntersectionObserver)
       4. .fade-img      -> lazy load + fade-in gambar
 --}}
-@props(['category', 'position' => 0, 'showCount' => true, 'showIndex' => true])
+@props(['category', 'position' => 0, 'showCount' => true])
 
 @php
-    $indexNo = str_pad(((int) $position) + 1, 2, '0', STR_PAD_LEFT);
     $productCount = (int) ($category->products_count ?? 0);
 @endphp
 
@@ -43,14 +42,9 @@
 
     {{-- [BARU] Meta pojok kartu. pointer-events:none supaya hover tetap
          diteruskan ke link .block1-txt di bawahnya. --}}
-    @if($showIndex || $showCount)
+    @if($showCount)
         <div class="cat-meta" aria-hidden="true">
-            @if($showIndex)
-                <span class="cat-meta__idx">{{ $indexNo }}</span>
-            @endif
-            @if($showCount)
-                <span class="cat-meta__count">{{ $productCount }} Produk</span>
-            @endif
+            <span class="cat-meta__count">{{ $productCount }} Produk</span>
         </div>
     @endif
 </div>

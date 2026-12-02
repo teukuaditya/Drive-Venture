@@ -228,7 +228,7 @@
 .chat-preview { position:relative; display:inline-block; margin-bottom:12px; }
 .chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
 .chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
-.chat-ask-product{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #E5E7EB;border-radius:14px;background:#F8FAFC;position:absolute;left:24px;right:24px;bottom:calc(100% - 8px);margin:0;z-index:5;box-shadow:0 8px 24px rgba(15,23,42,.12);}
+.chat-ask-product{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E5E7EB;border-radius:12px;background:#F8FAFC;position:absolute;left:calc(24px + 44px + 10px + 44px + 10px);right:calc(24px + 44px + 10px);bottom:calc(100% - 8px);margin:0;z-index:5;box-shadow:0 8px 24px rgba(15,23,42,.12);}
 .chat-ask-product__img{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:0 0 52px;background:#E5E7EB;display:block;}
 .chat-ask-product__img img{width:100%;height:100%;object-fit:cover;display:block;}
 .chat-ask-product__info{min-width:0;flex:1;}
@@ -246,7 +246,7 @@
 @media (max-width: 767.98px) {
     .chat-messages { padding:20px; height:50vh; }
     .chat-compose { padding:16px 20px; }
-    .chat-ask-product { left:20px; right:20px; }
+    .chat-ask-product { left:calc(20px + 44px + 10px + 44px + 10px); right:calc(20px + 44px + 10px); }
     .chat-msg__bubble { max-width: 88%; }
 }
 </style>

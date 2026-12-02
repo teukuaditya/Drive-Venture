@@ -606,8 +606,8 @@
     border: 1px solid rgba(0, 0, 0, 0.08);
   }
   .cat-meta__count {
-    color: #4F46E5;
-    border: 1px solid rgba(79, 70, 229, 0.18);
+    color: #374151;
+    border: 1px solid rgba(0, 0, 0, 0.08);
   }
   .cat-arrow {
     display: inline-block;
