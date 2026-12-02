@@ -232,21 +232,10 @@ class MidtransController extends Controller
         $grossAmount = $request->input('gross_amount');
         $signatureKey = $request->input('signature_key');
         // Temuan audit K5: baca lewat config, BUKAN env() (rusak setelah config:cache)
-        $serverKey = config('midtrans.server_key');
-        $signatureSecretKey = config('midtrans.signature_key') ?: $serverKey;
-
-        // ===========================
-        //  Validasi signature (mendukung Signature Secret Key & Server Key)
-        // ===========================
-        $expectedSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$signatureSecretKey);
-        $fallbackSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
-
-        if ($signatureKey !== $expectedSignature && $signatureKey !== $fallbackSignature) {
+        if (! $this->isValidSignature($orderId, $statusCode, $grossAmount, $signatureKey)) {
             Log::warning('Invalid Signature Key:', ['order_id' => $orderId]);
 
-            return response()->json([
-                'error' => 'Invalid Signature Key',
-            ], 403);
+            return response()->json(['error' => 'Invalid Signature Key'], 403);
         }
 
         $transaction = Transaction::with(['details.product'])->where('order_id', $orderId)->first();
@@ -323,5 +312,15 @@ class MidtransController extends Controller
         ]);
 
         return response()->json(['success' => 'Transaction status updated successfully']);
+    }
+
+    private function isValidSignature($orderId, $statusCode, $grossAmount, $signatureKey): bool
+    {
+        $serverKey = config('midtrans.server_key');
+        $signatureSecretKey = config('midtrans.signature_key') ?: $serverKey;
+        $expectedSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$signatureSecretKey);
+        $fallbackSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
+
+        return $signatureKey === $expectedSignature || $signatureKey === $fallbackSignature;
     }
 }
