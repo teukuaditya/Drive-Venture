@@ -146,6 +146,11 @@
                         </tbody>
                     </table>
                 </div>
+                @if($transactions->hasPages())
+                    <div class="p-3 border-top d-flex justify-content-end">
+                        {{ $transactions->links() }}
+                    </div>
+                @endif
             </div>
         </div>
 

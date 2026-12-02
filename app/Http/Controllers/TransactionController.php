@@ -5,35 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateTransactionShippingRequest;
 use App\Models\AppNotification;
 use App\Models\Transaction;
-use Illuminate\Support\Facades\DB;
-use Midtrans\Config;
-use Midtrans\Transaction as MidtransTransaction;
 
 class TransactionController extends Controller
 {
     public function index()
     {
-        $transactions = Transaction::latest('created_at')->get();
-
-        // Auto-sinkronisasi status transaksi 'pending' dengan Midtrans API
-        // agar status selalu akurat meskipun webhook belum diterima
-        // TODO: pindahkan ke scheduler/command terpisah agar index tidak punya side effect.
-        foreach ($transactions as $transaction) {
-            if ($transaction->transaction_status === 'pending') {
-                try {
-                    Config::$serverKey = config('midtrans.server_key');
-                    Config::$isProduction = (bool) config('midtrans.is_production', false);
-                    $status = MidtransTransaction::status($transaction->order_id);
-                    $status = is_string($status) ? json_decode($status, true) : (array) $status;
-                    $verifiedStatus = $status['transaction_status'] ?? null;
-                    if ($verifiedStatus && $verifiedStatus !== 'pending') {
-                        $this->applySyncedPaymentStatus($transaction, $verifiedStatus, $status);
-                    }
-                } catch (\Throwable $e) {
-                    // Abaikan jika order_id tidak terdaftar di Midtrans (seperti dummy seed)
-                }
-            }
-        }
+        $transactions = Transaction::with('user')
+            ->latest('created_at')
+            ->paginate(20)
+            ->withQueryString();
 
         return view('pages.admin.transactions.index', compact('transactions'));
     }
@@ -137,38 +117,4 @@ class TransactionController extends Controller
         return back()->with('success', 'Status pengiriman berhasil diperbarui.');
     }
 
-    private function applySyncedPaymentStatus(Transaction $transaction, string $verifiedStatus, array $payload): void
-    {
-        DB::transaction(function () use ($transaction, $verifiedStatus, $payload) {
-            $locked = Transaction::with(['details.product'])->whereKey($transaction->id)->lockForUpdate()->first();
-            if (! $locked) {
-                return;
-            }
-
-            $oldPayment = (string) $locked->transaction_status;
-            if ($oldPayment === Transaction::PAYMENT_SETTLEMENT || $oldPayment === $verifiedStatus) {
-                return;
-            }
-
-            $locked->payment_gateway_transaction_id = $payload['transaction_id'] ?? $locked->payment_gateway_transaction_id;
-            $locked->payment_type = $payload['payment_type'] ?? $locked->payment_type;
-            $locked->payment_metadata = array_merge($locked->payment_metadata ?? [], [
-                'sync_transaction_id' => $payload['transaction_id'] ?? null,
-                'sync_status' => $payload['transaction_status'] ?? $verifiedStatus,
-                'sync_settlement_time' => $payload['settlement_time'] ?? null,
-                'sync_received_at' => now()->toIso8601String(),
-            ]);
-
-            $settled = in_array($verifiedStatus, [Transaction::PAYMENT_SETTLEMENT, Transaction::PAYMENT_CAPTURE], true);
-            $paidAt = $payload['settlement_time'] ?? $payload['transaction_time'] ?? null;
-            $locked->save();
-
-            $locked->applyVerifiedPaymentStatus($verifiedStatus, $settled, 'system', 'Auto-sync Midtrans di halaman admin transaksi.', $paidAt);
-
-            $transaction->forceFill($locked->only([
-                'transaction_status', 'shipping_status', 'payment_gateway_transaction_id',
-                'paid_at', 'payment_metadata', 'payment_type', 'delivered_at',
-            ]));
-        });
-    }
 }
