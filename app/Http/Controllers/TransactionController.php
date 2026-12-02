@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\UpdateTransactionShippingRequest;
 use App\Models\AppNotification;
 use App\Models\Transaction;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Midtrans\Config;
 use Midtrans\Transaction as MidtransTransaction;
 
@@ -82,12 +81,9 @@ class TransactionController extends Controller
         ));
     }
 
-    public function updateShipping(Request $request, Transaction $transaction)
+    public function updateShipping(UpdateTransactionShippingRequest $request, Transaction $transaction)
     {
-        $data = $request->validate([
-            'shipping_status' => ['required', Rule::in(array_keys(Transaction::SHIPPING_STATUSES))],
-            'shipping_resi' => ['nullable', 'string', 'max:100'],
-        ]);
+        $data = $request->validated();
 
         if (! $transaction->isPaid() && $data['shipping_status'] !== Transaction::SHIPPING_DIBATALKAN) {
             return back()->withErrors([

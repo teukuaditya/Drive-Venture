@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Concerns\FormatsChatMessages;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreChatMessageRequest;
 use App\Models\AppNotification;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -75,14 +76,9 @@ class ChatController extends Controller
         ]);
     }
 
-    public function store(Request $request, Conversation $conversation)
+    public function store(StoreChatMessageRequest $request, Conversation $conversation)
     {
         $this->authorize('respond', $conversation);
-        $request->validate([
-            'body' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
-            'product_id' => ['nullable', 'integer', 'exists:products,id'],
-        ]);
 
         $body = trim((string) $request->input('body'));
         $hasImage = $request->hasFile('image');
