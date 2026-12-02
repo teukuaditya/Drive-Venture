@@ -107,6 +107,11 @@
                             </div>
                         @endforelse
                         </div>
+                        @if($transactions->hasPages())
+                            <div class="d-flex justify-content-center mt-3">
+                                {{ $transactions->links() }}
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>

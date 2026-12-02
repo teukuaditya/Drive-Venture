@@ -15,23 +15,11 @@ class OrderController extends Controller
 {
     public function index()
     {
-        // Mengambil transaksi yang berhubungan dengan user yang sedang login
         $transactions = Transaction::where('user_id', Auth::id())
             ->orderBy('created_at', 'desc')
             ->with(['details.product'])
-            ->get();
-
-        // Auto-sinkronisasi status transaksi 'pending' dengan Midtrans API
-        // (Sangat membantu saat webhook belum tembus di lingkungan local dev)
-        foreach ($transactions as $transaction) {
-            if ($transaction->transaction_status === 'pending') {
-                $verifiedStatus = $this->verifyWithMidtrans($transaction->order_id);
-                if ($verifiedStatus && $verifiedStatus !== 'pending') {
-                    $transaction->transaction_status = $verifiedStatus;
-                    $transaction->save();
-                }
-            }
-        }
+            ->paginate(10)
+            ->withQueryString();
 
         return view('pages.user.order.index', compact('transactions'));
     }
