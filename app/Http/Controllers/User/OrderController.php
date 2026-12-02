@@ -13,13 +13,21 @@ use Midtrans\Transaction as MidtransTransaction;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $transactions = Transaction::where('user_id', Auth::id())
             ->orderBy('created_at', 'desc')
             ->with(['details.product'])
             ->paginate(10)
             ->withQueryString();
+
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('pages.user.order._cards', compact('transactions'))->render(),
+                'next_page_url' => $transactions->nextPageUrl(),
+                'has_more' => $transactions->hasMorePages(),
+            ]);
+        }
 
         return view('pages.user.order.index', compact('transactions'));
     }

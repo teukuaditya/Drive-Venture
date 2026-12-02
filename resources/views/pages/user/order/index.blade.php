@@ -17,101 +17,21 @@
                     </div>
                     <div class="account-card__body">
                         <div class="order-history-scroll">
+                        <div id="orderHistoryList">
                         @forelse($transactions as $transaction)
-                            @php
-                                $status = $transaction->transaction_status ?? 'pending';
-                                $statusClass = match($status) {
-                                    'settlement', 'capture' => 'is-success',
-                                    'pending' => 'is-warning',
-                                    'expire', 'failed', 'cancel', 'deny' => 'is-danger',
-                                    default => 'is-info',
-                                };
-                                $shipStatus = $transaction->shipping_status;
-                                $shipLabel = $transaction->shippingStatusLabel();
-                                $shipClass = match ($shipStatus) {
-                                    'diproses' => 'is-info',
-                                    'dikemas' => 'is-warning',
-                                    'dikirim' => 'is-info',
-                                    'sampai' => 'is-success',
-                                    'dibatalkan' => 'is-danger',
-                                    default => $transaction->isPaid() ? 'is-info' : 'is-warning',
-                                };
-                            @endphp
-                            <article class="order-card">
-                                <div class="order-card__head">
-                                    <div style="min-width:0;">
-                                        <span class="order-status {{ $statusClass }}">{{ ucfirst($status) }}</span>
-                                        <p class="order-card__id">{{ $transaction->order_id }}</p>
-                                    </div>
-                                    <p class="order-card__time">{{ $transaction->transaction_time }}</p>
-                                </div>
-
-                                <div class="order-shipping">
-                                    <div class="order-shipping__row">
-                                        <span class="order-shipping__label">Status Pengiriman</span>
-                                        <span class="order-status {{ $shipClass }}">{{ $shipLabel }}</span>
-                                    </div>
-                                    <div class="order-shipping__row">
-                                        <span class="order-shipping__label">Kurir</span>
-                                        <span class="order-shipping__value">{{ strtoupper($transaction->courier ?? '-') }}{{ $transaction->courier_service ? ' - '.$transaction->courier_service : '' }}</span>
-                                    </div>
-                                    <div class="order-shipping__row">
-                                        <span class="order-shipping__label">No. Resi</span>
-                                        <span class="order-shipping__value">{{ $transaction->shipping_resi ?: '-' }}</span>
-                                    </div>
-                                </div>
-
-                                <div class="order-card__items">
-                                    @foreach($transaction->details as $detail)
-                                        @php
-                                            $hasImg = !empty($detail->product?->image) && isset($detail->product->image[0]);
-                                            $imgUrl = $hasImg ? asset('storage/products/' . $detail->product->image[0]) : asset('images/product-01.jpg');
-                                        @endphp
-                                        <div class="order-item">
-                                            <img src="{{ $imgUrl }}" alt="{{ $detail->product->title ?? 'Product' }}" class="order-item__img">
-                                            <div class="order-item__info">
-                                                @if(!empty($detail->product->brand))
-                                                    <p class="order-item__brand">{{ $detail->product->brand }}</p>
-                                                @endif
-                                                <p class="order-item__title">{{ $detail->product->title ?? 'Item' }}</p>
-                                                <div class="order-item__meta">
-                                                    <span class="order-item__price">Rp {{ number_format($detail->price, 0, ',', '.') }}</span>
-                                                    <span class="order-item__qty">x{{ $detail->quantity }}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-
-                                <div class="order-card__foot">
-                                    <div>
-                                        <span class="order-card__total-label">Total Pembayaran</span>
-                                        <p class="order-card__total">Rp {{ number_format($transaction->gross_amount, 0, ',', '.') }}</p>
-                                    </div>
-                                    <div class="order-card__action">
-                                        @if(($transaction->transaction_status ?? 'pending') == 'pending' && $transaction->snap_token)
-                                            <button class="continue-payment account-btn account-btn-primary" style="padding:10px 16px;font-size:13px;" data-order-id="{{ $transaction->order_id }}">
-                                                Continue Payment
-                                            </button>
-                                        @elseif(in_array($transaction->transaction_status ?? 'pending', ['expire', 'failed']))
-                                            <span class="order-action-note is-danger">Payment Failed or Expired</span>
-                                        @else
-                                            <span class="order-action-note is-success">Payment Completed</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </article>
+                            @include('pages.user.order._cards', ['transactions' => [$transaction]])
                         @empty
                             <div class="account-info-item account-info-item--full" style="text-align:center;padding:40px 20px;">
                                 <p class="account-info-value" style="color:#6B7280;">Belum ada riwayat pesanan.</p>
                             </div>
                         @endforelse
                         </div>
-                        @if($transactions->hasPages())
-                            <div class="d-flex justify-content-center mt-3">
-                                {{ $transactions->links() }}
+                        @if($transactions->hasMorePages())
+                            <div class="d-flex justify-content-center mt-3" id="orderLoadMoreWrap">
+                                <button type="button" id="orderLoadMoreBtn" class="account-btn account-btn-primary" style="padding:10px 18px;font-size:13px;" data-next-url="{{ $transactions->nextPageUrl() }}">Muat lebih banyak</button>
                             </div>
                         @endif
+                        </div>
                     </div>
                 </div>
             </div>
@@ -128,7 +48,7 @@
 <script>
 $(document).ready(function() {
     // Handler untuk tombol Continue Payment
-    $('.continue-payment').click(function() {
+    $(document).on('click', '.continue-payment', function() {
         var orderId = $(this).data('order-id');  // Ambil order_id dari tombol yang diklik
 
         // Ambil snap_token dari server untuk melanjutkan pembayaran
@@ -186,6 +106,39 @@ $(document).ready(function() {
             }
         });
     });
+
+    var orderList = document.getElementById('orderHistoryList');
+    var loadMoreBtn = document.getElementById('orderLoadMoreBtn');
+    var loadMoreWrap = document.getElementById('orderLoadMoreWrap');
+    if (loadMoreBtn && orderList) {
+        loadMoreBtn.addEventListener('click', function () {
+            var nextUrl = loadMoreBtn.getAttribute('data-next-url');
+            if (!nextUrl) return;
+            loadMoreBtn.disabled = true;
+            loadMoreBtn.textContent = 'Memuat...';
+            fetch(nextUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.html) {
+                        var tmp = document.createElement('div');
+                        tmp.innerHTML = data.html;
+                        while (tmp.firstChild) orderList.appendChild(tmp.firstChild);
+                    }
+                    if (data.has_more && data.next_page_url) {
+                        loadMoreBtn.setAttribute('data-next-url', data.next_page_url);
+                        loadMoreBtn.disabled = false;
+                        loadMoreBtn.textContent = 'Muat lebih banyak';
+                    } else {
+                        if (loadMoreWrap) loadMoreWrap.remove();
+                    }
+                })
+                .catch(function () {
+                    loadMoreBtn.disabled = false;
+                    loadMoreBtn.textContent = 'Muat lebih banyak';
+                    alert('Gagal memuat pesanan. Coba lagi.');
+                });
+        });
+    }
 });
 
 
