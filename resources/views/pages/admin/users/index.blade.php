@@ -57,61 +57,49 @@
     </div>
 
     <!-- Modal untuk Create dan Edit User -->
-    <div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="userModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
+    <div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="userModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content" style="border:0;border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(15,23,42,.16);">
                 <form id="userForm" action="{{ route('admin.users.store') }}" method="POST">
                     @csrf
-                    @method('POST') <!-- Default untuk tambah user -->
-
-                    <!-- Hidden field untuk id jika mengedit user -->
+                    @method('POST')
                     <input type="hidden" name="id" id="user_id">
 
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="userModalLabel">Add User</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                    <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;">
+                        <div>
+                            <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">User Management</p>
+                            <h5 class="modal-title" id="userModalLabel" style="margin-top:4px;color:#111827;font-weight:700;">Add User</h5>
+                        </div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     </div>
-                    <div class="modal-body">
-                        <!-- Name -->
-                        <div class="form-group">
-                            <label for="name">Name</label>
-                            <input type="text" class="form-control" name="name" id="name" required>
+                    <div class="modal-body" style="padding:20px;">
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label for="name" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Name</label>
+                            <input type="text" class="form-control" name="name" id="name" required style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
-
-                        <!-- Email -->
-                        <div class="form-group">
-                            <label for="email">Email</label>
-                            <input type="email" class="form-control" name="email" id="email" required>
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label for="email" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Email</label>
+                            <input type="email" class="form-control" name="email" id="email" required style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
-
-                        <!-- Phone -->
-                        <div class="form-group">
-                            <label for="phone">Phone</label>
-                            <input type="text" class="form-control" name="phone" id="phone">
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label for="phone" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Phone</label>
+                            <input type="text" class="form-control" name="phone" id="phone" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
-
-                        <!-- Role -->
-                        <div class="form-group">
-                            <label for="role">Role</label>
-                            <select class="form-control" name="role" id="role" required>
+                        <div class="form-group" style="margin-bottom:14px;">
+                            <label for="role" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Role</label>
+                            <select class="form-control" name="role" id="role" required style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                                 <option value="user">User</option>
                                 <option value="admin">Admin</option>
                             </select>
                         </div>
-
-                        <!-- Password -->
-                        <div class="form-group" id="passwordField">
-                            <label for="password">Password</label>
-                            <input type="password" id="password" name="password" class="form-control" placeholder="Enter password (Leave blank to keep current)">
+                        <div class="form-group" id="passwordField" style="margin-bottom:0;">
+                            <label for="password" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Password</label>
+                            <input type="password" id="password" name="password" class="form-control" placeholder="Masukkan password (kosongkan untuk tetap)" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
-
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Save User</button>
+                    <div class="modal-footer" style="padding:14px 20px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:8px;">
+                        <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn adm-modal-btn-save" id="submitBtn">Simpan User</button>
                     </div>
                 </form>
             </div>
