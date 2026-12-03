@@ -43,7 +43,7 @@
     {{-- ============================================================
          3a. EDITORIAL BANNER  [BARU]
          ============================================================ --}}
-    <section class="cat-section">
+    <section class="cat-section cat-section--snug">
         <div class="cat-container">
             <div class="cat-editorial" data-reveal>
                 <div class="cat-editorial__bg" aria-hidden="true"></div>
@@ -143,8 +143,8 @@
 
 /* ---------- 1. HERO HEADER ---------- */
 .cat-hero {
-    padding-top: 88px;
-    padding-bottom: 28px;
+    padding-top: 64px;
+    padding-bottom: 20px;
 }
 
 .cat-hero__eyebrow {
@@ -190,12 +190,17 @@
     padding-block: 4rem;                 /* py-16 */
 }
 .cat-section--tight {
-    padding-top: 2.75rem;
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+}
+.cat-section--snug {
+    padding-top: 2.5rem;
     padding-bottom: 4rem;
 }
 @media (min-width: 1024px) {
     .cat-section { padding-block: 6rem; } /* py-24 */
-    .cat-section--tight { padding-top: 3rem; padding-bottom: 6rem; }
+    .cat-section--tight { padding-top: 3rem; padding-bottom: 3rem; }
+    .cat-section--snug { padding-top: 3rem; padding-bottom: 5rem; }
 }
 
 /* ---------- 2. GRID KARTU — samakan dengan home (Bootstrap row/col) ---------- */
@@ -341,7 +346,7 @@
 .cat-editorial__bg {
     position: absolute;
     inset: 0;
-    background: url('{{ asset('images/bg-02.jpg') }}') center/cover no-repeat;
+    background: url('{{ asset('images/drvn-category-banner.jpg') }}') center/cover no-repeat;
     transform: scale(1.02);
     transition: transform 0.8s ease;
     z-index: -2;
