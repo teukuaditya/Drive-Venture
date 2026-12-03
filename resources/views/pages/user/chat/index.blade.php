@@ -73,24 +73,6 @@
                     </div>
 
                     <div class="chat-compose">
-                        @if(!empty($askProduct))
-                            @php
-                                $askImg = is_array($askProduct->image) ? ($askProduct->image[0] ?? '') : $askProduct->image;
-                                $askUrl = route('user.products.show', $askProduct->id);
-                                $askPrefill = "Halo Admin, saya ingin bertanya tentang produk ini:\n" . $askProduct->title . "\n" . $askUrl;
-                            @endphp
-                            <div class="chat-ask-product" id="chatAskProduct">
-                                <a href="{{ $askUrl }}" class="chat-ask-product__img" target="_blank">
-                                    <img src="{{ $askImg ? asset('storage/products/' . $askImg) : asset('images/drvn-logo.png') }}" alt="{{ $askProduct->title }}">
-                                </a>
-                                <div class="chat-ask-product__info">
-                                    <div class="chat-ask-product__label"><i class="fas fa-tag"></i> Tanya Produk</div>
-                                    <div class="chat-ask-product__title">{{ $askProduct->title }}</div>
-                                    <div class="chat-ask-product__price">Rp {{ number_format($askProduct->price, 0, ',', '.') }}</div>
-                                </div>
-                                <button type="button" class="chat-ask-product__close" id="chatAskProductClose" aria-label="Hapus">&times;</button>
-                            </div>
-                        @endif
                         <div id="chatPreviewWrap" class="chat-preview" style="display:none;">
                             <img id="chatPreviewImg" src="" alt="Preview">
                             <button type="button" id="chatRemoveImage" class="chat-preview__remove" aria-label="Hapus gambar">&times;</button>
@@ -99,6 +81,24 @@
                             @csrf
                             <input type="hidden" name="product_id" id="chatProductId" value="{{ !empty($askProduct) ? $askProduct->id : '' }}">
                             <div class="chat-compose__row">
+                                @if(!empty($askProduct))
+                                    @php
+                                        $askImg = is_array($askProduct->image) ? ($askProduct->image[0] ?? '') : $askProduct->image;
+                                        $askUrl = route('user.products.show', $askProduct->id);
+                                        $askPrefill = "Halo Admin, saya ingin bertanya tentang produk ini:\n" . $askProduct->title . "\n" . $askUrl;
+                                    @endphp
+                                    <div class="chat-ask-product" id="chatAskProduct">
+                                        <a href="{{ $askUrl }}" class="chat-ask-product__img" target="_blank">
+                                            <img src="{{ $askImg ? asset('storage/products/' . $askImg) : asset('images/drvn-logo.png') }}" alt="{{ $askProduct->title }}">
+                                        </a>
+                                        <div class="chat-ask-product__info">
+                                            <div class="chat-ask-product__label"><i class="fas fa-tag"></i> Tanya Produk</div>
+                                            <div class="chat-ask-product__title">{{ $askProduct->title }}</div>
+                                            <div class="chat-ask-product__price">Rp {{ number_format($askProduct->price, 0, ',', '.') }}</div>
+                                        </div>
+                                        <button type="button" class="chat-ask-product__close" id="chatAskProductClose" aria-label="Hapus">&times;</button>
+                                    </div>
+                                @endif
                                 <label for="chatImage" class="chat-compose__attach" title="Pilih gambar">
                                     <i class="fas fa-image"></i>
                                 </label>
@@ -194,7 +194,7 @@
 .chat-empty i { font-size:38px; margin-bottom:12px; color:#CBD5E1; }
 .chat-empty p { margin:0; font-size:14px; }
 .chat-compose { padding:18px 24px; border-top:1px solid #EEF2F7; background:#fff; position:relative; }
-.chat-compose__row { display:flex; align-items:flex-end; gap:10px; }
+.chat-compose__row { display:flex; align-items:flex-end; gap:10px; position:relative; }
 .chat-compose__attach { width:44px; height:44px; border-radius:12px; background:#F3F4F6; color:#374151; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin:0; flex:0 0 44px; border:none; }
 .chat-compose__attach:hover { background:#E5E7EB; }
 .webcam-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;}
@@ -215,7 +215,7 @@
 .chat-preview { position:relative; display:inline-block; margin-bottom:12px; }
 .chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
 .chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
-.chat-ask-product{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E5E7EB;border-radius:12px;background:#F8FAFC;position:absolute;left:calc(24px + 44px + 10px + 44px + 10px);right:calc(24px + 44px + 10px);bottom:calc(100% - 8px);margin:0;z-index:5;box-shadow:0 8px 24px rgba(15,23,42,.12);}
+.chat-ask-product{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #DDE5F0;border-bottom:none;border-radius:14px 14px 0 0;background:#F8FAFC;position:absolute;left:108px;right:54px;bottom:calc(100% - 1px);margin:0;z-index:5;box-shadow:0 -4px 16px rgba(15,23,42,.04);}
 .chat-ask-product__img{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:0 0 52px;background:#E5E7EB;display:block;}
 .chat-ask-product__img img{width:100%;height:100%;object-fit:cover;display:block;}
 .chat-ask-product__info{min-width:0;flex:1;}
@@ -224,6 +224,7 @@
 .chat-ask-product__price{font-size:12px;color:#6B7280;margin-top:2px;}
 .chat-ask-product__close{border:none;background:transparent;color:#9CA3AF;font-size:20px;line-height:1;cursor:pointer;padding:0 2px;}
 .chat-ask-product__close:hover{color:#111827;}
+.chat-compose__row:has(.chat-ask-product:not([hidden])) .chat-compose__input { border-top-left-radius:0; border-top-right-radius:0; }
 .chat-card[data-chat-theme="dark"] .chat-ask-product{background:#202c33;border-color:#374151;}
 .chat-card[data-chat-theme="dark"] .chat-ask-product__label{color:#a5b4fc;}
 .chat-card[data-chat-theme="dark"] .chat-ask-product__title{color:#e9edef;}
@@ -233,7 +234,7 @@
 @media (max-width: 767.98px) {
     .chat-messages { padding:20px; height:50vh; }
     .chat-compose { padding:16px 20px; }
-    .chat-ask-product { left:calc(20px + 44px + 10px + 44px + 10px); right:calc(20px + 44px + 10px); }
+    .chat-ask-product { left:108px; right:54px; }
     .chat-msg__bubble { max-width: 88%; }
 }
 </style>
@@ -364,7 +365,7 @@
     function dismissAskProduct(e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
         var card = document.getElementById('chatAskProduct');
-        if (card) { card.style.display = 'none'; }
+        if (card) { card.hidden = true; card.style.display = 'none'; }
         var pid = document.getElementById('chatProductId');
         if (pid) pid.value = '';
     }
