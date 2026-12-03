@@ -311,7 +311,7 @@
 
                 if (!isAnyItemChecked) {
                     event.preventDefault(); // Batalkan pengiriman form
-                    alert('Please select at least one item to proceed with checkout.');
+                    window.tuToast('Pilih item dulu', 'Pilih minimal satu item untuk checkout.', 'warning');
                 }
             });
 
@@ -344,10 +344,10 @@
                                 // Update Cart Totals setelah perubahan kuantitas
                                 updateTotals();
                             } else {
-                                alert('Gagal memperbarui kuantitas');
+                                window.tuToast('Gagal memperbarui kuantitas', '', 'error');
                             }
                         })
-                        .catch(() => alert('Terjadi kesalahan dalam memperbarui kuantitas'));
+                        .catch(() => window.tuToast('Terjadi kesalahan', 'Gagal memperbarui kuantitas.', 'error'));
                 });
             });
 
@@ -397,10 +397,10 @@
                                 // Update Cart Totals setelah perubahan kuantitas
                                 updateTotals();
                             } else {
-                                alert('Gagal memperbarui kuantitas');
+                                window.tuToast('Gagal memperbarui kuantitas', '', 'error');
                             }
                         })
-                        .catch(() => alert('Terjadi kesalahan dalam memperbarui kuantitas'));
+                        .catch(() => window.tuToast('Terjadi kesalahan', 'Gagal memperbarui kuantitas.', 'error'));
                 });
             });
 

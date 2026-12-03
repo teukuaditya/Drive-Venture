@@ -400,6 +400,7 @@
         var hasImage = !!selectedImageFile;
         if (!body && !hasImage) return;
         sendBtn.disabled = true;
+        sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
         var fd = new FormData(form);
         fd.delete('image');
         if (selectedImageFile) fd.append('image', selectedImageFile);
@@ -423,8 +424,8 @@
             bodyInput.style.height = 'auto';
             scrollBottom();
         }).catch(function (err) {
-            alert(err.message || 'Gagal mengirim pesan');
-        }).finally(function () { sendBtn.disabled = false; bodyInput.focus(); });
+            window.tuToast('Gagal mengirim pesan', err.message || 'Coba lagi.', 'error');
+        }).finally(function () { sendBtn.disabled = false; sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>'; bodyInput.focus(); });
     });
 
     function updateReadTicks(adminLastReadAt) {

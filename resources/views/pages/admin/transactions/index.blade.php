@@ -108,6 +108,15 @@
     </div>
 @endsection
 
+@push('styles')
+<style>
+@media (max-width: 767.98px) {
+  #transactionsFilterForm .form-control-sm,
+  #transactionsFilterForm .btn-sm { min-height: 42px; font-size: 14px; }
+}
+</style>
+@endpush
+
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {

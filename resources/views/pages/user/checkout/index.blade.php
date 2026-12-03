@@ -398,7 +398,7 @@
                 const destinationId = $('#new-destination-id').val();
 
                 if (name && phone && address && destinationName && !destinationId) {
-                    alert('Silakan PILIH destinasi dari dropdown autocomplete (jangan hanya mengetik), agar ongkir bisa dihitung.');
+                    window.tuToast('Destinasi belum valid', 'Pilih destinasi dari dropdown autocomplete agar ongkir bisa dihitung.', 'warning');
                     return;
                 }
 
@@ -420,19 +420,19 @@
                             if (response.success) {
                                 location.reload();
                             } else {
-                                alert('Failed to save. Please try again.');
+                                window.tuToast('Gagal menyimpan', 'Silakan coba lagi.', 'error');
                             }
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            alert('An error occurred.');
+                            window.tuToast('Terjadi kesalahan', 'Silakan coba lagi.', 'error');
                         },
                         complete: function() {
                             $('#save-address-btn').html('Save Address').attr('disabled', false);
                         }
                     });
                 } else {
-                    alert('Please fill in all fields.');
+                    window.tuToast('Lengkapi data', 'Harap isi semua field yang diperlukan.', 'warning');
                 }
             });
 
@@ -446,7 +446,7 @@
                 const destinationId = $('#edit-destination-id').val();
 
                 if (name && phone && address && destinationName && !destinationId) {
-                    alert('Silakan PILIH destinasi dari dropdown autocomplete (jangan hanya mengetik), agar ongkir bisa dihitung.');
+                    window.tuToast('Destinasi belum valid', 'Pilih destinasi dari dropdown autocomplete agar ongkir bisa dihitung.', 'warning');
                     return;
                 }
 
@@ -468,12 +468,12 @@
                             if (response.success) {
                                 location.reload();
                             } else {
-                                alert('Failed to update. Please try again.');
+                                window.tuToast('Gagal memperbarui', 'Silakan coba lagi.', 'error');
                             }
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            alert('An error occurred.');
+                            window.tuToast('Terjadi kesalahan', 'Silakan coba lagi.', 'error');
                         },
                         complete: function() {
                             $('#save-edit-address-btn').html('Save Changes').attr('disabled',
@@ -481,7 +481,7 @@
                         }
                     });
                 } else {
-                    alert('Please fill in all fields.');
+                    window.tuToast('Lengkapi data', 'Harap isi semua field yang diperlukan.', 'warning');
                 }
             });
             // Fungsi untuk mereset status tombol dan indikator loading
@@ -502,7 +502,7 @@
                 }
 
                 if (!destinationId) {
-                    alert('Destinasi pengiriman belum memiliki ID. Klik "Edit Address", lalu PILIH destinasi dari dropdown autocomplete (jangan hanya mengetik), kemudian Save.');
+                    window.tuToast('Destinasi belum valid', 'Klik Edit Address lalu pilih destinasi dari dropdown autocomplete.', 'warning');
                     return;
                 }
 
@@ -550,7 +550,7 @@
                         console.error('AJAX Error:', status, error);
                         $('#shipping-service').html('<option value="">Gagal memuat ongkir</option>')
                             .prop('disabled', true).trigger('change');
-                        alert('Gagal memuat ongkos kirim. Coba lagi.');
+                        window.tuToast('Gagal memuat ongkir', 'Coba lagi.', 'error');
                     }
                 });
             });
@@ -690,7 +690,7 @@
             const service = selectedShippingOption.val(); // Mendapatkan layanan (e.g., REG)
 
             if (!service || !shippingCost) {
-                alert('Please select a shipping service.');
+                window.tuToast('Pilih layanan pengiriman', 'Pilih layanan pengiriman terlebih dahulu.', 'warning');
                 return;
             }
             // Menambahkan biaya pengiriman ke total gross_amount
@@ -724,7 +724,7 @@
                         snap.pay(response.token, {
                             onSuccess: function(result) {
                                 console.log('Payment success:', result);
-                                alert('Payment successful!');
+                                window.tuToast('Pembayaran berhasil', 'Pesanan Anda sedang diproses.', 'success');
 
                                 // Kirimkan data status pembayaran ke backend
                                 $.ajax({
@@ -759,15 +759,13 @@
                                     error: function(xhr) {
                                         console.error('Error:', xhr
                                             .responseText);
-                                        alert(
-                                            'Failed to update payment status.'
-                                        );
+                                        window.tuToast('Gagal memperbarui status', 'Silakan coba lagi.', 'error');
                                     }
                                 });
                             },
                             onPending: function(result) {
                                 console.log('Payment pending:', result);
-                                alert('Payment pending. Please complete the payment.');
+                                window.tuToast('Pembayaran tertunda', 'Silakan selesaikan pembayaran Anda.', 'warning');
 
                                 // Kirimkan data status pembayaran ke backend saat pembayaran dipilih, meskipun belum selesai
                                 $.ajax({
@@ -802,22 +800,20 @@
                                     error: function(xhr) {
                                         console.error('Error:', xhr
                                             .responseText);
-                                        alert(
-                                            'Failed to update payment status.'
-                                        );
+                                        window.tuToast('Gagal memperbarui status', 'Silakan coba lagi.', 'error');
                                     }
                                 });
                             },
                             onError: function(result) {
                                 console.error('Payment error:', result);
-                                alert('Payment failed. Please try again.');
+                                window.tuToast('Pembayaran gagal', 'Silakan coba lagi.', 'error');
                             },
                             onClose: function() {
-                                alert('Payment popup closed. Transaction cancelled.');
+                                window.tuToast('Pembayaran dibatalkan', 'Popup pembayaran ditutup.', 'info');
                             }
                         });
                     } else {
-                        alert('Failed to get Snap token. Please try again.');
+                        window.tuToast('Gagal memulai pembayaran', 'Silakan coba lagi.', 'error');
                     }
                 },
                 error: function(xhr) {
@@ -825,7 +821,7 @@
                     var msg = (xhr.responseJSON && xhr.responseJSON.error)
                         ? xhr.responseJSON.error
                         : 'Failed to connect to the server. Please try again.';
-                    alert(msg);
+                    window.tuToast('Perhatian', msg || 'Terjadi kesalahan.', 'warning');
                 }
             });
         });

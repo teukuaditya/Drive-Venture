@@ -273,9 +273,11 @@
                                     @endif
                                 </div>
                             @empty
-                                <p class="stext-107 cl6" id="reviewEmptyDefault">
-                                    Belum ada review. Jadilah yang pertama memberi ulasan!
-                                </p>
+                                <div class="text-center" style="padding:28px 12px;color:#6B7280;" id="reviewEmptyDefault">
+                                    <div style="font-size:36px;color:#D1D5DB;margin-bottom:10px;"><i class="far fa-star"></i></div>
+                                    <p style="font-size:15px;font-weight:600;color:#374151;margin:0 0 4px;">Belum ada ulasan</p>
+                                    <p style="font-size:13px;margin:0;">Jadilah yang pertama memberi ulasan untuk produk ini.</p>
+                                </div>
                             @endforelse
                             </div>
                             <div id="reviewLoadMoreWrap" class="text-center p-t-10 p-b-10" style="display:none;">
