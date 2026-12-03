@@ -99,14 +99,17 @@
             showCloseButton: true
         }) : null);
 
-        window.tuToast = function (title, msg) {
+        window.tuToast = function (title, msg, icon) {
+            var icons = { err: 'error', error: 'error', success: 'success', ok: 'success', warning: 'warning', warn: 'warning', info: 'info' };
+            if (!icon && icons[msg]) { icon = icons[msg]; msg = ''; }
+            icon = icons[icon] || icon || 'success';
             var text = [title, msg].filter(Boolean).join(' — ');
             if (_swalToast) {
-                _swalToast.fire({ icon: 'success', title: text });
+                _swalToast.fire({ icon: icon, title: text });
                 return;
             }
             var el = document.createElement('div');
-            el.className = 'tu-toast';
+            el.className = 'tu-toast tu-toast--' + icon;
             el.innerHTML = '<strong></strong><span></span>';
             el.children[0].textContent = title || '';
             el.children[1].textContent = msg || '';
@@ -114,7 +117,7 @@
             setTimeout(function () {
                 el.style.opacity = '0';
                 setTimeout(function () { el.remove(); }, 350);
-            }, 2200);
+            }, 2600);
         };
 
         // Override native alert -> SweetAlert2

@@ -169,6 +169,9 @@ document.addEventListener('DOMContentLoaded', function () {
     function loadTransactionsPage(url, push) {
         if (!wrap || !url) return;
         wrap.style.opacity = '0.55';
+        wrap.style.pointerEvents = 'none';
+        var meta = document.getElementById('transactionsMeta');
+        if (meta) meta.textContent = 'Memuat...';
         fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
             .then(function (r) { return r.json(); })
             .then(function (data) {
@@ -183,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(function () {
                 if (window.admin && window.admin.toast) window.admin.toast('Gagal memuat halaman transaksi.', 'err');
             })
-            .finally(function () { wrap.style.opacity = ''; });
+            .finally(function () { wrap.style.opacity = ''; wrap.style.pointerEvents = ''; });
     }
 
     if (wrap) {

@@ -94,6 +94,41 @@ class Transaction extends Model
         return in_array(strtolower((string) $this->transaction_status), self::TERMINAL_PAYMENT_FAILURES, true);
     }
 
+    public function paymentStatusLabel(): string
+    {
+        return match (strtolower((string) $this->transaction_status)) {
+            'settlement', 'capture', 'paid', 'completed', 'success' => 'Berhasil',
+            'pending' => 'Pending',
+            'expire', 'expired' => 'Kedaluwarsa',
+            'cancel', 'cancelled' => 'Dibatalkan',
+            'deny', 'denied' => 'Ditolak',
+            'failure', 'failed' => 'Gagal',
+            default => ucfirst((string) ($this->transaction_status ?: 'Unknown')),
+        };
+    }
+
+    public function paymentStatusTone(): string
+    {
+        return match (strtolower((string) $this->transaction_status)) {
+            'settlement', 'capture', 'paid', 'completed', 'success' => 'success',
+            'pending' => 'warning',
+            'expire', 'expired', 'cancel', 'cancelled', 'deny', 'denied', 'failure', 'failed' => 'danger',
+            default => 'gray',
+        };
+    }
+
+    public function shippingStatusTone(): string
+    {
+        return match ($this->shipping_status) {
+            'diproses' => 'info',
+            'dikemas' => 'warning',
+            'dikirim' => 'primary',
+            'sampai' => 'success',
+            'dibatalkan' => 'danger',
+            default => $this->isPaid() ? 'info' : 'gray',
+        };
+    }
+
     public function shippingStatusLabel(): string
     {
         $status = $this->shipping_status;

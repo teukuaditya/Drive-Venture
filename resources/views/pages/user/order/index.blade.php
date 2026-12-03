@@ -21,8 +21,11 @@
                         @forelse($transactions as $transaction)
                             @include('pages.user.order._cards', ['transactions' => [$transaction]])
                         @empty
-                            <div class="account-info-item account-info-item--full" style="text-align:center;padding:40px 20px;">
-                                <p class="account-info-value" style="color:#6B7280;">Belum ada riwayat pesanan.</p>
+                            <div style="text-align:center;padding:48px 16px;color:#6B7280;">
+                                <div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-receipt"></i></div>
+                                <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">Belum ada riwayat pesanan</p>
+                                <p style="font-size:14px;margin:0 0 16px;">Pesanan Anda akan muncul di sini setelah checkout.</p>
+                                <a href="{{ route('user.products.index') }}" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Mulai Belanja</a>
                             </div>
                         @endforelse
                         </div>
@@ -64,7 +67,7 @@ $(document).ready(function() {
                     snap.pay(response.snap_token, {
                         onSuccess: function(result) {
                             console.log('Payment success:', result);
-                            alert('Payment successful!');
+                            window.tuToast('Pembayaran berhasil', 'Status pesanan akan diperbarui.', 'success');
 
                             // Kirimkan data status pembayaran ke backend
                             $.ajax({
@@ -85,24 +88,24 @@ $(document).ready(function() {
                                     window.location.href = "/user/orders/order-history"; // Redirect setelah pembayaran sukses
                                 },
                                 error: function(xhr) {
-                                    alert('Failed to update payment status.');
+                                    window.tuToast('Gagal memperbarui status', 'Silakan coba lagi.', 'error');
                                 }
                             });
                         },
                         onPending: function(result) {
-                            alert('Payment pending. Please complete the payment.');
+                            window.tuToast('Pembayaran tertunda', 'Silakan selesaikan pembayaran Anda.', 'warning');
                         },
                         onError: function(result) {
-                            alert('Payment failed. Please try again.');
+                            window.tuToast('Pembayaran gagal', 'Silakan coba lagi.', 'error');
                         }
                     });
                 } else {
-                    alert('Snap token not available. Please try again.');
+                    window.tuToast('Token pembayaran tidak tersedia', 'Silakan coba lagi.', 'error');
                 }
             },
             error: function(xhr) {
                 console.error('Error fetching Snap token:', xhr.responseText);
-                alert('Failed to fetch Snap token. Please try again.');
+                window.tuToast('Gagal memuat pembayaran', 'Silakan coba lagi.', 'error');
             }
         });
     });
@@ -115,7 +118,7 @@ $(document).ready(function() {
             var nextUrl = loadMoreBtn.getAttribute('data-next-url');
             if (!nextUrl) return;
             loadMoreBtn.disabled = true;
-            loadMoreBtn.textContent = 'Memuat...';
+            loadMoreBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:6px;"></i>Memuat...';
             fetch(nextUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
                 .then(function (r) { return r.json(); })
                 .then(function (data) {
@@ -127,15 +130,15 @@ $(document).ready(function() {
                     if (data.has_more && data.next_page_url) {
                         loadMoreBtn.setAttribute('data-next-url', data.next_page_url);
                         loadMoreBtn.disabled = false;
-                        loadMoreBtn.textContent = 'Muat lebih banyak';
+                        loadMoreBtn.innerHTML = 'Muat lebih banyak';
                     } else {
                         if (loadMoreWrap) loadMoreWrap.remove();
                     }
                 })
                 .catch(function () {
                     loadMoreBtn.disabled = false;
-                    loadMoreBtn.textContent = 'Muat lebih banyak';
-                    alert('Gagal memuat pesanan. Coba lagi.');
+                    loadMoreBtn.innerHTML = 'Muat lebih banyak';
+                    window.tuToast('Gagal memuat pesanan', 'Coba lagi.', 'error');
                 });
         });
     }
@@ -166,6 +169,8 @@ $(document).ready(function() {
   .order-status.is-success { background:#DCFCE7; color:#166534; }
   .order-status.is-danger { background:#FEE2E2; color:#991B1B; }
   .order-status.is-info { background:#E0F2FE; color:#075985; }
+  .order-status.is-primary { background:#E0E7FF; color:#3730A3; }
+  .order-status.is-gray { background:#F3F4F6; color:#374151; }
   .order-card__id { margin:10px 0 0; font-size:14px; font-weight:700; color:#111827; word-break:break-word; }
   .order-card__time { margin:0; font-size:12px; color:#6B7280; white-space:nowrap; }
   .order-card__items { display:flex; flex-direction:column; gap:14px; padding-bottom:16px; margin-bottom:16px; border-bottom:1px solid #EEF2F7; }

@@ -17,23 +17,9 @@
         <tbody>
             @forelse ($transactions as $transaction)
                 @php
-                    $status = strtolower($transaction->transaction_status ?? '');
-                    $statusClass = match (true) {
-                        in_array($status, ['settlement', 'capture', 'paid', 'completed', 'success']) => 'adm-badge--success',
-                        $status === 'pending' => 'adm-badge--warning',
-                        in_array($status, ['expire', 'cancel', 'cancelled', 'failure', 'deny', 'denied']) => 'adm-badge--danger',
-                        default => 'adm-badge--gray',
-                    };
-                    $shipStatus = $transaction->shipping_status;
+                    $statusClass = 'adm-badge--' . $transaction->paymentStatusTone();
+                    $shipClass = 'adm-badge--' . $transaction->shippingStatusTone();
                     $shipLabel = $transaction->shippingStatusLabel();
-                    $shipClass = match ($shipStatus) {
-                        'diproses' => 'adm-badge--info',
-                        'dikemas' => 'adm-badge--warning',
-                        'dikirim' => 'adm-badge--primary',
-                        'sampai' => 'adm-badge--success',
-                        'dibatalkan' => 'adm-badge--danger',
-                        default => $transaction->isPaid() ? 'adm-badge--info' : 'adm-badge--gray',
-                    };
                 @endphp
                 <tr>
                     <td class="adm-num adm-id" data-order="{{ $transaction->id }}">#{{ $transaction->id }}</td>
@@ -62,7 +48,7 @@
                     </td>
                     <td class="adm-nowrap adm-text-sm">{{ $transaction->transaction_time ?? '—' }}</td>
                     <td>
-                        <span class="adm-badge {{ $statusClass }}">{{ ucfirst($status ?: 'unknown') }}</span>
+                        <span class="adm-badge {{ $statusClass }}">{{ $transaction->paymentStatusLabel() }}</span>
                     </td>
                     <td class="js-shipping-cell">
                         <span class="adm-badge {{ $shipClass }}">{{ $shipLabel }}</span>
@@ -103,8 +89,8 @@
                     <td colspan="10">
                         <div class="adm-empty">
                             <i class="fas fa-inbox"></i>
-                            <strong>Belum ada data</strong>
-                            <p>Data transaksi akan tampil di sini begitu tersedia.</p>
+                            <strong>Tidak ada transaksi ditemukan</strong>
+                            <p>Coba ubah filter atau kata kunci pencarian Anda.</p>
                         </div>
                     </td>
                 </tr>

@@ -1,27 +1,16 @@
 @foreach($transactions as $transaction)
     @php
-        $status = $transaction->transaction_status ?? 'pending';
-        $statusClass = match($status) {
-            'settlement', 'capture' => 'is-success',
-            'pending' => 'is-warning',
-            'expire', 'failed', 'cancel', 'deny' => 'is-danger',
-            default => 'is-info',
-        };
-        $shipStatus = $transaction->shipping_status;
+        $payTone = $transaction->paymentStatusTone();
+        $payClass = 'is-' . ($payTone === 'primary' ? 'info' : $payTone);
+        $payLabel = $transaction->paymentStatusLabel();
+        $shipTone = $transaction->shippingStatusTone();
+        $shipClass = 'is-' . ($shipTone === 'primary' ? 'info' : $shipTone);
         $shipLabel = $transaction->shippingStatusLabel();
-        $shipClass = match ($shipStatus) {
-            'diproses' => 'is-info',
-            'dikemas' => 'is-warning',
-            'dikirim' => 'is-info',
-            'sampai' => 'is-success',
-            'dibatalkan' => 'is-danger',
-            default => $transaction->isPaid() ? 'is-info' : 'is-warning',
-        };
     @endphp
     <article class="order-card">
         <div class="order-card__head">
             <div style="min-width:0;">
-                <span class="order-status {{ $statusClass }}">{{ ucfirst($status) }}</span>
+                <span class="order-status {{ $payClass }}">{{ $payLabel }}</span>
                 <p class="order-card__id">{{ $transaction->order_id }}</p>
             </div>
             <p class="order-card__time">{{ $transaction->transaction_time }}</p>
@@ -70,14 +59,16 @@
                 <p class="order-card__total">Rp {{ number_format($transaction->gross_amount, 0, ',', '.') }}</p>
             </div>
             <div class="order-card__action">
-                @if(($transaction->transaction_status ?? 'pending') == 'pending' && $transaction->snap_token)
+                @if(strtolower((string) $transaction->transaction_status) === 'pending' && $transaction->snap_token)
                     <button class="continue-payment account-btn account-btn-primary" style="padding:10px 16px;font-size:13px;" data-order-id="{{ $transaction->order_id }}">
-                        Continue Payment
+                        Lanjutkan Pembayaran
                     </button>
-                @elseif(in_array($transaction->transaction_status ?? 'pending', ['expire', 'failed']))
-                    <span class="order-action-note is-danger">Payment Failed or Expired</span>
+                @elseif($transaction->isTerminalPaymentFailure())
+                    <span class="order-action-note is-danger">{{ $payLabel }}</span>
+                @elseif($transaction->isPaid())
+                    <span class="order-action-note is-success">{{ $payLabel }}</span>
                 @else
-                    <span class="order-action-note is-success">Payment Completed</span>
+                    <span class="order-status {{ $payClass }}">{{ $payLabel }}</span>
                 @endif
             </div>
         </div>

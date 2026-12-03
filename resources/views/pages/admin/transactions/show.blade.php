@@ -60,23 +60,10 @@
 
 @section('content')
 @php
-    $status = strtolower($transaction->transaction_status ?? '');
-    $payClass = match (true) {
-        in_array($status, ['settlement', 'capture', 'paid', 'completed', 'success']) => 'adm-badge--success',
-        $status === 'pending' => 'adm-badge--warning',
-        in_array($status, ['expire', 'cancel', 'cancelled', 'failure', 'deny', 'denied']) => 'adm-badge--danger',
-        default => 'adm-badge--gray',
-    };
-    $shipStatus = $transaction->shipping_status;
+    $payClass = 'adm-badge--' . $transaction->paymentStatusTone();
+    $payLabel = $transaction->paymentStatusLabel();
+    $shipClass = 'adm-badge--' . $transaction->shippingStatusTone();
     $shipLabel = $transaction->shippingStatusLabel();
-    $shipClass = match ($shipStatus) {
-        'diproses' => 'adm-badge--info',
-        'dikemas' => 'adm-badge--warning',
-        'dikirim' => 'adm-badge--primary',
-        'sampai' => 'adm-badge--success',
-        'dibatalkan' => 'adm-badge--danger',
-        default => $transaction->isPaid() ? 'adm-badge--info' : 'adm-badge--gray',
-    };
     $imgUrl = function ($img) {
         if (! $img) return null;
         if (is_string($img) && preg_match('/^https?:\/\//', $img)) return $img;
@@ -97,7 +84,7 @@
             </p>
         </div>
         <div class="d-flex align-items-center" style="gap:8px;flex-wrap:wrap;">
-            <span class="adm-badge {{ $payClass }}">{{ strtoupper($transaction->transaction_status ?? 'unknown') }}</span>
+            <span class="adm-badge {{ $payClass }}">{{ $payLabel }}</span>
             <span class="adm-badge {{ $shipClass }}">{{ $shipLabel }}</span>
             <a href="{{ route('admin.transactions.index') }}" class="adm-btn adm-btn-ghost"><i class="fas fa-arrow-left"></i> Kembali</a>
         </div>
@@ -292,7 +279,7 @@
                         <div class="adm-kv__k">Metode</div>
                         <div class="adm-kv__v">{{ strtoupper($transaction->payment_type ?? '-') }}</div>
                         <div class="adm-kv__k">Status</div>
-                        <div class="adm-kv__v"><span class="adm-badge {{ $payClass }}">{{ strtoupper($transaction->transaction_status ?? 'unknown') }}</span></div>
+                        <div class="adm-kv__v"><span class="adm-badge {{ $payClass }}">{{ $payLabel }}</span></div>
                         <div class="adm-kv__k">Waktu bayar</div>
                         <div class="adm-kv__v">{{ optional($transaction->paid_at)->format('d M Y, H:i') ?: '-' }}</div>
                         <div class="adm-kv__k">Waktu transaksi</div>

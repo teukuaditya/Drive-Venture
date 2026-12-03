@@ -109,7 +109,7 @@
 
                         <!-- Cart Items -->
                         <div class="cart-items">
-                            @foreach ($cartItems->sortByDesc('created_at') as $item)
+                            @forelse ($cartItems->sortByDesc('created_at') as $item)
                                 @php
                                     $isOutOfStock = $item->product->stock <= 0;
                                     $availableStock = max(0, $item->product->stock);
@@ -180,7 +180,14 @@
                                         </form>
                                     </div>
                                 </div>
-                            @endforeach
+                            @empty
+                                <div style="text-align:center;padding:48px 16px;color:#6B7280;">
+                                    <div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-shopping-bag"></i></div>
+                                    <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">Keranjang Anda kosong</p>
+                                    <p style="font-size:14px;margin:0 0 16px;">Yuk, temukan produk favorit Anda.</p>
+                                    <a href="{{ route('user.products.index') }}" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Belanja Sekarang</a>
+                                </div>
+                            @endforelse
                         </div>
                     </div>
                 </div>
