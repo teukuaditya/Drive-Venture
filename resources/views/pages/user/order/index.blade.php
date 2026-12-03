@@ -18,10 +18,10 @@
                     <div class="account-card__body">
                         <div class="order-filter" id="orderFilter">
                             @php $activeFilter = $filter ?? ''; @endphp
-                            <a href="{{ route('user.orders.index') }}" class="order-filter__btn {{ $activeFilter === '' ? 'is-active' : '' }}" data-status="">Semua</a>
-                            <a href="{{ route('user.orders.index', ['status' => 'pending']) }}" class="order-filter__btn {{ $activeFilter === 'pending' ? 'is-active' : '' }}" data-status="pending">Pending</a>
-                            <a href="{{ route('user.orders.index', ['status' => 'selesai']) }}" class="order-filter__btn {{ $activeFilter === 'selesai' ? 'is-active' : '' }}" data-status="selesai">Selesai</a>
-                            <a href="{{ route('user.orders.index', ['status' => 'dibatalkan']) }}" class="order-filter__btn {{ $activeFilter === 'dibatalkan' ? 'is-active' : '' }}" data-status="dibatalkan">Dibatalkan</a>
+                            <a href="{{ route('user.order.index') }}" class="order-filter__btn {{ $activeFilter === '' ? 'is-active' : '' }}" data-status="">Semua</a>
+                            <a href="{{ route('user.order.index', ['status' => 'pending']) }}" class="order-filter__btn {{ $activeFilter === 'pending' ? 'is-active' : '' }}" data-status="pending">Pending</a>
+                            <a href="{{ route('user.order.index', ['status' => 'selesai']) }}" class="order-filter__btn {{ $activeFilter === 'selesai' ? 'is-active' : '' }}" data-status="selesai">Selesai</a>
+                            <a href="{{ route('user.order.index', ['status' => 'dibatalkan']) }}" class="order-filter__btn {{ $activeFilter === 'dibatalkan' ? 'is-active' : '' }}" data-status="dibatalkan">Dibatalkan</a>
                         </div>
                         <div class="order-history-scroll">
                         <div id="orderHistoryList">
