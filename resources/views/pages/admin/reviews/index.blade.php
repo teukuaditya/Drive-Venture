@@ -35,90 +35,34 @@
             <div class="adm-table-card__title-icon"><i class="fas fa-star"></i></div>
             <div>
                 <div>Daftar Ulasan</div>
-                <div class="adm-table-card__subtitle">{{ $reviews->count() }} ulasan</div>
+                <div class="adm-table-card__subtitle" id="reviewsMeta">{{ $reviews->total() }} ulasan</div>
             </div>
         </div>
     </div>
     <div class="adm-table-card__body">
-        <div class="table-responsive">
-            <table class="table adm-table" id="dataTable" width="100%" cellspacing="0">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Produk</th>
-                        <th>Pembeli</th>
-                        <th>Rating</th>
-                        <th>Komentar</th>
-                        <th>Media</th>
-                        <th>Balasan Admin</th>
-                        <th>Waktu</th>
-                        <th data-orderable="false">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($reviews as $review)
-                        @php
-                            $imgs = is_array($review->images) ? $review->images : [];
-                        @endphp
-                        <tr>
-                            <td class="adm-num adm-id" data-order="{{ $review->id }}">#{{ $review->id }}</td>
-                            <td>
-                                <div class="adm-text-strong">{{ $review->product->title ?? 'Produk dihapus' }}</div>
-                                <div class="adm-text-sm">ID: {{ $review->product_id }}</div>
-                            </td>
-                            <td>
-                                <div class="adm-text-strong">{{ $review->user->name ?? 'User' }}</div>
-                                <div class="adm-text-sm">{{ $review->user->email ?? '-' }}</div>
-                            </td>
-                            <td data-order="{{ $review->rating }}">
-                                <div class="adm-rv-stars">
-                                    @for($i=1;$i<=5;$i++)
-                                        <i class="fas fa-star {{ $i <= $review->rating ? '' : 'off' }}"></i>
-                                    @endfor
-                                </div>
-                                <div class="adm-text-sm">{{ $review->rating }}/5</div>
-                            </td>
-                            <td><div class="adm-rv-comment">{{ $review->comment }}</div></td>
-                            <td>
-                                @if(count($imgs))
-                                    <div class="adm-rv-media">
-                                        @foreach(array_slice($imgs, 0, 3) as $img)
-                                            <a href="{{ asset('storage/reviews/' . $img) }}" class="js-rv-preview" data-src="{{ asset('storage/reviews/' . $img) }}"><img src="{{ asset('storage/reviews/' . $img) }}" alt="media"></a>
-                                        @endforeach
-                                        @if(count($imgs) > 3)
-                                            <span class="adm-text-sm align-self-center">+{{ count($imgs)-3 }}</span>
-                                        @endif
-                                    </div>
-                                @else
-                                    <span class="adm-text-sm">-</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if($review->admin_reply)
-                                    <div class="adm-rv-reply">
-                                        <div>{{ $review->admin_reply }}</div>
-                                        <div class="adm-rv-reply__meta">{{ optional($review->replied_at)->format('d M Y, H:i') }}</div>
-                                    </div>
-                                @else
-                                    <span class="adm-rv-reply--empty">Belum dibalas</span>
-                                @endif
-                            </td>
-                            <td class="adm-nowrap adm-text-sm" data-order="{{ optional($review->created_at)->timestamp ?? 0 }}">{{ optional($review->created_at)->format('d M Y, H:i') ?? '-' }}</td>
-                            <td class="adm-nowrap">
-                                <button type="button" class="btn btn-sm btn-outline-primary js-reply-review"
-                                    data-id="{{ $review->id }}"
-                                    data-reply="{{ e($review->admin_reply ?? '') }}"
-                                    data-customer="{{ e($review->user->name ?? 'User') }}"
-                                    data-product="{{ e($review->product->title ?? 'Produk') }}">
-                                    <i class="fas fa-reply"></i> {{ $review->admin_reply ? 'Edit Balasan' : 'Balas' }}
-                                </button>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="9" class="text-center text-muted py-4">Belum ada ulasan.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <form id="reviewsFilterForm" class="mb-3" method="GET" action="{{ route('admin.reviews.index') }}">
+            <div class="form-row align-items-end">
+                <div class="col-md-6 mb-2">
+                    <label class="small text-muted mb-1" for="reviewsFilterQ">Cari</label>
+                    <input type="text" id="reviewsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Produk / pembeli / komentar">
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label class="small text-muted mb-1" for="reviewsFilterRating">Rating</label>
+                    <select id="reviewsFilterRating" name="rating" class="form-control form-control-sm">
+                        <option value="">Semua</option>
+                        @for($r=5;$r>=1;$r--)
+                            <option value="{{ $r }}" @selected(($filters['rating'] ?? '') == (string)$r)>{{ $r }} Bintang</option>
+                        @endfor
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
+                    <button type="submit" class="btn btn-sm btn-dark flex-fill">Filter</button>
+                    <a href="{{ route('admin.reviews.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="reviewsFilterReset">Reset</a>
+                </div>
+            </div>
+        </form>
+        <div id="reviewsTableWrap">
+            @include('pages.admin.reviews._table')
         </div>
     </div>
 </div>
@@ -171,8 +115,9 @@ $(function () {
     var modal = $('#reviewReplyModal');
     var form = $('#reviewReplyForm');
     var actionTpl = @json(route('admin.reviews.reply', ['review' => '__ID__']));
+    var wrap = document.getElementById('reviewsTableWrap');
 
-    $('.js-reply-review').on('click', function () {
+    $(document).on('click', '.js-reply-review', function () {
         var btn = $(this);
         form.attr('action', actionTpl.replace('__ID__', btn.data('id')));
         $('#replyText').val(btn.data('reply') || '');
@@ -191,6 +136,28 @@ $(function () {
     $('#reviewImageModal').on('hidden.bs.modal', function () {
         $('#reviewImageModalImg').attr('src', '');
     });
+
+    function loadReviews(url, push) {
+        if (!wrap || !url) return;
+        wrap.style.opacity = '0.55'; wrap.style.pointerEvents = 'none';
+        var meta = document.getElementById('reviewsMeta'); if (meta) meta.textContent = 'Memuat...';
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+                wrap.innerHTML = data.html || wrap.innerHTML;
+                if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' ulasan';
+                if (push) window.history.pushState({ reviewsUrl: url }, '', url);
+            }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Gagal memuat ulasan.','err'); })
+            .finally(function(){ wrap.style.opacity=''; wrap.style.pointerEvents=''; });
+    }
+    if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadReviews(a.href,true); });
+    var filterForm = document.getElementById('reviewsFilterForm');
+    if (filterForm) {
+        filterForm.addEventListener('submit', function(e){ e.preventDefault(); loadReviews(filterForm.action + '?' + new URLSearchParams(new FormData(filterForm)).toString(), true); });
+        var reset = document.getElementById('reviewsFilterReset');
+        if (reset) reset.addEventListener('click', function(e){ e.preventDefault(); filterForm.reset(); loadReviews(filterForm.action, true); });
+    }
+    window.addEventListener('popstate', function(e){ if (e.state && e.state.reviewsUrl) loadReviews(e.state.reviewsUrl, false); });
 });
 </script>
 @endpush

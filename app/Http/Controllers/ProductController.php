@@ -16,14 +16,34 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View|JsonResponse
     {
         $categories = Category::all();
-        // with('category') + withCount('transactionDetails') mencegah N+1:
-        // tiap baris memakai $product->category & hitungan riwayat transaksi (badge proteksi delete).
-        $products = Product::with('category')->withCount('transactionDetails')->get();
+        $query = Product::with('category')->withCount('transactionDetails')->latest('id');
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('brand', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+        $category = $request->input('category', '');
+        if ($category !== '' && ctype_digit((string) $category)) {
+            $query->where('category_id', (int) $category);
+        } else {
+            $category = '';
+        }
+        $products = $query->paginate(20)->withQueryString();
+        $filters = ['q' => $search, 'category' => (string) $category];
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('pages.admin.products._table', compact('products'))->render(),
+                'total' => $products->total(),
+            ]);
+        }
 
-        return view('pages.admin.products.index', compact('categories', 'products'));
+        return view('pages.admin.products.index', compact('categories', 'products', 'filters'));
     }
 
     public function store(ProductRequest $request): RedirectResponse

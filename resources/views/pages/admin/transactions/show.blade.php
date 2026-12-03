@@ -210,14 +210,34 @@
                             <div class="adm-timeline__meta">{{ optional($transaction->created_at)->format('d M Y, H:i:s') ?: '-' }}</div>
                         </li>
                         @forelse($transaction->statusLogs as $log)
-                            @php $dotStatus = strtolower((string) ($log->new_status ?? $log->type ?? '')); @endphp
+                            @php
+                                $dotStatus = strtolower((string) ($log->new_status ?? $log->type ?? ''));
+                                $isPayment = $log->type === 'payment';
+                                $newLabel = $isPayment
+                                    ? (match(strtolower((string)$log->new_status)) {
+                                        'settlement','capture','paid','completed','success' => 'Berhasil',
+                                        'pending' => 'Pending',
+                                        'expire','expired' => 'Kedaluwarsa',
+                                        'cancel','cancelled' => 'Dibatalkan',
+                                        'deny','denied' => 'Ditolak',
+                                        'failure','failed' => 'Gagal',
+                                        default => ucfirst((string)$log->new_status ?: '-'),
+                                    })
+                                    : ( \App\Models\Transaction::SHIPPING_STATUSES[$log->new_status] ?? ucfirst((string)$log->new_status ?: '-') );
+                                $tone = match(strtolower((string)$log->new_status)) {
+                                    'settlement','capture','paid','completed','success','sampai' => 'success',
+                                    'pending','dikemas' => 'warning',
+                                    'expire','expired','cancel','cancelled','deny','denied','failure','failed','dibatalkan' => 'danger',
+                                    'dikirim' => 'primary',
+                                    'diproses' => 'info',
+                                    default => 'gray',
+                                };
+                            @endphp
                             <li>
                                 <span class="adm-timeline__dot is-{{ preg_replace('/[^a-z0-9_-]/', '', $dotStatus) }}"></span>
-                                <div class="adm-timeline__title">
-                                    {{ $log->type === 'payment' ? 'Pembayaran' : 'Pengiriman' }}:
-                                    <span class="adm-mono">{{ $log->old_status ?: '-' }}</span>
-                                    &rarr;
-                                    <span class="adm-mono">{{ $log->new_status ?: '-' }}</span>
+                                <div class="adm-timeline__title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                    <span>{{ $isPayment ? 'Pembayaran' : 'Pengiriman' }}</span>
+                                    <span class="adm-badge adm-badge--{{ $tone }}">{{ $newLabel }}</span>
                                 </div>
                                 <div class="adm-timeline__meta">
                                     @php
@@ -227,8 +247,10 @@
                                             $actor = 'admin ' . ($adminNames[$adminId] ?? ('#' . $adminId));
                                         }
                                     @endphp
-                                    {{ optional($log->created_at)->format('d M Y, H:i:s') }}
-                                    · {{ $actor }}
+                                    {{ optional($log->created_at)->format('d M Y, H:i:s') }} · {{ $actor }}
+                                    @if($log->old_status)
+                                        <div style="margin-top:2px;">Dari: <span class="adm-mono">{{ $log->old_status }}</span></div>
+                                    @endif
                                     @if($log->note)
                                         <div>{{ $log->note }}</div>
                                     @endif
@@ -300,7 +322,7 @@
                             Pembayaran belum settlement. Status pengiriman hanya bisa diubah menjadi <strong>Dibatalkan</strong> sebelum pembayaran berhasil.
                         </div>
                     @endif
-                    <form method="POST" action="{{ route('admin.transactions.shipping.update', $transaction) }}">
+                    <form method="POST" action="{{ route('admin.transactions.shipping.update', $transaction) }}" id="shippingStatusForm">
                         @csrf
                         @method('PATCH')
                         <div class="form-group">
@@ -318,7 +340,7 @@
                             <label for="shipping_resi" style="font-size:.8rem;font-weight:700;">Nomor Resi (opsional)</label>
                             <input type="text" name="shipping_resi" id="shipping_resi" class="form-control adm-mono" maxlength="100" value="{{ old('shipping_resi', $transaction->shipping_resi) }}" placeholder="Masukkan nomor resi">
                         </div>
-                        <button type="submit" class="adm-btn adm-btn-primary"><i class="fas fa-save"></i> Simpan Status</button>
+                        <button type="submit" class="adm-btn adm-btn-primary" id="shippingStatusSubmit"><i class="fas fa-save"></i> Simpan Status</button>
                     </form>
                 </div>
             </div>
@@ -327,3 +349,34 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('shippingStatusForm');
+    var btn = document.getElementById('shippingStatusSubmit');
+    if (!form || !btn) return;
+    form.addEventListener('submit', function (e) {
+        if (form.dataset.confirmed === '1') return;
+        e.preventDefault();
+        var doSubmit = function () {
+            form.dataset.confirmed = '1';
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+            form.submit();
+        };
+        if (window.admin && window.admin.confirm) {
+            window.admin.confirm({
+                title: 'Perbarui Status Pengiriman',
+                text: 'Simpan perubahan status/resi untuk transaksi ini?',
+                icon: 'question',
+                confirmText: 'Ya, simpan',
+                cancelText: 'Batal'
+            }).then(function (ok) { if (ok) doSubmit(); });
+        } else {
+            if (confirm('Simpan perubahan status pengiriman?')) doSubmit();
+        }
+    });
+});
+</script>
+@endpush

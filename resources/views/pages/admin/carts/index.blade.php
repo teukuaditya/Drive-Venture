@@ -19,83 +19,55 @@
                     <span class="adm-table-card__title-icon"><i class="fas fa-shopping-basket"></i></span>
                     Cart List
                 </h2>
-                <span class="adm-table-card__meta">{{ $carts->count() }} items</span>
+                <span class="adm-table-card__meta" id="cartsMeta">{{ $carts->total() }} items</span>
             </div>
             <div class="adm-table-card__body">
-                <div class="table-responsive">
-                    <table class="table adm-table" id="dataTable" width="100%" cellspacing="0">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>User</th>
-                                <th>Product</th>
-                                <th>Size</th>
-                                <th>Qty</th>
-                                <th>Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($carts as $cart)
-                                @php
-                                    $user = $cart->user ?? null;
-                                    $product = $cart->product ?? null;
-                                    $pImg = $product ? (is_array($product->image) ? ($product->image[0] ?? null) : $product->image) : null;
-                                    $price = (float) ($product->price ?? 0);
-                                    $qty = (int) ($cart->quantity ?? 0);
-                                    $subtotal = $price * $qty;
-                                    $nameParts = preg_split('/\s+/', trim($user->name ?? 'U'));
-                                    $initials = strtoupper(substr($nameParts[0] ?? 'U', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
-                                @endphp
-                                <tr>
-                                    <td class="adm-num adm-id">#{{ $cart->id }}</td>
-                                    <td>
-                                        <div class="adm-user-cell">
-                                            <span class="adm-avatar">{{ $user ? $initials : '?' }}</span>
-                                            <div>
-                                                <div class="adm-user-cell__name">{{ $user->name ?? ('User #' . $cart->user_id) }}</div>
-                                                <div class="adm-user-cell__sub">{{ $user->email ?? ('ID #' . $cart->user_id) }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="adm-product-cell">
-                                            @if ($pImg)
-                                                <img src="{{ asset('storage/products/' . $pImg) }}" alt="{{ $product->title ?? 'Product' }}" class="adm-thumb">
-                                            @else
-                                                <span class="adm-thumb-empty"><i class="fas fa-box"></i></span>
-                                            @endif
-                                            <div>
-                                                <div class="adm-text-strong">{{ $product->title ?? ('Product #' . $cart->product_id) }}</div>
-                                                <div class="adm-text-sm adm-num">Rp {{ number_format($price, 0, ',', '.') }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        @if($cart->size)
-                                            <span class="adm-badge adm-badge--gray adm-badge--no-dot">{{ $cart->size }}</span>
-                                        @else
-                                            <span class="adm-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td class="adm-num">{{ $qty }}</td>
-                                    <td class="adm-num adm-nowrap adm-text-strong">Rp {{ number_format($subtotal, 0, ',', '.') }}</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6">
-                                        <div class="adm-empty">
-                                            <i class="fas fa-inbox"></i>
-                                            <strong>Belum ada data</strong>
-                                            <p>Data keranjang akan tampil di sini begitu tersedia.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                <form id="cartsFilterForm" class="mb-3" method="GET" action="{{ route('admin.carts.index') }}">
+                    <div class="form-row align-items-end">
+                        <div class="col-md-9 mb-2">
+                            <label class="small text-muted mb-1" for="cartsFilterQ">Cari</label>
+                            <input type="text" id="cartsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Nama user / email / produk">
+                        </div>
+                        <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
+                            <button type="submit" class="btn btn-sm btn-dark flex-fill">Filter</button>
+                            <a href="{{ route('admin.carts.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="cartsFilterReset">Reset</a>
+                        </div>
+                    </div>
+                </form>
+                <div id="cartsTableWrap">
+                    @include('pages.admin.carts._table')
                 </div>
             </div>
         </div>
 
     </div>
 @endsection
+
+@push('scripts')
+<script>
+(function(){
+    var wrap = document.getElementById('cartsTableWrap');
+    function loadCarts(url, push) {
+        if (!wrap || !url) return;
+        wrap.style.opacity = '0.55'; wrap.style.pointerEvents = 'none';
+        var meta = document.getElementById('cartsMeta'); if (meta) meta.textContent = 'Memuat...';
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+                wrap.innerHTML = data.html || wrap.innerHTML;
+                if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' items';
+                if (push) window.history.pushState({ cartsUrl: url }, '', url);
+            }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Gagal memuat keranjang.','err'); })
+            .finally(function(){ wrap.style.opacity=''; wrap.style.pointerEvents=''; });
+    }
+    if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadCarts(a.href,true); });
+    var filterForm = document.getElementById('cartsFilterForm');
+    if (filterForm) {
+        filterForm.addEventListener('submit', function(e){ e.preventDefault(); loadCarts(filterForm.action + '?' + new URLSearchParams(new FormData(filterForm)).toString(), true); });
+        var reset = document.getElementById('cartsFilterReset');
+        if (reset) reset.addEventListener('click', function(e){ e.preventDefault(); filterForm.reset(); loadCarts(filterForm.action, true); });
+    }
+    window.addEventListener('popstate', function(e){ if (e.state && e.state.cartsUrl) loadCarts(e.state.cartsUrl, false); });
+})();
+</script>
+@endpush

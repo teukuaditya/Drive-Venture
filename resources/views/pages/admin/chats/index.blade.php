@@ -410,7 +410,7 @@
                 if(!res.ok) throw new Error(res.data.message || 'Gagal mengirim pesan');
                 renderMessage(res.data.message);
                 form.reset(); setSelectedImage(null); bodyInput.style.height='auto'; scrollBottom();
-            }).catch(function(err){ alert(err.message || 'Gagal mengirim pesan'); })
+            }).catch(function(err){ if (window.admin && window.admin.toast) window.admin.toast(err.message || 'Gagal mengirim pesan', 'err'); else console.error(err); })
             .finally(function(){ sendBtn.disabled=false; bodyInput.focus(); });
     });
 

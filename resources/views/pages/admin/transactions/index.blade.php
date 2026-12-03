@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (window.admin && window.admin.toast) window.admin.toast(d.message || 'Status pengiriman berhasil diperbarui.', 'ok');
         }).catch(function (err) {
             if (window.admin && window.admin.toast) window.admin.toast(err.message || 'Gagal memperbarui status.', 'err');
-            else alert(err.message || 'Gagal memperbarui status.');
+            else console.error(err.message || 'Gagal memperbarui status.');
         }).finally(function () {
             var isPaid = warning.style.display === 'none';
             syncShippingForm(isPaid);

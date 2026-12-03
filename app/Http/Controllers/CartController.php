@@ -3,16 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cart;
+use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Eager loading mematikan N+1 (view memakai $cart->user & $cart->product).
-        // Dulu controller memuat full-tabel products & users — tidak dipakai
-        // oleh view, kini hanya relasi yang dibutuhkan.
-        $carts = Cart::with(['user', 'product'])->latest('created_at')->get();
-
-        return view('pages.admin.carts.index', compact('carts'));
+        $query = Cart::with(['user', 'product'])->latest('created_at');
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
+                  ->orWhereHas('product', fn($p) => $p->where('title', 'like', "%{$search}%"));
+            });
+        }
+        $carts = $query->paginate(20)->withQueryString();
+        $filters = ['q' => $search];
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('pages.admin.carts._table', compact('carts'))->render(),
+                'total' => $carts->total(),
+            ]);
+        }
+        return view('pages.admin.carts.index', compact('carts', 'filters'));
     }
 }

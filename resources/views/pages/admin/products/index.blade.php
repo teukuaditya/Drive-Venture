@@ -26,107 +26,32 @@
                     <span class="adm-table-card__title-icon"><i class="fas fa-shopping-bag"></i></span>
                     Product List
                 </h2>
-                <span class="adm-table-card__meta">{{ $products->count() }} products</span>
+                <span class="adm-table-card__meta" id="productsMeta">{{ $products->total() }} products</span>
             </div>
             <div class="adm-table-card__body">
-                <div class="table-responsive">
-                    <table class="table adm-table" id="dataTable" width="100%" cellspacing="0">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Product</th>
-                                <th>Category</th>
-                                <th>Price</th>
-                                <th>Size</th>
-                                <th>Stock</th>
-                                <th>Weight</th>
-                                <th style="width:110px;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($products as $product)
-                                @php
-                                    $img = is_array($product->image) ? ($product->image[0] ?? null) : $product->image;
-                                    $stock = (int) ($product->stock ?? 0);
-                                    $stockClass = $stock <= 0 ? 'adm-badge--danger' : ($stock <= 10 ? 'adm-badge--warning' : 'adm-badge--success');
-                                    $stockLabel = $stock <= 0 ? 'Out' : $stock . ' pcs';
-                                @endphp
-                                <tr>
-                                    <td class="adm-num adm-id">#{{ $product->id }}</td>
-                                    <td>
-                                        <div class="adm-product-cell">
-                                            @if ($img)
-                                                <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" class="adm-thumb">
-                                            @else
-                                                <span class="adm-thumb-empty"><i class="fas fa-image"></i></span>
-                                            @endif
-                                            <div>
-                                                <div class="adm-text-strong">{{ $product->title }}</div>
-                                                <div class="adm-text-sm">{{ $product->brand ?? '—' }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="adm-badge adm-badge--primary adm-badge--no-dot">{{ optional($product->category)->category_name ?? '—' }}</span>
-                                    </td>
-                                    <td class="adm-num adm-nowrap">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</td>
-                                    <td>
-                                        @if (!empty($product->size) && is_array($product->size))
-                                            <div class="d-flex flex-wrap" style="gap:4px;">
-                                                @foreach ($product->size as $size)
-                                                    <span class="adm-badge adm-badge--gray adm-badge--no-dot">{{ $size }}</span>
-                                                @endforeach
-                                            </div>
-                                        @else
-                                            <span class="adm-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td><span class="adm-badge {{ $stockClass }} adm-badge--no-dot adm-num">{{ $stockLabel }}</span></td>
-                                    <td class="adm-num adm-nowrap">{{ number_format((float) ($product->weight ?? 0), 0, ',', '.') }} g</td>
-                                    <td>
-                                        <div class="dropdown adm-action-dropdown">
-                                            <button class="btn btn-adm-action dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                <i class="fas fa-ellipsis-h"></i> Actions
-                                            </button>
-                                            <div class="dropdown-menu dropdown-menu-right">
-                                                <a class="dropdown-item text-warning" data-toggle="modal"
-                                                    data-target="#productModal" data-id="{{ $product->id }}"
-                                                    data-category_id="{{ $product->category_id }}"
-                                                    data-brand="{{ $product->brand }}" data-title="{{ $product->title }}"
-                                                    data-description="{{ $product->description }}"
-                                                    data-price="{{ $product->price }}"
-                                                    data-size="{{ is_array($product->size) ? implode(',', $product->size) : ($product->size ?? '') }}"
-                                                    data-stock="{{ $product->stock }}"
-                                                    data-weight="{{ $product->weight }}"
-                                                    data-image="{{ is_array($product->image) ? implode(',', $product->image) : $product->image }}">
-                                                    <i class="fas fa-pen"></i> Edit
-                                                </a>
-                                                <form action="{{ route('admin.products.destroy', $product->id) }}"
-                                                    method="POST" class="m-0"
-                                                    data-confirm="Apakah Anda yakin ingin menghapus produk ini?" data-confirm-title="Hapus Produk">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent">
-                                                        <i class="fas fa-trash-alt"></i> Delete
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8">
-                                        <div class="adm-empty">
-                                            <i class="fas fa-inbox"></i>
-                                            <strong>Belum ada data</strong>
-                                            <p>Data produk akan tampil di sini begitu tersedia.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                <form id="productsFilterForm" class="mb-3" method="GET" action="{{ route('admin.products.index') }}">
+                    <div class="form-row align-items-end">
+                        <div class="col-md-5 mb-2">
+                            <label class="small text-muted mb-1" for="productsFilterQ">Cari</label>
+                            <input type="text" id="productsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Judul / brand / deskripsi">
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <label class="small text-muted mb-1" for="productsFilterCategory">Kategori</label>
+                            <select id="productsFilterCategory" name="category" class="form-control form-control-sm">
+                                <option value="">Semua</option>
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}" @selected(($filters['category'] ?? '') == (string)$cat->id)>{{ $cat->category_name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
+                            <button type="submit" class="btn btn-sm btn-dark flex-fill">Filter</button>
+                            <a href="{{ route('admin.products.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="productsFilterReset">Reset</a>
+                        </div>
+                    </div>
+                </form>
+                <div id="productsTableWrap">
+                    @include('pages.admin.products._table')
                 </div>
             </div>
         </div>
@@ -270,6 +195,30 @@
 
 @push('scripts')
     <script>
+        (function(){
+            var wrap = document.getElementById('productsTableWrap');
+            function loadProducts(url, push) {
+                if (!wrap || !url) return;
+                wrap.style.opacity = '0.55'; wrap.style.pointerEvents = 'none';
+                var meta = document.getElementById('productsMeta'); if (meta) meta.textContent = 'Memuat...';
+                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                    .then(function(r){ return r.json(); })
+                    .then(function(data){
+                        wrap.innerHTML = data.html || wrap.innerHTML;
+                        if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' products';
+                        if (push) window.history.pushState({ productsUrl: url }, '', url);
+                    }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Gagal memuat produk.','err'); })
+                    .finally(function(){ wrap.style.opacity=''; wrap.style.pointerEvents=''; });
+            }
+            if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadProducts(a.href,true); });
+            var filterForm = document.getElementById('productsFilterForm');
+            if (filterForm) {
+                filterForm.addEventListener('submit', function(e){ e.preventDefault(); loadProducts(filterForm.action + '?' + new URLSearchParams(new FormData(filterForm)).toString(), true); });
+                var reset = document.getElementById('productsFilterReset');
+                if (reset) reset.addEventListener('click', function(e){ e.preventDefault(); filterForm.reset(); loadProducts(filterForm.action, true); });
+            }
+            window.addEventListener('popstate', function(e){ if (e.state && e.state.productsUrl) loadProducts(e.state.productsUrl, false); });
+        })();
 
         // Dynamically add size input fields
         $('#addSizeBtn').click(function() {

@@ -8,11 +8,30 @@ use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
-    public function index(): \Illuminate\View\View
+    public function index(\Illuminate\Http\Request $request): \Illuminate\View\View|\Illuminate\Http\JsonResponse
     {
-        $users = User::all();
-
-        return view('pages.admin.users.index', compact('users'));
+        $query = User::query()->latest('id');
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+        $role = trim((string) $request->input('role', ''));
+        if (in_array($role, ['admin', 'user'], true)) {
+            $query->where('role', $role);
+        }
+        $users = $query->paginate(20)->withQueryString();
+        $filters = ['q' => $search, 'role' => $role];
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('pages.admin.users._table', compact('users'))->render(),
+                'total' => $users->total(),
+            ]);
+        }
+        return view('pages.admin.users.index', compact('users', 'filters'));
     }
 
     public function store(AdminUserRequest $request): \Illuminate\Http\RedirectResponse

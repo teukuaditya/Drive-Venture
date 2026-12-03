@@ -1,0 +1,85 @@
+<div class="table-responsive">
+    <table class="table adm-table" id="dataTable" data-server="true" width="100%" cellspacing="0">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Produk</th>
+                <th>Pembeli</th>
+                <th>Rating</th>
+                <th>Komentar</th>
+                <th>Media</th>
+                <th>Balasan Admin</th>
+                <th>Waktu</th>
+                <th data-orderable="false">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($reviews as $review)
+                @php
+                    $imgs = is_array($review->images) ? $review->images : [];
+                @endphp
+                <tr>
+                    <td class="adm-num adm-id" data-order="{{ $review->id }}">#{{ $review->id }}</td>
+                    <td>
+                        <div class="adm-text-strong">{{ $review->product->title ?? 'Produk dihapus' }}</div>
+                        <div class="adm-text-sm">ID: {{ $review->product_id }}</div>
+                    </td>
+                    <td>
+                        <div class="adm-text-strong">{{ $review->user->name ?? 'User' }}</div>
+                        <div class="adm-text-sm">{{ $review->user->email ?? '-' }}</div>
+                    </td>
+                    <td data-order="{{ $review->rating }}">
+                        <div class="adm-rv-stars">
+                            @for($i=1;$i<=5;$i++)
+                                <i class="fas fa-star {{ $i <= $review->rating ? '' : 'off' }}"></i>
+                            @endfor
+                        </div>
+                        <div class="adm-text-sm">{{ $review->rating }}/5</div>
+                    </td>
+                    <td><div class="adm-rv-comment">{{ $review->comment }}</div></td>
+                    <td>
+                        @if(count($imgs))
+                            <div class="adm-rv-media">
+                                @foreach(array_slice($imgs, 0, 3) as $img)
+                                    <a href="{{ asset('storage/reviews/' . $img) }}" class="js-rv-preview" data-src="{{ asset('storage/reviews/' . $img) }}"><img src="{{ asset('storage/reviews/' . $img) }}" alt="media"></a>
+                                @endforeach
+                                @if(count($imgs) > 3)
+                                    <span class="adm-text-sm align-self-center">+{{ count($imgs)-3 }}</span>
+                                @endif
+                            </div>
+                        @else
+                            <span class="adm-text-sm">-</span>
+                        @endif
+                    </td>
+                    <td>
+                        @if($review->admin_reply)
+                            <div class="adm-rv-reply">
+                                <div>{{ $review->admin_reply }}</div>
+                                <div class="adm-rv-reply__meta">{{ optional($review->replied_at)->format('d M Y, H:i') }}</div>
+                            </div>
+                        @else
+                            <span class="adm-rv-reply--empty">Belum dibalas</span>
+                        @endif
+                    </td>
+                    <td class="adm-nowrap adm-text-sm" data-order="{{ optional($review->created_at)->timestamp ?? 0 }}">{{ optional($review->created_at)->format('d M Y, H:i') ?? '-' }}</td>
+                    <td class="adm-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary js-reply-review"
+                            data-id="{{ $review->id }}"
+                            data-reply="{{ e($review->admin_reply ?? '') }}"
+                            data-customer="{{ e($review->user->name ?? 'User') }}"
+                            data-product="{{ e($review->product->title ?? 'Produk') }}">
+                            <i class="fas fa-reply"></i> {{ $review->admin_reply ? 'Edit Balasan' : 'Balas' }}
+                        </button>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="9"><div class="adm-empty"><i class="fas fa-inbox"></i><strong>Tidak ada ulasan ditemukan</strong><p>Coba ubah filter atau kata kunci.</p></div></td></tr>
+            @endforelse
+        </tbody>
+    </table>
+</div>
+@if($reviews->hasPages())
+    <div class="p-3 border-top d-flex justify-content-end">
+        {{ $reviews->links() }}
+    </div>
+@endif

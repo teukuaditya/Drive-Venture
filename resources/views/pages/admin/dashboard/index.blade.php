@@ -61,7 +61,7 @@
                         <iconify-icon icon="lucide:trending-up" width="13" height="13"></iconify-icon>
                         +12%
                     </span>
-                    <span class="text-slate-500 font-jakarta" style="font-size: 0.75rem;">vs bulan lalu</span>
+                    <a href="{{ route('admin.transactions.index') }}" class="text-slate-500 font-jakarta" style="font-size: 0.75rem;text-decoration:none;color:#047857;font-weight:600;">Lihat transaksi &rarr;</a>
                 </div>
             </div>
         </div>
@@ -151,13 +151,13 @@
                     </div>
                 </div>
                 <!-- Needs Attention Flag Indicator -->
-                <div class="d-flex align-items-center gap-2 mt-3 pt-1 position-relative">
+                <div class="d-flex align-items-center justify-content-between gap-2 mt-3 pt-1 position-relative">
                     <span class="d-inline-flex align-items-center gap-1 px-2.5 py-1 rounded-pill font-mono-code"
                           style="font-size: 0.72rem; font-weight: 700; background: rgba(245, 158, 11, 0.14); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.3);">
                         <iconify-icon icon="lucide:alert-circle" width="13" height="13"></iconify-icon>
                         needs attention
                     </span>
-                    <span class="text-slate-500 font-jakarta" style="font-size: 0.75rem;">butuh tindakan</span>
+                    <a href="{{ route('admin.transactions.index', ['payment_status' => 'pending']) }}" class="font-jakarta" style="font-size:0.75rem;font-weight:600;color:#C2410C;text-decoration:none;">Lihat &rarr;</a>
                 </div>
             </div>
         </div>
@@ -559,6 +559,18 @@
 
 
 @endsection
+
+@push('styles')
+<style>
+.adm-telemetry-loading .adm-stat-card { position: relative; }
+.adm-telemetry-loading .adm-stat-card::after {
+  content:''; position:absolute; inset:0; border-radius:inherit;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.45) 50%, rgba(255,255,255,0) 100%);
+  background-size: 200% 100%; animation: admTelemetryShimmer 1.2s linear infinite; pointer-events:none;
+}
+@keyframes admTelemetryShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+</style>
+@endpush
 
 @push('scripts')
 <script>

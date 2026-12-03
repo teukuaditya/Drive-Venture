@@ -205,7 +205,7 @@
                         return;
                     }
                 } catch (e) { console.error('Toast error', e); }
-                try { alert(msg); } catch (e2) {}
+                console.warn('Toast fallback:', msg);
             };
 
             // Modern confirm helper
@@ -276,7 +276,7 @@
                                 showConfirmButton: false, timer: 3200, timerProgressBar: true
                             });
                         } else {
-                            alert({!! json_encode(session('success')) !!});
+                            console.warn({!! json_encode(session('success')) !!});
                         }
                     @endif
                     @if (session('error'))
@@ -287,10 +287,10 @@
                                 showConfirmButton: false, timer: 5000, timerProgressBar: true
                             });
                         } else {
-                            alert({!! json_encode(session('error')) !!});
+                            console.warn({!! json_encode(session('error')) !!});
                         }
                     @endif
-                } catch (e) { console.error('Flash toast error', e); try { alert('Flash error: ' + e.message); } catch (e2) {} }
+                } catch (e) { console.error('Flash toast error', e); }
             })();
 
             // Mobile Sidebar Drawer Toggle
@@ -672,6 +672,7 @@
 
                 // Loop Polling Telemetry Real-time (tiap 3.5 detik)
                 function pollTelemetry() {
+                    document.body.classList.add('adm-telemetry-loading');
                     fetch('{{ route("admin.dashboard.telemetry") }}')
                         .then(function (res) { return res.json(); })
                         .then(function (payload) {
@@ -713,6 +714,7 @@
                             // Abaikan kegagalan jaringan sementara
                         })
                         .finally(function () {
+                            document.body.classList.remove('adm-telemetry-loading');
                             setTimeout(pollTelemetry, 3500);
                         });
                 }
@@ -726,6 +728,7 @@
     @auth
     @if(auth()->user()->role === 'admin')
     <style>
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #6366F1; outline-offset: 2px; }
     .wa-popups{position:fixed;top:20px;right:20px;z-index:12000;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 24px));}
     .wa-popup{background:#fff;border:1px solid #e5e7eb;border-left:4px solid #25D366;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:14px 14px 12px;cursor:pointer;animation:waPop .2s ease-out;}
     .wa-popup__head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
@@ -769,6 +772,22 @@
     @endauth
 
     {{-- Page-specific scripts --}}
+    <script>
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (!form || form.dataset.noLoading === '1' || form.dataset.confirmed === '1') return;
+        var btn = form.querySelector('button[type="submit"], input[type="submit"]');
+        if (!btn || btn.disabled || btn.dataset.noLoading === '1') return;
+        setTimeout(function () {
+            if (e.defaultPrevented) return;
+            btn.disabled = true;
+            if (btn.tagName === 'BUTTON' && !btn.dataset.originalHtml) {
+                btn.dataset.originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+            }
+        }, 0);
+    });
+    </script>
     @stack('scripts')
 
 </body>

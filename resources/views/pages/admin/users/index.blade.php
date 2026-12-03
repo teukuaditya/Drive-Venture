@@ -26,92 +26,31 @@
                     <span class="adm-table-card__title-icon"><i class="fas fa-user-friends"></i></span>
                     User List
                 </h2>
-                <span class="adm-table-card__meta">{{ $users->count() }} total users</span>
+                <span class="adm-table-card__meta" id="usersMeta">{{ $users->total() }} total users</span>
             </div>
             <div class="adm-table-card__body">
-                <div class="table-responsive">
-                    <table class="table adm-table" id="dataTable" width="100%" cellspacing="0">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>User</th>
-                                <th>Email</th>
-                                <th>Phone</th>
-                                <th>Role</th>
-                                <th style="width:110px;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($users as $user)
-                                @php
-                                    $nameParts = preg_split('/\s+/', trim($user->name ?? 'U'));
-                                    $initials = strtoupper(substr($nameParts[0] ?? 'U', 0, 1) . substr($nameParts[1] ?? '', 0, 1));
-                                    $role = strtolower($user->role ?? 'user');
-                                @endphp
-                                <tr>
-                                    <td class="adm-num adm-id">#{{ $user->id }}</td>
-                                    <td>
-                                        <div class="adm-user-cell">
-                                            <span class="adm-avatar">{{ $initials }}</span>
-                                            <div>
-                                                <div class="adm-user-cell__name">{{ $user->name }}</div>
-                                                <div class="adm-user-cell__sub">ID #{{ $user->id }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>{{ $user->email }}</td>
-                                    <td>
-                                        @if($user->phone)
-                                            <span class="adm-num">{{ $user->phone }}</span>
-                                        @else
-                                            <span class="adm-muted">—</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($role === 'admin')
-                                            <span class="adm-badge adm-badge--primary">Admin</span>
-                                        @else
-                                            <span class="adm-badge adm-badge--gray">User</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <div class="dropdown adm-action-dropdown">
-                                            <button class="btn btn-adm-action dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                <i class="fas fa-ellipsis-h"></i> Actions
-                                            </button>
-                                            <div class="dropdown-menu dropdown-menu-right">
-                                                <a class="dropdown-item text-warning" data-toggle="modal"
-                                                    data-target="#userModal" data-id="{{ $user->id }}"
-                                                    data-name="{{ $user->name }}" data-email="{{ $user->email }}"
-                                                    data-phone="{{ $user->phone }}" data-role="{{ $user->role }}">
-                                                    <i class="fas fa-pen"></i> Edit
-                                                </a>
-                                                <form action="{{ route('admin.users.destroy', $user->id) }}"
-                                                    method="POST" class="m-0"
-                                                    data-confirm="Are you sure you want to delete this user?" data-confirm-title="Hapus User">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent">
-                                                        <i class="fas fa-trash-alt"></i> Delete
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6">
-                                        <div class="adm-empty">
-                                            <i class="fas fa-inbox"></i>
-                                            <strong>Belum ada data</strong>
-                                            <p>Data user akan tampil di sini begitu tersedia.</p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                <form id="usersFilterForm" class="mb-3" method="GET" action="{{ route('admin.users.index') }}">
+                    <div class="form-row align-items-end">
+                        <div class="col-md-6 mb-2">
+                            <label class="small text-muted mb-1" for="usersFilterQ">Cari</label>
+                            <input type="text" id="usersFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Nama / email / telepon">
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="small text-muted mb-1" for="usersFilterRole">Role</label>
+                            <select id="usersFilterRole" name="role" class="form-control form-control-sm">
+                                <option value="">Semua</option>
+                                <option value="admin" @selected(($filters['role'] ?? '') === 'admin')>Admin</option>
+                                <option value="user" @selected(($filters['role'] ?? '') === 'user')>User</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
+                            <button type="submit" class="btn btn-sm btn-dark flex-fill">Filter</button>
+                            <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="usersFilterReset">Reset</a>
+                        </div>
+                    </div>
+                </form>
+                <div id="usersTableWrap">
+                    @include('pages.admin.users._table')
                 </div>
             </div>
         </div>
@@ -182,6 +121,29 @@
 
 @push('scripts')
     <script>
+
+        var wrap = document.getElementById('usersTableWrap');
+        function loadUsers(url, push) {
+            if (!wrap || !url) return;
+            wrap.style.opacity = '0.55'; wrap.style.pointerEvents = 'none';
+            var meta = document.getElementById('usersMeta'); if (meta) meta.textContent = 'Memuat...';
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                .then(function(r){ return r.json(); })
+                .then(function(data){
+                    wrap.innerHTML = data.html || wrap.innerHTML;
+                    if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' total users';
+                    if (push) window.history.pushState({ usersUrl: url }, '', url);
+                }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Gagal memuat data user.','err'); })
+                .finally(function(){ wrap.style.opacity=''; wrap.style.pointerEvents=''; });
+        }
+        if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadUsers(a.href,true); });
+        var filterForm = document.getElementById('usersFilterForm');
+        if (filterForm) {
+            filterForm.addEventListener('submit', function(e){ e.preventDefault(); loadUsers(filterForm.action + '?' + new URLSearchParams(new FormData(filterForm)).toString(), true); });
+            var reset = document.getElementById('usersFilterReset');
+            if (reset) reset.addEventListener('click', function(e){ e.preventDefault(); filterForm.reset(); loadUsers(filterForm.action, true); });
+        }
+        window.addEventListener('popstate', function(e){ if (e.state && e.state.usersUrl) loadUsers(e.state.usersUrl, false); });
 
         $('#userModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget); // Button yang men-trigger modal
