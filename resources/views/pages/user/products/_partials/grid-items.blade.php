@@ -9,9 +9,9 @@
 <div class="col-6 col-sm-6 col-md-3 p-b-35 product-grid-item grid-enter isotope-item {{ strtolower($catName) }}"
     style="animation-delay:{{ $loop->index * 30 }}ms">
     <div class="block2 home-product-card">
-        <div class="block2-pic hov-img0 home-prod-pic" style="border-radius:14px; overflow:hidden; background:#f3f4f6;">
-            <a href="{{ route('user.products.show', $product->id) }}">
-                <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" loading="lazy" class="home-prod-img">
+        <div class="block2-pic hov-img0 home-prod-pic" style="border-radius:14px; overflow:hidden; background:#f3f4f6; aspect-ratio:1/1;">
+            <a href="{{ route('user.products.show', $product->id) }}" style="display:block;height:100%;">
+                <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" loading="lazy" class="home-prod-img" style="width:100%;height:100%;object-fit:cover;">
             </a>
             @if($isOutOfStock)
                 <span style="position:absolute;top:12px;left:12px;z-index:3;background:#DC2626;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:.02em;">Out of Stock</span>
@@ -75,7 +75,7 @@
                     <span class="stext-106 cl6 trans-04 m-b-3 home-prod-cat">{{ strtoupper($catName) }}</span>
                 @endif
 
-                <a href="{{ route('user.products.show', $product->id) }}" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6 home-prod-title">
+                <a href="{{ route('user.products.show', $product->id) }}" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6 home-prod-title" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em;">
                     {{ $product->title }}
                 </a>
 

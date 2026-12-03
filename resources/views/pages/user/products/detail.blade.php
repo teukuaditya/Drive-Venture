@@ -98,7 +98,7 @@
                                             <span id="stock" data-stock="0" style="display:none;">0</span>
                                             <span class="badge" style="background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">Out of Stock</span>
                                         @else
-                                            <span id="stock" data-stock="{{ (int) $product->stock }}">{{ $product->stock }}</span>
+                                            <span id="stock" data-stock="{{ (int) $product->stock }}" style="font-weight:600;color:#16A34A;">{{ $product->stock }} tersedia</span>
                                         @endif
                                     </div>
                                 </div>
@@ -107,7 +107,9 @@
                             <div class="flex-w flex-r-m p-b-10">
                                 <div class="size-204 flex-w flex-m respon6-next" style="column-gap:12px;">
                                     @if((int) $product->stock <= 0)
-                                        {{-- Out of stock: no add-to-cart button, Tanya Produk still shown below --}}
+                                        <button type="button" class="flex-c-m stext-101 cl0 size-101 bor1 p-lr-15 trans-04 mt-2" disabled style="background:#E5E7EB;color:#6B7280;border-color:#E5E7EB;cursor:not-allowed;gap:8px;">
+                                            <i class="zmdi zmdi-close-circle"></i> Stok Habis
+                                        </button>
                                     @else
                                         <div class="d-flex align-items-center">
                                             <!-- Quantity input -->
@@ -130,8 +132,8 @@
 
                                         <!-- Add to Cart Button -->
                                         <button type="submit"
-                                            class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 mt-2">
-                                            Add to cart
+                                            class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 mt-2" style="gap:8px;">
+                                            <i class="zmdi zmdi-shopping-cart"></i> Tambah ke Keranjang
                                         </button>
                                     @endif
                         </form>
@@ -285,7 +287,11 @@
                                     Muat lebih banyak
                                 </button>
                             </div>
-                            <p class="stext-107 cl6" id="reviewFilterEmpty" style="display:none;">Tidak ada ulasan yang sesuai filter.</p>
+                            <div id="reviewFilterEmpty" style="display:none;text-align:center;padding:24px 12px;color:#6B7280;">
+                                <div style="font-size:32px;color:#D1D5DB;margin-bottom:8px;"><i class="far fa-comment-dots"></i></div>
+                                <p style="font-size:14px;font-weight:600;color:#374151;margin:0 0 4px;">Tidak ada ulasan yang sesuai</p>
+                                <p style="font-size:13px;margin:0;">Coba ubah filter ulasan.</p>
+                            </div>
 
                             {{-- Form review (auth) --}}
                             @if (auth()->check() && !empty($canReview))
@@ -317,6 +323,7 @@
                                                                     @endfor
                                                                 </div>
                                                                 <input type="hidden" name="rating" id="ratingInput" value="{{ $myReview->rating }}" required>
+                                                                <span class="pdp-rating-text stext-107 cl6" style="margin-left:4px;font-size:13px;"></span>
                                                             </div>
 
                                                             <textarea name="comment" class="w-full stext-107 cl6 bor8 p-all-15 pdp-textarea" rows="4" required placeholder="Bagaimana kualitas produknya?">{{ old('comment', $myReview->comment) }}</textarea>
@@ -386,6 +393,7 @@
                                                     @endfor
                                                 </div>
                                                 <input type="hidden" name="rating" id="ratingInput" value="{{ old('rating', 5) }}" required>
+                                                <span class="pdp-rating-text stext-107 cl6" style="margin-left:4px;font-size:13px;"></span>
                                             </div>
 
                                             <textarea name="comment" class="w-full stext-107 cl6 bor8 p-all-15 pdp-textarea" rows="3" required placeholder="Bagaimana kualitas produknya?">{{ old('comment') }}</textarea>
@@ -594,32 +602,27 @@
 
         /* ===================== PICK RATING BINTANG ===================== */
         document.addEventListener('DOMContentLoaded', function () {
-            var pick = document.getElementById('starPick');
-            var input = document.getElementById('ratingInput');
-            if (!pick || !input) return;
-
-            var stars = pick.querySelectorAll('.fa-star');
-            var selected = parseInt(input.value) || 0;
-
-            function paint(count) {
-                stars.forEach(function (s, idx) {
-                    s.classList.toggle('pdp-star--on', idx < count);
-                });
-            }
-
-            paint(selected);
-
-            stars.forEach(function (star) {
-                star.addEventListener('mouseenter', function () {
-                    paint(parseInt(star.dataset.value));
-                });
-                star.addEventListener('mouseleave', function () {
-                    paint(selected);
-                });
-                star.addEventListener('click', function () {
-                    selected = parseInt(star.dataset.value);
-                    input.value = selected;
-                    paint(selected);
+            var labels = {1:'Sangat buruk',2:'Buruk',3:'Cukup',4:'Baik',5:'Sangat baik'};
+            document.querySelectorAll('#starPick').forEach(function (pick) {
+                var form = pick.closest('form');
+                var input = form ? form.querySelector('input[name="rating"]') : document.getElementById('ratingInput');
+                var label = form ? form.querySelector('.pdp-rating-text') : null;
+                if (!pick || !input) return;
+                var stars = pick.querySelectorAll('.fa-star');
+                var selected = parseInt(input.value) || 0;
+                function paint(count) {
+                    stars.forEach(function (s, idx) { s.classList.toggle('pdp-star--on', idx < count); });
+                    if (label) label.textContent = count ? (labels[count] || '') : '';
+                }
+                paint(selected);
+                stars.forEach(function (star) {
+                    star.addEventListener('mouseenter', function () { paint(parseInt(star.dataset.value)); });
+                    star.addEventListener('mouseleave', function () { paint(selected); });
+                    star.addEventListener('click', function () {
+                        selected = parseInt(star.dataset.value);
+                        input.value = selected;
+                        paint(selected);
+                    });
                 });
             });
 

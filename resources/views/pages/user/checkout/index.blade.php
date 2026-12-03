@@ -117,6 +117,7 @@
                                 </select>
                                 <div class="dropDownSelect2"></div>
                             </div>
+                            <div id="shipping-loading" class="shipping-loading"><i class="fas fa-spinner fa-spin"></i> Menghitung ongkir...</div>
                         </div>
                         </div>
                     </div>
@@ -153,7 +154,7 @@
                         @endforeach
                     </div>
 
-                    <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm m-t-30">
+                    <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm m-t-30 checkout-summary-sticky">
                         <div class="order-summary">
                             <h4 class="mtext-109 cl2 p-b-30">Order Summary</h4>
                             <div class="d-flex justify-content-between bor12 p-b-13 mb-3">
@@ -269,15 +270,14 @@
     <link rel="stylesheet" href="{{ asset('vendor/select2/select2.min.css') }}">
     <style>
         /* Autocomplete destinasi harus tampil DI ATAS modal Bootstrap */
-        .ui-autocomplete {
-            z-index: 10050 !important;
-            max-height: 240px;
-            overflow-y: auto;
-            overflow-x: hidden;
-        }
+        .ui-autocomplete { z-index: 10050 !important; max-height: 240px; overflow-y: auto; overflow-x: hidden; }
         .modal { z-index: 9999 !important; }
         .modal-backdrop { z-index: 9998 !important; }
         .modal-dialog { margin-top: 80px; position: relative; z-index: 10000; }
+        @media (min-width: 992px) { .checkout-summary-sticky { position: sticky; top: 100px; z-index: 2; } }
+        .checkout-btn-loading { opacity: .7; pointer-events: none; }
+        .shipping-loading { display:none; font-size:13px; color:#6B7280; margin-top:8px; }
+        .shipping-loading.is-visible { display:flex; align-items:center; gap:8px; }
     </style>
 @endpush
 
@@ -507,7 +507,8 @@
                 }
 
                 // Set status loading + beritahu select2 agar UI ikut ter-update
-                $('#shipping-service').html('<option value="">Loading...</option>')
+                $('#shipping-loading').addClass('is-visible');
+                $('#shipping-service').html('<option value="">Memuat layanan...</option>')
                     .prop('disabled', true).trigger('change');
 
                 $.ajax({
@@ -545,11 +546,13 @@
                         // masih disabled/kosong walau <select> asli sudah terisi.
                         $('#shipping-service').html(servicesOptions)
                             .prop('disabled', false).trigger('change');
+                        $('#shipping-loading').removeClass('is-visible');
                     },
                     error: function(xhr, status, error) {
                         console.error('AJAX Error:', status, error);
                         $('#shipping-service').html('<option value="">Gagal memuat ongkir</option>')
                             .prop('disabled', true).trigger('change');
+                        $('#shipping-loading').removeClass('is-visible');
                         window.tuToast('Gagal memuat ongkir', 'Coba lagi.', 'error');
                     }
                 });
@@ -693,6 +696,11 @@
                 window.tuToast('Pilih layanan pengiriman', 'Pilih layanan pengiriman terlebih dahulu.', 'warning');
                 return;
             }
+
+            var checkoutBtn = $('#checkout-btn');
+            var checkoutBtnHtml = checkoutBtn.html();
+            checkoutBtn.addClass('checkout-btn-loading').prop('disabled', true).html('<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>Memproses...');
+
             // Menambahkan biaya pengiriman ke total gross_amount
             const totalAmount = grossAmount + shippingCost; // Menambahkan biaya pengiriman
 
@@ -806,13 +814,16 @@
                             },
                             onError: function(result) {
                                 console.error('Payment error:', result);
+                                checkoutBtn.removeClass('checkout-btn-loading').prop('disabled', false).html(checkoutBtnHtml);
                                 window.tuToast('Pembayaran gagal', 'Silakan coba lagi.', 'error');
                             },
                             onClose: function() {
+                                checkoutBtn.removeClass('checkout-btn-loading').prop('disabled', false).html(checkoutBtnHtml);
                                 window.tuToast('Pembayaran dibatalkan', 'Popup pembayaran ditutup.', 'info');
                             }
                         });
                     } else {
+                        checkoutBtn.removeClass('checkout-btn-loading').prop('disabled', false).html(checkoutBtnHtml);
                         window.tuToast('Gagal memulai pembayaran', 'Silakan coba lagi.', 'error');
                     }
                 },
@@ -821,6 +832,7 @@
                     var msg = (xhr.responseJSON && xhr.responseJSON.error)
                         ? xhr.responseJSON.error
                         : 'Failed to connect to the server. Please try again.';
+                    checkoutBtn.removeClass('checkout-btn-loading').prop('disabled', false).html(checkoutBtnHtml);
                     window.tuToast('Perhatian', msg || 'Terjadi kesalahan.', 'warning');
                 }
             });
