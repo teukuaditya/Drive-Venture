@@ -74,7 +74,11 @@
 
                     <div class="chat-compose">
                         <div id="chatPreviewWrap" class="chat-preview" style="display:none;">
-                            <img id="chatPreviewImg" src="" alt="Preview">
+                            <img id="chatPreviewImg" src="" alt="Preview lampiran">
+                            <div class="chat-preview__meta">
+                                <span class="chat-preview__name" id="chatPreviewName">Gambar dipilih</span>
+                                <span class="chat-preview__hint">Siap dikirim</span>
+                            </div>
                             <button type="button" id="chatRemoveImage" class="chat-preview__remove" aria-label="Hapus gambar">&times;</button>
                         </div>
                         <form id="chatForm" enctype="multipart/form-data" autocomplete="off">
@@ -101,11 +105,11 @@
                                         </div>
                                     </div>
                                 @endif
-                                <label for="chatImage" class="chat-compose__attach" title="Pilih gambar">
+                                <label for="chatImage" class="chat-compose__attach" title="Pilih gambar" aria-label="Pilih gambar" tabindex="0">
                                     <i class="fas fa-image"></i>
                                 </label>
                             <input type="file" id="chatImage" accept="image/*" style="display:none;">
-                            <button type="button" id="chatCameraBtn" class="chat-compose__attach" title="Ambil dari kamera">
+                            <button type="button" id="chatCameraBtn" class="chat-compose__attach" title="Ambil dari kamera" aria-label="Ambil dari kamera">
                                 <i class="fas fa-camera"></i>
                             </button>
                             <input type="file" id="chatCamera" accept="image/*" capture="environment" style="display:none;">
@@ -214,9 +218,17 @@
 .chat-compose__input:focus { border-color:#111827; box-shadow:0 0 0 3px rgba(17,24,39,.08); }
 .chat-compose__send { width:44px; height:44px; border:none; border-radius:12px; background:#111827; color:#fff; display:inline-flex; align-items:center; justify-content:center; flex:0 0 44px; }
 .chat-compose__send:disabled { opacity:.6; cursor:not-allowed; }
-.chat-preview { position:relative; display:inline-block; margin-bottom:12px; }
-.chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
-.chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
+.chat-compose__attach:focus-visible, .chat-compose__send:focus-visible, .chat-compose__input:focus-visible, .chat-ask-product__close:focus-visible { outline:2px solid #6366F1; outline-offset:2px; }
+.chat-preview { position:relative; display:inline-flex; align-items:center; gap:10px; margin-bottom:12px; padding:8px 36px 8px 8px; border:1px solid #E5E7EB; border-radius:12px; background:#F8FAFC; max-width:100%; }
+.chat-preview img { width:64px; height:64px; object-fit:cover; border-radius:10px; border:1px solid #E5E7EB; flex:0 0 64px; }
+.chat-preview__meta { min-width:0; }
+.chat-preview__name { display:block; font-size:13px; font-weight:600; color:#111827; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
+.chat-preview__hint { display:block; font-size:12px; color:#6B7280; margin-top:2px; }
+.chat-preview__remove { position:absolute; top:6px; right:6px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
+.chat-card[data-chat-theme="dark"] .chat-preview { background:#202c33; border-color:#374151; }
+.chat-card[data-chat-theme="dark"] .chat-preview__name { color:#e9edef; }
+.chat-card[data-chat-theme="dark"] .chat-preview__hint { color:#8696a0; }
+.chat-card[data-chat-theme="dark"] .chat-preview img { border-color:#374151; }
 .chat-ask-product{display:block;padding:8px 10px;border:1px solid #DDE5F0;border-bottom:none;border-radius:14px 14px 0 0;background:#F8FAFC;position:absolute;left:108px;right:54px;bottom:calc(100% - 1px);margin:0;z-index:5;box-shadow:0 -4px 16px rgba(15,23,42,.04);}
 .chat-ask-product__card{position:relative;background:#fff;border:1px solid #E5E7EB;border-radius:10px;}
 .chat-ask-product__link{display:flex;gap:10px;align-items:center;min-width:0;text-decoration:none;color:inherit;padding:8px 36px 8px 8px;border-radius:10px;}
@@ -308,11 +320,13 @@
         lastId = Math.max(lastId, parseInt(m.id, 10) || 0);
     }
 
+    var previewName = document.getElementById('chatPreviewName');
     function setSelectedImage(file){
         selectedImageFile = file || null;
-        if (!file) { previewWrap.style.display = 'none'; previewImg.src = ''; return; }
+        if (!file) { previewWrap.style.display = 'none'; previewImg.src = ''; if (previewName) previewName.textContent = 'Gambar dipilih'; return; }
         previewImg.src = URL.createObjectURL(file);
-        previewWrap.style.display = 'inline-block';
+        if (previewName) previewName.textContent = file.name || 'Gambar dipilih';
+        previewWrap.style.display = 'flex';
     }
     imageInput.addEventListener('change', function () {
         var file = imageInput.files && imageInput.files[0];
