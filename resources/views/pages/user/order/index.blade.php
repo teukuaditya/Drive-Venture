@@ -16,6 +16,13 @@
                         <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Lacak status pesanan dan lanjutkan pembayaran yang tertunda.</p>
                     </div>
                     <div class="account-card__body">
+                        <div class="order-filter" id="orderFilter">
+                            @php $activeFilter = $filter ?? ''; @endphp
+                            <a href="{{ route('user.orders.index') }}" class="order-filter__btn {{ $activeFilter === '' ? 'is-active' : '' }}" data-status="">Semua</a>
+                            <a href="{{ route('user.orders.index', ['status' => 'pending']) }}" class="order-filter__btn {{ $activeFilter === 'pending' ? 'is-active' : '' }}" data-status="pending">Pending</a>
+                            <a href="{{ route('user.orders.index', ['status' => 'selesai']) }}" class="order-filter__btn {{ $activeFilter === 'selesai' ? 'is-active' : '' }}" data-status="selesai">Selesai</a>
+                            <a href="{{ route('user.orders.index', ['status' => 'dibatalkan']) }}" class="order-filter__btn {{ $activeFilter === 'dibatalkan' ? 'is-active' : '' }}" data-status="dibatalkan">Dibatalkan</a>
+                        </div>
                         <div class="order-history-scroll">
                         <div id="orderHistoryList">
                         @forelse($transactions as $transaction)
@@ -23,9 +30,11 @@
                         @empty
                             <div style="text-align:center;padding:48px 16px;color:#6B7280;">
                                 <div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-receipt"></i></div>
-                                <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">Belum ada riwayat pesanan</p>
-                                <p style="font-size:14px;margin:0 0 16px;">Pesanan Anda akan muncul di sini setelah checkout.</p>
-                                <a href="{{ route('user.products.index') }}" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Mulai Belanja</a>
+                                <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">{{ $activeFilter ? 'Tidak ada pesanan untuk filter ini' : 'Belum ada riwayat pesanan' }}</p>
+                                <p style="font-size:14px;margin:0 0 16px;">{{ $activeFilter ? 'Coba pilih status lain.' : 'Pesanan Anda akan muncul di sini setelah checkout.' }}</p>
+                                @if(!$activeFilter)
+                                    <a href="{{ route('user.products.index') }}" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Mulai Belanja</a>
+                                @endif
                             </div>
                         @endforelse
                         </div>
@@ -113,12 +122,42 @@ $(document).ready(function() {
     var orderList = document.getElementById('orderHistoryList');
     var loadMoreBtn = document.getElementById('orderLoadMoreBtn');
     var loadMoreWrap = document.getElementById('orderLoadMoreWrap');
-    if (loadMoreBtn && orderList) {
-        loadMoreBtn.addEventListener('click', function () {
-            var nextUrl = loadMoreBtn.getAttribute('data-next-url');
+
+    var filterWrap = document.getElementById('orderFilter');
+    function setActiveFilter(status) {
+        if (!filterWrap) return;
+        filterWrap.querySelectorAll('.order-filter__btn').forEach(function (btn) {
+            btn.classList.toggle('is-active', (btn.getAttribute('data-status') || '') === (status || ''));
+        });
+    }
+    function ensureLoadMoreWrap(nextUrl, hasMore) {
+        var wrap = document.getElementById('orderLoadMoreWrap');
+        if (hasMore && nextUrl) {
+            if (!wrap) {
+                wrap = document.createElement('div');
+                wrap.className = 'd-flex justify-content-center mt-3';
+                wrap.id = 'orderLoadMoreWrap';
+                wrap.innerHTML = '<button type="button" id="orderLoadMoreBtn" class="account-btn account-btn-primary" style="padding:10px 18px;font-size:13px;">Muat lebih banyak</button>';
+                orderList.parentNode.insertBefore(wrap, orderList.nextSibling);
+                bindLoadMore();
+            }
+            var btn = document.getElementById('orderLoadMoreBtn');
+            if (btn) { btn.setAttribute('data-next-url', nextUrl); btn.disabled = false; btn.innerHTML = 'Muat lebih banyak'; }
+            wrap.style.display = '';
+        } else if (wrap) {
+            wrap.remove();
+        }
+    }
+    function bindLoadMore() {
+        var btn = document.getElementById('orderLoadMoreBtn');
+        var wrap = document.getElementById('orderLoadMoreWrap');
+        if (!btn || btn.__bound) return;
+        btn.__bound = true;
+        btn.addEventListener('click', function () {
+            var nextUrl = btn.getAttribute('data-next-url');
             if (!nextUrl) return;
-            loadMoreBtn.disabled = true;
-            loadMoreBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:6px;"></i>Memuat...';
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:6px;"></i>Memuat...';
             fetch(nextUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
                 .then(function (r) { return r.json(); })
                 .then(function (data) {
@@ -128,20 +167,46 @@ $(document).ready(function() {
                         while (tmp.firstChild) orderList.appendChild(tmp.firstChild);
                     }
                     if (data.has_more && data.next_page_url) {
-                        loadMoreBtn.setAttribute('data-next-url', data.next_page_url);
-                        loadMoreBtn.disabled = false;
-                        loadMoreBtn.innerHTML = 'Muat lebih banyak';
+                        btn.setAttribute('data-next-url', data.next_page_url);
+                        btn.disabled = false;
+                        btn.innerHTML = 'Muat lebih banyak';
                     } else {
-                        if (loadMoreWrap) loadMoreWrap.remove();
+                        if (wrap) wrap.remove();
                     }
                 })
                 .catch(function () {
-                    loadMoreBtn.disabled = false;
-                    loadMoreBtn.innerHTML = 'Muat lebih banyak';
+                    btn.disabled = false;
+                    btn.innerHTML = 'Muat lebih banyak';
                     window.tuToast('Gagal memuat pesanan', 'Coba lagi.', 'error');
                 });
         });
     }
+    bindLoadMore();
+    if (filterWrap && orderList) {
+        filterWrap.addEventListener('click', function (e) {
+            var btn = e.target.closest('.order-filter__btn');
+            if (!btn) return;
+            e.preventDefault();
+            var url = btn.href;
+            var status = btn.getAttribute('data-status') || '';
+            orderList.style.opacity = '0.55';
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    orderList.innerHTML = data.html || '';
+                    ensureLoadMoreWrap(data.next_page_url, data.has_more);
+                    setActiveFilter(status);
+                    window.history.pushState({ orderFilterUrl: url }, '', url);
+                })
+                .catch(function () { window.tuToast('Gagal memuat pesanan', 'Coba lagi.', 'error'); })
+                .finally(function () { orderList.style.opacity = ''; });
+        });
+    }
+    window.addEventListener('popstate', function (e) {
+        if (e.state && e.state.orderFilterUrl) {
+            window.location.href = e.state.orderFilterUrl;
+        }
+    });
 });
 
 
@@ -151,6 +216,10 @@ $(document).ready(function() {
 @push('styles')
 <style>
   .account-page { padding-top: 24px; }
+  .order-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .order-filter__btn { display:inline-flex; align-items:center; justify-content:center; padding:8px 14px; border-radius:999px; border:1px solid #E5E7EB; background:#fff; color:#374151; font-size:13px; font-weight:600; text-decoration:none; transition:.15s; }
+  .order-filter__btn:hover { background:#F9FAFB; color:#111827; text-decoration:none; }
+  .order-filter__btn.is-active { background:#111827; color:#fff; border-color:#111827; }
   .order-history-scroll {
     max-height: 72vh;
     overflow-y: auto;

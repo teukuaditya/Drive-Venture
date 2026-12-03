@@ -13,7 +13,7 @@
                 <span class="order-status {{ $payClass }}">{{ $payLabel }}</span>
                 <p class="order-card__id">{{ $transaction->order_id }}</p>
             </div>
-            <p class="order-card__time">{{ $transaction->transaction_time }}</p>
+            <p class="order-card__time">{{ $transaction->transaction_time }} · {{ $transaction->details->count() }} item</p>
         </div>
 
         <div class="order-shipping">

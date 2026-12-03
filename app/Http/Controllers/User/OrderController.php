@@ -15,21 +15,42 @@ class OrderController extends Controller
 {
     public function index(Request $request)
     {
-        $transactions = Transaction::where('user_id', Auth::id())
+        $filter = $request->string('status')->toString();
+        $query = Transaction::where('user_id', Auth::id())
             ->orderBy('created_at', 'desc')
-            ->with(['details.product'])
-            ->paginate(10)
-            ->withQueryString();
+            ->with(['details.product']);
+
+        if ($filter === 'pending') {
+            $query->where('transaction_status', 'pending');
+        } elseif ($filter === 'selesai') {
+            $query->whereIn('transaction_status', ['settlement', 'capture', 'paid', 'completed', 'success']);
+        } elseif ($filter === 'dibatalkan') {
+            $query->whereIn('transaction_status', ['expire', 'cancel', 'cancelled', 'deny', 'denied', 'failure', 'failed']);
+        } else {
+            $filter = '';
+        }
+
+        $transactions = $query->paginate(10)->withQueryString();
 
         if ($request->ajax()) {
+            $html = view('pages.user.order._cards', compact('transactions'))->render();
+            if ($transactions->isEmpty() && $transactions->currentPage() === 1) {
+                $html = '<div style="text-align:center;padding:48px 16px;color:#6B7280;">'
+                    . '<div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-receipt"></i></div>'
+                    . '<p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">' . ($filter ? 'Tidak ada pesanan untuk filter ini' : 'Belum ada riwayat pesanan') . '</p>'
+                    . '<p style="font-size:14px;margin:0 0 16px;">' . ($filter ? 'Coba pilih status lain.' : 'Pesanan Anda akan muncul di sini setelah checkout.') . '</p>'
+                    . ($filter ? '' : '<a href="' . route('user.products.index') . '" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Mulai Belanja</a>')
+                    . '</div>';
+            }
             return response()->json([
-                'html' => view('pages.user.order._cards', compact('transactions'))->render(),
+                'html' => $html,
                 'next_page_url' => $transactions->nextPageUrl(),
                 'has_more' => $transactions->hasMorePages(),
+                'total' => $transactions->total(),
             ]);
         }
 
-        return view('pages.user.order.index', compact('transactions'));
+        return view('pages.user.order.index', compact('transactions', 'filter'));
     }
 
     /**
