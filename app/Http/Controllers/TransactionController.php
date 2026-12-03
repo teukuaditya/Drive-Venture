@@ -38,6 +38,13 @@ class TransactionController extends Controller
             'payment_status' => $paymentStatus,
             'shipping_status' => $shippingStatus,
         ];
+        $paymentStatuses = Transaction::query()
+            ->whereNotNull('transaction_status')
+            ->where('transaction_status', '!=', '')
+            ->distinct()
+            ->orderBy('transaction_status')
+            ->pluck('transaction_status')
+            ->values();
 
         if ($request->ajax()) {
             return response()->json([
@@ -46,7 +53,7 @@ class TransactionController extends Controller
             ]);
         }
 
-        return view('pages.admin.transactions.index', compact('transactions', 'filters'));
+        return view('pages.admin.transactions.index', compact('transactions', 'filters', 'paymentStatuses'));
     }
 
     public function show(Transaction $transaction)

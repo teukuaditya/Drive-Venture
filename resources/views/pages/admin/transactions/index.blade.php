@@ -42,7 +42,7 @@
                             <label class="small text-muted mb-1" for="txFilterPayment">Status Bayar</label>
                             <select id="txFilterPayment" name="payment_status" class="form-control form-control-sm">
                                 <option value="">Semua</option>
-                                @foreach(['pending','settlement','capture','expire','cancel','deny','failure'] as $st)
+                                @foreach($paymentStatuses ?? [] as $st)
                                     <option value="{{ $st }}" @selected(($filters['payment_status'] ?? '') === $st)>{{ ucfirst($st) }}</option>
                                 @endforeach
                             </select>
