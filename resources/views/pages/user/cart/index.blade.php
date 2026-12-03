@@ -185,7 +185,9 @@
                                     <div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-shopping-bag"></i></div>
                                     <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">Keranjang Anda kosong</p>
                                     <p style="font-size:14px;margin:0 0 16px;">Yuk, temukan produk favorit Anda.</p>
-                                    <a href="{{ route('user.products.index') }}" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Belanja Sekarang</a>
+                                    <a href="{{ route('user.products.index') }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;background:#111827;color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background .2s,transform .2s;" onmouseover="this.style.background='#000';this.style.transform='translateY(-1px)';" onmouseout="this.style.background='#111827';this.style.transform='none';">
+                                        <i class="zmdi zmdi-shopping-cart"></i> Belanja Sekarang
+                                    </a>
                                 </div>
                             @endforelse
                         </div>
