@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PaymentCallbackRequest;
+use App\Models\AppNotification;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -192,6 +193,15 @@ class OrderController extends Controller
             'refund_requested_at' => now(),
         ]);
 
-        return back()->with('success', 'Permintaan refund berhasil dikirim.');
+        AppNotification::create([
+            'target_role' => 'admin',
+            'type' => 'refund_status',
+            'title' => 'Permintaan Refund Baru',
+            'message' => 'Pesanan '.$tx->order_id.' meminta refund/retur: '.mb_strimwidth((string) $data['reason'], 0, 120, '...'),
+            'url' => route('admin.transactions.show', $tx),
+            'data' => ['transaction_id' => $tx->id, 'refund_status' => 'requested'],
+        ]);
+
+        return back()->with('success', 'Permintaan refund berhasil dikirim. Admin akan meninjau permintaan Anda.');
     }
 }

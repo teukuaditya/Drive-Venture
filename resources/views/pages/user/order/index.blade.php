@@ -16,6 +16,7 @@
                         <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Lacak status pesanan dan lanjutkan pembayaran yang tertunda.</p>
                     </div>
                     <div class="account-card__body">
+                        <x-flash-alert class="stext-102 mb-4" />
                         <div class="order-filter" id="orderFilter">
                             @php $activeFilter = $filter ?? ''; @endphp
                             <a href="{{ route('user.order.index') }}" class="order-filter__btn {{ $activeFilter === '' ? 'is-active' : '' }}" data-status="">Semua</a>

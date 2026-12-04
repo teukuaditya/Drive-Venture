@@ -143,6 +143,11 @@ class CouponRefundTest extends TestCase
         $tx->refresh();
         $this->assertSame('requested', $tx->refund_status);
         $this->assertSame('Barang rusak', $tx->refund_reason);
+        $this->assertDatabaseHas('app_notifications', [
+            'target_role' => 'admin',
+            'type' => 'refund_status',
+            'title' => 'Permintaan Refund Baru',
+        ]);
 
         $this->actingAs($user)->post(route('user.order.refund.request', $tx->order_id), ['reason' => 'Lagi'])
             ->assertRedirect();
