@@ -198,4 +198,18 @@ class CouponRefundTest extends TestCase
         $this->actingAs($user)->post(route('user.order.refund.request', $tx->order_id), ['reason' => 'Hack'])
             ->assertNotFound();
     }
+
+    public function test_admin_coupon_percent_cannot_exceed_100(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $resp = $this->actingAs($admin)->post(route('admin.coupons.store'), [
+            'code' => 'BADPCT',
+            'type' => 'percent',
+            'value' => 150,
+            'min_order' => 0,
+            'is_active' => 1,
+        ]);
+        $resp->assertSessionHasErrors('value');
+        $this->assertDatabaseMissing('coupons', ['code' => 'BADPCT']);
+    }
 }

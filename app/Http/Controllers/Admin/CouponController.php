@@ -19,17 +19,21 @@ class CouponController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $request->validate([
+        $rules = [
             'code' => 'required|string|max:50|unique:coupons,code',
             'type' => 'required|in:fixed,percent',
-            'value' => 'required|integer|min:1',
+            'value' => ['required', 'integer', 'min:1'],
             'min_order' => 'nullable|integer|min:0',
             'max_discount' => 'nullable|integer|min:0',
             'max_uses' => 'nullable|integer|min:1',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'is_active' => 'nullable|boolean',
-        ]);
+        ];
+        if ($request->input('type') === 'percent') {
+            $rules['value'][] = 'max:100';
+        }
+        $data = $request->validate($rules);
         $data['code'] = strtoupper(trim($data['code']));
         $data['min_order'] = $data['min_order'] ?? 0;
         $data['is_active'] = $request->boolean('is_active', true);
@@ -40,17 +44,21 @@ class CouponController extends Controller
 
     public function update(Request $request, Coupon $coupon): RedirectResponse
     {
-        $data = $request->validate([
+        $rules = [
             'code' => 'required|string|max:50|unique:coupons,code,'.$coupon->id,
             'type' => 'required|in:fixed,percent',
-            'value' => 'required|integer|min:1',
+            'value' => ['required', 'integer', 'min:1'],
             'min_order' => 'nullable|integer|min:0',
             'max_discount' => 'nullable|integer|min:0',
             'max_uses' => 'nullable|integer|min:1',
             'starts_at' => 'nullable|date',
             'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'is_active' => 'nullable|boolean',
-        ]);
+        ];
+        if ($request->input('type') === 'percent') {
+            $rules['value'][] = 'max:100';
+        }
+        $data = $request->validate($rules);
         $data['code'] = strtoupper(trim($data['code']));
         $data['min_order'] = $data['min_order'] ?? 0;
         $data['is_active'] = $request->boolean('is_active');
