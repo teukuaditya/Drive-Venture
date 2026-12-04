@@ -161,19 +161,42 @@ class TransactionController extends Controller
         $data = $request->validate([
             'refund_status' => 'required|in:none,requested,approved,rejected,refunded',
         ]);
-        $transaction->refund_status = $data['refund_status'];
-        $transaction->refund_processed_at = in_array($data['refund_status'], ['approved', 'rejected', 'refunded'], true) ? now() : $transaction->refund_processed_at;
+
+        $from = (string) ($transaction->refund_status ?? 'none');
+        $to = $data['refund_status'];
+        $allowed = [
+            'none' => ['requested'],
+            'requested' => ['approved', 'rejected', 'none'],
+            'approved' => ['refunded', 'rejected'],
+            'rejected' => ['requested', 'none'],
+            'refunded' => [],
+        ];
+        if ($from !== $to) {
+            if (! in_array($to, $allowed[$from] ?? [], true)) {
+                return back()->withErrors(['refund_status' => "Transisi refund dari '{$from}' ke '{$to}' tidak diizinkan."])->withInput();
+            }
+        }
+
+        $transaction->refund_status = $to;
+        $transaction->refund_processed_at = in_array($to, ['approved', 'rejected', 'refunded'], true) ? now() : $transaction->refund_processed_at;
         $transaction->save();
 
         if ($transaction->user_id) {
+            $labels = [
+                'none' => 'Tidak ada',
+                'requested' => 'Diminta',
+                'approved' => 'Disetujui',
+                'rejected' => 'Ditolak',
+                'refunded' => 'Dana dikembalikan',
+            ];
             AppNotification::create([
                 'user_id' => $transaction->user_id,
                 'target_role' => 'user',
                 'type' => 'refund_status',
                 'title' => 'Update Refund',
-                'message' => 'Pesanan '.$transaction->order_id.' status refund: '.$data['refund_status'],
+                'message' => 'Pesanan '.$transaction->order_id.' status refund: '.($labels[$to] ?? $to).'.',
                 'url' => route('user.order.index'),
-                'data' => ['transaction_id' => $transaction->id, 'refund_status' => $data['refund_status']],
+                'data' => ['transaction_id' => $transaction->id, 'refund_status' => $to],
             ]);
         }
 

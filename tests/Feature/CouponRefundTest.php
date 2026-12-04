@@ -212,4 +212,52 @@ class CouponRefundTest extends TestCase
         $resp->assertSessionHasErrors('value');
         $this->assertDatabaseMissing('coupons', ['code' => 'BADPCT']);
     }
+
+    public function test_admin_refund_status_transition_is_validated(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $user = $this->makeUser();
+        $tx = Transaction::create([
+            'order_id' => 'REFTR-'.uniqid(),
+            'user_id' => $user->id,
+            'gross_amount' => 100000,
+            'subtotal_items' => 100000,
+            'shipping_cost' => 0,
+            'discount' => 0,
+            'service_fee' => 0,
+            'grand_total' => 100000,
+            'is_cost_estimated' => false,
+            'payment_type' => 'qris',
+            'transaction_status' => 'settlement',
+            'transaction_time' => now(),
+            'customer_name' => $user->name,
+            'refund_status' => 'refunded',
+        ]);
+
+        $this->actingAs($admin)->patch(route('admin.transactions.refund.update', $tx), ['refund_status' => 'none'])
+            ->assertSessionHasErrors('refund_status');
+        $tx->refresh();
+        $this->assertSame('refunded', $tx->refund_status);
+
+        $tx2 = Transaction::create([
+            'order_id' => 'REFTR2-'.uniqid(),
+            'user_id' => $user->id,
+            'gross_amount' => 100000,
+            'subtotal_items' => 100000,
+            'shipping_cost' => 0,
+            'discount' => 0,
+            'service_fee' => 0,
+            'grand_total' => 100000,
+            'is_cost_estimated' => false,
+            'payment_type' => 'qris',
+            'transaction_status' => 'settlement',
+            'transaction_time' => now(),
+            'customer_name' => $user->name,
+            'refund_status' => 'requested',
+        ]);
+        $this->actingAs($admin)->patch(route('admin.transactions.refund.update', $tx2), ['refund_status' => 'approved'])
+            ->assertRedirect();
+        $tx2->refresh();
+        $this->assertSame('approved', $tx2->refund_status);
+    }
 }
