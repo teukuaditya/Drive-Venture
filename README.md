@@ -96,6 +96,30 @@ Set `.env` untuk container DB/redis sesuai `docker-compose.yml`.
 - **Upload**: gambar produk dibatasi ke jpeg/png/jpg/gif/webp; chat/review memiliki validasi mime/size. Jangan izinkan SVG publik tanpa sanitasi.
 - **Static analysis**: `phpstan.neon.dist` disiapkan untuk Larastan (install package terpisah bila diperlukan).
 
+## Struktur project
+```text
+app/
+  Console/Commands/      # Command scheduler/maintenance transaksi
+  Http/Controllers/      # Admin, User, Api, Auth controllers
+  Models/                # Eloquent models
+  Policies/              # Authorization policies
+  Services/              # Business services (Midtrans sync, dll.)
+  Support/               # Helper/support classes
+config/                  # Konfigurasi Laravel/app
+database/
+  migrations/            # Skema DB
+  seeders/ factories/    # Data awal & factory test
+docs/                    # Runbook, audit, schema, dokumen operasional
+public/                  # Public assets (css, js, images, libs)
+resources/views/         # Blade views (admin, user, components, layouts)
+routes/
+  web.php                # Entry routes
+  app/ public/ config/   # Route groups terpisah
+scripts/                 # Script ops (backup, dll.)
+tests/
+  Feature/ Unit/ e2e/    # PHPUnit + Playwright
+```
+
 ## Struktur penting
 - `app/Http/Controllers/Api/MidtransController.php` - Snap token, callback, reservasi stok.
 - `app/Http/Controllers/User/CheckoutController.php` - checkout/createTransaction idempotent.

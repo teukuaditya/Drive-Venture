@@ -125,7 +125,7 @@
                style="border-radius: 14px;">
                 <div class="position-relative">
                     <img class="rounded-circle"
-                         src="{{ asset('img/undraw_profile.svg') }}"
+                         src="{{ asset('images/illustrations/undraw_profile.svg') }}"
                          alt="{{ Auth::user()->name ?? 'Admin' }}"
                          style="width: 38px; height: 38px; object-fit: cover; border: 2px solid #818CF8; padding: 1px; background: #F1F5F9;">
                     <span class="position-absolute" style="bottom: 0; right: 0; width: 10px; height: 10px; border-radius: 9999px; background: #10B981; border: 2px solid #FFFFFF;"></span>
