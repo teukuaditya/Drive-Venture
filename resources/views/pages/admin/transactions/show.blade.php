@@ -345,6 +345,33 @@
                 </div>
             </div>
 
+            <div class="adm-detail-card mb-4">
+                <div class="adm-detail-card__head">
+                    <h2 class="adm-detail-card__title"><i class="fas fa-undo"></i> Refund / Retur</h2>
+                </div>
+                <div class="adm-detail-card__body">
+                    <div class="adm-kv" style="margin-bottom:12px;">
+                        <div class="adm-kv__k">Status Refund</div>
+                        <div class="adm-kv__v">{{ ucfirst($transaction->refund_status ?? 'none') }}</div>
+                        <div class="adm-kv__k">Alasan</div>
+                        <div class="adm-kv__v">{{ $transaction->refund_reason ?: '-' }}</div>
+                    </div>
+                    <form method="POST" action="{{ route('admin.transactions.refund.update', $transaction) }}">
+                        @csrf
+                        @method('PATCH')
+                        <div class="form-group">
+                            <label style="font-size:.8rem;font-weight:700;">Ubah Status Refund</label>
+                            <select name="refund_status" class="form-control" required>
+                                @foreach(['none','requested','approved','rejected','refunded'] as $rs)
+                                    <option value="{{ $rs }}" {{ ($transaction->refund_status ?? 'none') === $rs ? 'selected' : '' }}>{{ ucfirst($rs) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit" class="adm-btn adm-btn-primary"><i class="fas fa-save"></i> Simpan Refund</button>
+                    </form>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>

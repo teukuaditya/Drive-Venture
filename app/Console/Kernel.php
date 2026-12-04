@@ -19,6 +19,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('transactions:expire-stale-pending --hours=24 --limit=100')
             ->hourly()
             ->withoutOverlapping();
+
+        $schedule->command('backup:run --dir=./backups')
+            ->dailyAt('02:00')
+            ->withoutOverlapping();
     }
 
     /**

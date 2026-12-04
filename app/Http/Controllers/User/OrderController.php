@@ -175,4 +175,23 @@ class OrderController extends Controller
 
         return view('pages.user.order.invoice', compact('transaction'));
     }
+
+    public function requestRefund(Request $request, string $orderId)
+    {
+        $data = $request->validate(['reason' => 'required|string|max:1000']);
+        $tx = Transaction::where('user_id', Auth::id())->where('order_id', $orderId)->firstOrFail();
+        if (! $tx->isPaid()) {
+            return back()->with('error', 'Refund hanya untuk pesanan yang sudah dibayar.');
+        }
+        if (($tx->refund_status ?? 'none') !== 'none') {
+            return back()->with('error', 'Permintaan refund sudah diproses/diajukan.');
+        }
+        $tx->update([
+            'refund_status' => 'requested',
+            'refund_reason' => $data['reason'],
+            'refund_requested_at' => now(),
+        ]);
+
+        return back()->with('success', 'Permintaan refund berhasil dikirim.');
+    }
 }

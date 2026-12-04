@@ -21,6 +21,10 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $shipping_cost
  * @property int|null $discount
  * @property string|null $coupon_code
+ * @property string|null $refund_status
+ * @property string|null $refund_reason
+ * @property \Illuminate\Support\Carbon|null $refund_requested_at
+ * @property \Illuminate\Support\Carbon|null $refund_processed_at
  * @property int|null $service_fee
  * @property int|null $grand_total
  * @property bool|null $is_cost_estimated
@@ -101,6 +105,10 @@ class Transaction extends Model
         'shipping_cost',
         'discount',
         'coupon_code',
+        'refund_status',
+        'refund_reason',
+        'refund_requested_at',
+        'refund_processed_at',
         'service_fee',
         'grand_total',
         'is_cost_estimated',
@@ -126,6 +134,8 @@ class Transaction extends Model
         'paid_at' => 'datetime',
         'payment_metadata' => 'array',
         'is_cost_estimated' => 'boolean',
+        'refund_requested_at' => 'datetime',
+        'refund_processed_at' => 'datetime',
     ];
 
     public function isPaid(): bool

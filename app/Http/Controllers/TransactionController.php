@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateTransactionShippingRequest;
 use App\Models\AppNotification;
 use App\Models\Transaction;
+use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
@@ -153,5 +154,29 @@ class TransactionController extends Controller
         }
 
         return back()->with('success', 'Status pengiriman berhasil diperbarui.');
+    }
+
+    public function updateRefund(Request $request, Transaction $transaction)
+    {
+        $data = $request->validate([
+            'refund_status' => 'required|in:none,requested,approved,rejected,refunded',
+        ]);
+        $transaction->refund_status = $data['refund_status'];
+        $transaction->refund_processed_at = in_array($data['refund_status'], ['approved', 'rejected', 'refunded'], true) ? now() : $transaction->refund_processed_at;
+        $transaction->save();
+
+        if ($transaction->user_id) {
+            AppNotification::create([
+                'user_id' => $transaction->user_id,
+                'target_role' => 'user',
+                'type' => 'refund_status',
+                'title' => 'Update Refund',
+                'message' => 'Pesanan '.$transaction->order_id.' status refund: '.$data['refund_status'],
+                'url' => route('user.order.index'),
+                'data' => ['transaction_id' => $transaction->id, 'refund_status' => $data['refund_status']],
+            ]);
+        }
+
+        return back()->with('success', 'Status refund berhasil diperbarui.');
     }
 }

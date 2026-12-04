@@ -27,7 +27,13 @@
             </div>
             <div class="order-shipping__row">
                 <span class="order-shipping__label">No. Resi</span>
-                <span class="order-shipping__value">{{ $transaction->shipping_resi ?: '-' }}</span>
+                <span class="order-shipping__value">
+                    @if($transaction->shipping_resi)
+                        <a href="https://cekresi.com/?noresi={{ urlencode($transaction->shipping_resi) }}" target="_blank" rel="noopener" style="color:#2563EB;text-decoration:underline;">{{ $transaction->shipping_resi }} (Lacak)</a>
+                    @else
+                        -
+                    @endif
+                </span>
             </div>
         </div>
 
@@ -60,6 +66,15 @@
             </div>
             <div class="order-card__action" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <a href="{{ route('user.order.invoice', $transaction->order_id) }}" class="account-btn" style="padding:10px 16px;font-size:13px;text-decoration:none;">Invoice</a>
+                @if($transaction->isPaid() && ($transaction->refund_status ?? 'none') === 'none')
+                    <form action="{{ route('user.order.refund.request', $transaction->order_id) }}" method="POST" style="display:inline;" onsubmit="var r=prompt('Alasan refund/retur:'); if(!r){return false;} this.querySelector('[name=reason]').value=r;">
+                        @csrf
+                        <input type="hidden" name="reason" value="">
+                        <button type="submit" class="account-btn" style="padding:10px 16px;font-size:13px;">Ajukan Refund</button>
+                    </form>
+                @elseif(($transaction->refund_status ?? 'none') !== 'none')
+                    <span class="order-status {{ in_array($transaction->refund_status, ['approved','refunded']) ? 'is-success' : ($transaction->refund_status === 'rejected' ? 'is-danger' : 'is-warning') }}">Refund: {{ ucfirst($transaction->refund_status) }}</span>
+                @endif
                 @if(strtolower((string) $transaction->transaction_status) === 'pending' && $transaction->snap_token)
                     <button class="continue-payment account-btn account-btn-primary" style="padding:10px 16px;font-size:13px;" data-order-id="{{ $transaction->order_id }}">
                         Lanjutkan Pembayaran

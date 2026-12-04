@@ -171,11 +171,11 @@
                                             data-confirm="Are you sure you want to remove this item?" data-confirm-title="Hapus Item" data-confirm-btn="Ya, hapus">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit"
+                                            <button type="submit" aria-label="Hapus item dari keranjang"
                                                 style="background-color: transparent; border: none; color: #dc3545; padding: 5px 10px; cursor: pointer; transition: all 0.3s ease; border-radius: 5px;"
                                                 onmouseover="this.style.backgroundColor='#dc3545'; this.style.color='white';"
                                                 onmouseout="this.style.backgroundColor='transparent'; this.style.color='#dc3545';">
-                                                <i class="fa fa-trash-alt"></i>
+                                                <i class="fa fa-trash-alt" aria-hidden="true"></i>
                                             </button>
                                         </form>
                                     </div>

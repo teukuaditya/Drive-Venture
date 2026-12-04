@@ -106,6 +106,7 @@ Route::prefix('user')->name('user.')->group(function () {
         Route::prefix('orders')->name('order.')->group(function () {
             Route::get('/order-history', [UserOrderController::class, 'index'])->name('index');
             Route::get('/{orderId}/invoice', [UserOrderController::class, 'invoice'])->name('invoice');
+            Route::post('/{orderId}/refund-request', [UserOrderController::class, 'requestRefund'])->middleware('throttle:10,1')->name('refund.request');
             Route::get('/snap-token', [UserOrderController::class, 'SnapToken'])->middleware('throttle:30,1');
             Route::post('/payment-success', [UserOrderController::class, 'handlePaymentSuccess'])->middleware('throttle:30,1');
         });
@@ -177,6 +178,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::resource('transactions', TransactionController::class)->only(['index']);
     Route::get('transactions/{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
     Route::patch('transactions/{transaction}/shipping', [TransactionController::class, 'updateShipping'])->name('transactions.shipping.update');
+    Route::patch('transactions/{transaction}/refund', [TransactionController::class, 'updateRefund'])->name('transactions.refund.update');
     Route::redirect('transactions-details', '/admin/transactions')->name('transactions-details.index');
     Route::resource('carts', CartController::class)->only(['index']);
 
