@@ -840,7 +840,34 @@ body.page-home .section-slide { margin-top: 0 !important; }
   box-shadow: none;
   padding: 0 15px 8px 32px;
   background: #fff;
-  display: block;
+  display: none;
+}
+
+.menu-mobile li.menu-item-has-children > a {
+  padding-right: 44px;
+}
+
+.menu-mobile .mobile-submenu-toggle {
+  position: absolute;
+  right: 8px;
+  top: 0;
+  width: 40px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.menu-mobile .mobile-submenu-toggle i {
+  transition: transform .2s ease;
+}
+
+.menu-mobile .mobile-submenu-toggle.is-open i {
+  transform: rotate(90deg);
 }
 
 .menu-mobile .sub-menu li a {
