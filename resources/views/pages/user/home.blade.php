@@ -639,8 +639,23 @@
   }
 
   /* --- Product card polish (dimensi kartu tetap) --- */
-  .page-home .home-prod-pic { background: #f3f4f6; overflow: hidden; position: relative; }
+  .page-home .home-prod-pic {
+    background: #f3f4f6;
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+  }
+  .page-home .home-prod-pic > a:first-child {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
   .page-home .home-prod-pic .home-prod-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
     transition: transform 0.35s ease;
   }
   .page-home .home-prod-pic:hover .home-prod-img {
