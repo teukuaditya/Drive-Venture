@@ -48,6 +48,7 @@ class AppNotification extends Model
 
         if ($notification) {
             $notification->update($payload);
+
             return $notification;
         }
 

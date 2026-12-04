@@ -13,8 +13,8 @@ class CartController extends Controller
         $search = trim((string) $request->input('q', ''));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->whereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
-                  ->orWhereHas('product', fn($p) => $p->where('title', 'like', "%{$search}%"));
+                $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
+                    ->orWhereHas('product', fn ($p) => $p->where('title', 'like', "%{$search}%"));
             });
         }
         $carts = $query->paginate(20)->withQueryString();
@@ -25,6 +25,7 @@ class CartController extends Controller
                 'total' => $carts->total(),
             ]);
         }
+
         return view('pages.admin.carts.index', compact('carts', 'filters'));
     }
 }

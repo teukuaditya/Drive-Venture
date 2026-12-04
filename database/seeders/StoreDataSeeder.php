@@ -71,9 +71,9 @@ class StoreDataSeeder extends Seeder
                 if ($m < $currentMonth) {
                     $trxDate = Carbon::create($currentYear, $m, 15, 14, 30, 0);
                     $trx = Transaction::create([
-                        'order_id' => 'DRVN-' . $currentYear . sprintf('%02d', $m) . '-01',
+                        'order_id' => 'DRVN-'.$currentYear.sprintf('%02d', $m).'-01',
                         'user_id' => $user->id,
-                        'customer_name' => 'Customer DRVN Bulan ' . $m,
+                        'customer_name' => 'Customer DRVN Bulan '.$m,
                         'gross_amount' => $amount,
                         'payment_type' => 'bank_transfer',
                         'courier' => 'JNE',

@@ -31,6 +31,7 @@ class UserController extends Controller
                 'total' => $users->total(),
             ]);
         }
+
         return view('pages.admin.users.index', compact('users', 'filters'));
     }
 

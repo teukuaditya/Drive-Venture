@@ -96,7 +96,7 @@ class ProductController extends Controller
             '2' => $product->reviews->where('rating', 2)->count(),
             '1' => $product->reviews->where('rating', 1)->count(),
             'with_comment' => $product->reviews->filter(fn ($r) => filled(trim((string) $r->comment)))->count(),
-            'with_media' => $product->reviews->filter(fn ($r) => !empty($r->images))->count(),
+            'with_media' => $product->reviews->filter(fn ($r) => ! empty($r->images))->count(),
         ];
 
         return view(

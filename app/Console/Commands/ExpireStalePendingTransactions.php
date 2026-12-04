@@ -48,6 +48,7 @@ class ExpireStalePendingTransactions extends Command
             $this->line(($dry ? '[dry-run] ' : '')."{$transaction->order_id}: {$transaction->transaction_status} -> {$status}");
             if ($dry) {
                 $processed++;
+
                 continue;
             }
 
@@ -70,6 +71,7 @@ class ExpireStalePendingTransactions extends Command
         }
 
         $this->info("Selesai. {$processed} transaksi pending stale diproses.");
+
         return self::SUCCESS;
     }
 
@@ -83,9 +85,11 @@ class ExpireStalePendingTransactions extends Command
             Config::$serverKey = $serverKey;
             Config::$isProduction = (bool) config('midtrans.is_production', false);
             $status = MidtransTransaction::status($orderId);
+
             return is_string($status) ? json_decode($status, true) : (array) $status;
         } catch (\Throwable $e) {
             Log::debug('ExpireStalePending verify skipped', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+
             return null;
         }
     }

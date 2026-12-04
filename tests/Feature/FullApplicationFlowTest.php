@@ -12,7 +12,6 @@ use App\Models\Wishlist;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -25,6 +24,7 @@ class FullApplicationFlowTest extends TestCase
     use DatabaseTransactions;
 
     private User $admin;
+
     private User $user;
 
     protected function setUp(): void
@@ -65,7 +65,7 @@ class FullApplicationFlowTest extends TestCase
 
     public function test_register_login_logout_flow(): void
     {
-        $email = 'testflow_' . uniqid() . '@mail.test';
+        $email = 'testflow_'.uniqid().'@mail.test';
         $this->post('/register', [
             'name' => 'Flow User',
             'email' => $email,
@@ -135,13 +135,13 @@ class FullApplicationFlowTest extends TestCase
     public function test_admin_can_crud_category(): void
     {
         $this->actingAs($this->admin);
-        $name = 'CAT-' . uniqid();
+        $name = 'CAT-'.uniqid();
 
         $this->post('/admin/categories', ['category_name' => $name, 'description' => 'desc'])->assertRedirect();
         $cat = Category::where('category_name', $name)->firstOrFail();
 
-        $this->put("/admin/categories/{$cat->id}", ['category_name' => $name . '-UPD', 'description' => 'upd'])->assertRedirect();
-        $this->assertDatabaseHas('categories', ['id' => $cat->id, 'category_name' => $name . '-UPD']);
+        $this->put("/admin/categories/{$cat->id}", ['category_name' => $name.'-UPD', 'description' => 'upd'])->assertRedirect();
+        $this->assertDatabaseHas('categories', ['id' => $cat->id, 'category_name' => $name.'-UPD']);
 
         $this->delete("/admin/categories/{$cat->id}")->assertRedirect();
         $this->assertDatabaseMissing('categories', ['id' => $cat->id]);
@@ -155,7 +155,7 @@ class FullApplicationFlowTest extends TestCase
         $payload = [
             'category_id' => $cat->id,
             'brand' => 'TestBrand',
-            'title' => 'Test Product ' . uniqid(),
+            'title' => 'Test Product '.uniqid(),
             'description' => 'Desc',
             'price' => 100000,
             'stock' => 10,
@@ -166,7 +166,7 @@ class FullApplicationFlowTest extends TestCase
         $this->post('/admin/products', $payload)->assertRedirect();
         $product = Product::where('title', $payload['title'])->firstOrFail();
 
-        $payload['title'] = $payload['title'] . ' UPD';
+        $payload['title'] = $payload['title'].' UPD';
         $payload['stock'] = 5;
         $this->put("/admin/products/{$product->id}", $payload)->assertRedirect();
         $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 5]);
@@ -262,7 +262,7 @@ class FullApplicationFlowTest extends TestCase
         $product = Product::firstOrFail();
         $this->get(route('user.products.show', $product->id))->assertOk();
 
-        $searchUrl = '/products/search?query=' . urlencode(substr($product->title, 0, 3));
+        $searchUrl = '/products/search?query='.urlencode(substr($product->title, 0, 3));
         $this->get($searchUrl)->assertOk();
         $ajax = $this->getJson($searchUrl, ['X-Requested-With' => 'XMLHttpRequest']);
         $ajax->assertOk()->assertJsonStructure(['count', 'query', 'html', 'pagination']);
@@ -283,7 +283,7 @@ class FullApplicationFlowTest extends TestCase
         $this->actingAs($this->user);
         $cart = Cart::create(['user_id' => $this->user->id, 'product_id' => $product->id, 'quantity' => 1, 'size' => 'M']);
 
-        $this->get('/user/checkout?cartItems=' . $cart->id)->assertOk();
+        $this->get('/user/checkout?cartItems='.$cart->id)->assertOk();
     }
 
     public function test_min_order_setting_blocks_checkout_transaction(): void
@@ -294,11 +294,11 @@ class FullApplicationFlowTest extends TestCase
         $this->actingAs($this->user);
 
         $resp = $this->postJson('/user/checkout/createTransaction', [
-            'order_id' => 'TEST-MIN-' . uniqid(),
+            'order_id' => 'TEST-MIN-'.uniqid(),
             'gross_amount' => 1000,
             'payment_type' => 'qris',
             'transaction_status' => 'pending',
-            'transaction_id' => 'trx-' . uniqid(),
+            'transaction_id' => 'trx-'.uniqid(),
             'customer_name' => $this->user->name,
             'courier' => 'JNE',
             'courier_service' => 'REG',
@@ -330,12 +330,12 @@ class FullApplicationFlowTest extends TestCase
 
     public function test_midtrans_callback_accepts_valid_signature_and_updates_transaction(): void
     {
-        $orderId = 'ORDER-CB-' . uniqid();
+        $orderId = 'ORDER-CB-'.uniqid();
         $gross = 150000;
         $statusCode = '200';
         $serverKey = config('midtrans.server_key') ?: 'dummy-server-key';
         config(['midtrans.server_key' => $serverKey]);
-        $signature = hash('sha512', $orderId . $statusCode . $gross . '.00' . $serverKey);
+        $signature = hash('sha512', $orderId.$statusCode.$gross.'.00'.$serverKey);
 
         $tx = Transaction::create([
             'order_id' => $orderId,
@@ -350,7 +350,7 @@ class FullApplicationFlowTest extends TestCase
         $this->postJson('/api/midtrans/callback', [
             'order_id' => $orderId,
             'status_code' => $statusCode,
-            'gross_amount' => $gross . '.00',
+            'gross_amount' => $gross.'.00',
             'signature_key' => $signature,
             'transaction_status' => 'settlement',
         ])->assertOk();
@@ -364,7 +364,7 @@ class FullApplicationFlowTest extends TestCase
     public function test_admin_cannot_delete_self(): void
     {
         $this->actingAs($this->admin);
-        $resp = $this->delete('/admin/users/' . $this->admin->id);
+        $resp = $this->delete('/admin/users/'.$this->admin->id);
         $resp->assertRedirect();
         $this->assertDatabaseHas('users', ['id' => $this->admin->id]);
     }
@@ -375,11 +375,11 @@ class FullApplicationFlowTest extends TestCase
     {
         $cat = Category::firstOrFail();
         $inStock = Product::create([
-            'category_id' => $cat->id, 'brand' => 'B', 'title' => 'InStock ' . uniqid(),
+            'category_id' => $cat->id, 'brand' => 'B', 'title' => 'InStock '.uniqid(),
             'description' => 'd', 'price' => 1000, 'stock' => 5, 'weight' => 100,
         ]);
         $outStock = Product::create([
-            'category_id' => $cat->id, 'brand' => 'B', 'title' => 'OutStock ' . uniqid(),
+            'category_id' => $cat->id, 'brand' => 'B', 'title' => 'OutStock '.uniqid(),
             'description' => 'd', 'price' => 1000, 'stock' => 0, 'weight' => 100,
         ]);
 

@@ -12,12 +12,12 @@ class WishlistController extends Controller
     public function index(Request $request)
     {
         $wishlists = Wishlist::with(['product' => function ($q) {
-                $q->with('category')
-                    ->withSum(['transactionDetails as sold_count' => function ($sq) {
-                        $sq->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
-                    }], 'quantity')
-                    ->withAvg('reviews', 'rating');
-            }])
+            $q->with('category')
+                ->withSum(['transactionDetails as sold_count' => function ($sq) {
+                    $sq->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
+                }], 'quantity')
+                ->withAvg('reviews', 'rating');
+        }])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->get();
@@ -35,6 +35,7 @@ class WishlistController extends Controller
 
         if ($existing) {
             $existing->delete();
+
             return response()->json(['wishlisted' => false]);
         }
 

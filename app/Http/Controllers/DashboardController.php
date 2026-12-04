@@ -16,6 +16,7 @@ class DashboardController extends Controller
     public function index()
     {
         $data = $this->collectTelemetryData();
+
         return view('pages.admin.dashboard.index', $data);
     }
 
@@ -25,6 +26,7 @@ class DashboardController extends Controller
     public function telemetry()
     {
         $data = $this->collectTelemetryData();
+
         return response()->json([
             'status' => 'ok',
             'data' => $data,
@@ -53,13 +55,14 @@ class DashboardController extends Controller
             ->get()
             ->map(function ($p) {
                 $img = is_array($p->image) ? ($p->image[0] ?? null) : $p->image;
+
                 return [
                     'id' => $p->id,
                     'title' => $p->title,
                     'brand' => $p->brand,
-                    'price_formatted' => 'Rp ' . number_format($p->price, 0, ',', '.'),
-                    'image_url' => $img ? asset('storage/products/' . $img) : null,
-                    'url' => route('admin.products.index') . '?highlight=' . $p->id,
+                    'price_formatted' => 'Rp '.number_format($p->price, 0, ',', '.'),
+                    'image_url' => $img ? asset('storage/products/'.$img) : null,
+                    'url' => route('admin.products.index').'?highlight='.$p->id,
                 ];
             });
 
@@ -73,7 +76,7 @@ class DashboardController extends Controller
                     'order_id' => $t->order_id,
                     'customer_name' => $t->customer_name,
                     'status' => $t->transaction_status ?? 'pending',
-                    'amount_formatted' => 'Rp ' . number_format($t->gross_amount, 0, ',', '.'),
+                    'amount_formatted' => 'Rp '.number_format($t->gross_amount, 0, ',', '.'),
                     'url' => route('admin.transactions.index'),
                 ];
             });
@@ -108,7 +111,7 @@ class DashboardController extends Controller
 
         $headers = [
             'Content-Type' => 'text/csv; charset=utf-8',
-            'Content-Disposition' => 'attachment; filename="drvn_sales_telemetry_' . date('Ymd_His') . '.csv"',
+            'Content-Disposition' => 'attachment; filename="drvn_sales_telemetry_'.date('Ymd_His').'.csv"',
         ];
 
         $callback = function () use ($transactions) {
@@ -122,7 +125,7 @@ class DashboardController extends Controller
                     $t->gross_amount,
                     $t->transaction_status,
                     $t->payment_type,
-                    $t->courier . ' ' . $t->courier_service,
+                    $t->courier.' '.$t->courier_service,
                     $t->transaction_time,
                 ]);
             }
@@ -255,8 +258,8 @@ class DashboardController extends Controller
             $ts = $rt->transaction_time ? Carbon::parse($rt->transaction_time) : $rt->created_at;
             $activityFeed[] = [
                 'type' => $isPaid ? 'payment' : 'order',
-                'title' => $isPaid ? 'Pembayaran Terverifikasi #' . $rt->order_id : 'Pesanan Baru Masuk #' . $rt->order_id,
-                'details' => 'Rp ' . number_format($rt->gross_amount, 0, ',', '.') . ' • Pelanggan: ' . $rt->customer_name . ' • ' . ($rt->courier ?? 'JNE') . ' ' . ($rt->courier_service ?? 'REG'),
+                'title' => $isPaid ? 'Pembayaran Terverifikasi #'.$rt->order_id : 'Pesanan Baru Masuk #'.$rt->order_id,
+                'details' => 'Rp '.number_format($rt->gross_amount, 0, ',', '.').' • Pelanggan: '.$rt->customer_name.' • '.($rt->courier ?? 'JNE').' '.($rt->courier_service ?? 'REG'),
                 'time_ago' => $ts ? $ts->diffForHumans() : 'baru saja',
                 'badge' => $isPaid ? 'Settlement' : 'New Order',
                 'badge_color' => $isPaid ? '#059669' : '#4F46E5',
@@ -272,8 +275,8 @@ class DashboardController extends Controller
             $ts = $ru->created_at ? Carbon::parse($ru->created_at) : null;
             $activityFeed[] = [
                 'type' => 'user',
-                'title' => 'Registrasi Pelanggan: ' . $ru->name,
-                'details' => $ru->email . ($ru->address ? ' • ' . substr($ru->address, 0, 30) . '...' : ''),
+                'title' => 'Registrasi Pelanggan: '.$ru->name,
+                'details' => $ru->email.($ru->address ? ' • '.substr($ru->address, 0, 30).'...' : ''),
                 'time_ago' => $ts ? $ts->diffForHumans() : 'baru saja',
                 'badge' => 'Verified User',
                 'badge_color' => '#D97706',
@@ -308,6 +311,7 @@ class DashboardController extends Controller
         $activityFeed = array_slice($activityFeed, 0, 5);
         $activityFeed = array_map(function ($item) {
             unset($item['_ts']);
+
             return $item;
         }, $activityFeed);
 
@@ -317,13 +321,14 @@ class DashboardController extends Controller
             $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
             $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
             $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
-            $token = 'tx:' . $nt->id . ':' . ($nt->transaction_status ?? 'pending');
+            $token = 'tx:'.$nt->id.':'.($nt->transaction_status ?? 'pending');
+
             return [
                 'id' => $nt->id,
                 'status' => $nt->transaction_status ?? 'pending',
                 'token' => $token,
-                'title' => $isPaid ? 'Pembayaran #' . $nt->order_id : 'Pesanan #' . $nt->order_id . ' (' . $statusLabel . ')',
-                'desc' => 'Rp ' . number_format($nt->gross_amount, 0, ',', '.') . ' • ' . ($nt->customer_name ?? 'Customer'),
+                'title' => $isPaid ? 'Pembayaran #'.$nt->order_id : 'Pesanan #'.$nt->order_id.' ('.$statusLabel.')',
+                'desc' => 'Rp '.number_format($nt->gross_amount, 0, ',', '.').' • '.($nt->customer_name ?? 'Customer'),
                 'time_ago' => $time ? Carbon::parse($time)->diffForHumans() : 'baru saja',
                 'icon' => $isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'),
                 'icon_bg' => $isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'),
@@ -338,9 +343,10 @@ class DashboardController extends Controller
                 ->latest('created_at')->limit(6)->get()->map(function ($n) {
                     $isChat = $n->type === 'chat';
                     $isReview = $n->type === 'review';
-                    $token = 'an:' . $n->id . ':' . ($n->read_at ? 'r' : 'u');
+                    $token = 'an:'.$n->id.':'.($n->read_at ? 'r' : 'u');
+
                     return [
-                        'id' => 'an-' . $n->id,
+                        'id' => 'an-'.$n->id,
                         'status' => $n->read_at ? 'read' : 'unread',
                         'token' => $token,
                         'title' => $n->title,
@@ -356,11 +362,12 @@ class DashboardController extends Controller
 
         $notifications = $txNotifs->concat($appNotifs)->sortByDesc('created_at')->take(8)->values()->map(function ($n) {
             unset($n['created_at']);
+
             return $n;
         });
 
         $notificationSignature = $notifications->map(function ($n) {
-            return $n['token'] ?? (($n['id'] ?? '') . ':' . ($n['status'] ?? ''));
+            return $n['token'] ?? (($n['id'] ?? '').':'.($n['status'] ?? ''));
         })->implode('|');
 
         // Backward compatibility for existing Blade references
@@ -375,10 +382,10 @@ class DashboardController extends Controller
             'order_id' => $latestTx->order_id,
             'customer_name' => $latestTx->customer_name ?? 'Pelanggan',
             'gross_amount' => (int) $latestTx->gross_amount,
-            'gross_amount_formatted' => 'Rp ' . number_format($latestTx->gross_amount, 0, ',', '.'),
+            'gross_amount_formatted' => 'Rp '.number_format($latestTx->gross_amount, 0, ',', '.'),
             'transaction_status' => $latestTx->transaction_status ?? 'pending',
             'payment_type' => $latestTx->payment_type ?? 'online',
-            'courier' => trim(($latestTx->courier ?? '') . ' ' . ($latestTx->courier_service ?? '')),
+            'courier' => trim(($latestTx->courier ?? '').' '.($latestTx->courier_service ?? '')),
             'created_at' => $latestTx->created_at ? $latestTx->created_at->diffForHumans() : 'baru saja',
         ] : null;
         $totalTransactionsCount = Transaction::count();

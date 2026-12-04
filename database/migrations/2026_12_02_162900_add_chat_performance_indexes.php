@@ -31,11 +31,13 @@ return new class extends Migration
             Schema::table('messages', function (Blueprint $table) {
                 $table->dropIndex('messages_conv_admin_created_idx');
             });
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+        }
         try {
             Schema::table('conversations', function (Blueprint $table) {
                 $table->dropIndex('conversations_last_message_at_idx');
             });
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+        }
     }
 };

@@ -50,6 +50,7 @@ class SettingController extends Controller
                     $path = $request->file($key)->store('settings', 'public');
                     Setting::setValue($key, $path, $meta['group'], 'file');
                 }
+
                 continue;
             }
 

@@ -7,15 +7,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreChatMessageRequest;
 use App\Models\AppNotification;
 use App\Models\Conversation;
-use App\Models\Message;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class ChatController extends Controller
 {
     use FormatsChatMessages;
+
     public function index(Request $request)
     {
         $conversation = $this->getOrCreateConversation();
@@ -77,7 +76,7 @@ class ChatController extends Controller
         $preview = $body !== '' ? $body : ($hasImage ? 'Foto' : 'Produk');
         if ($productId && $body === '' && ! $hasImage) {
             $p = \App\Models\Product::select('id', 'title')->find($productId);
-            $preview = 'Produk: ' . ($p->title ?? 'Produk');
+            $preview = 'Produk: '.($p->title ?? 'Produk');
         }
         $conversation->update([
             'last_message_at' => now(),
@@ -87,7 +86,7 @@ class ChatController extends Controller
 
         $senderName = Auth::user()->name ?? 'User';
         AppNotification::upsertUnreadChat($conversation->id, 'admin', null, [
-            'title' => 'Pesan baru dari ' . $senderName,
+            'title' => 'Pesan baru dari '.$senderName,
             'message' => mb_substr($preview, 0, 200),
             'url' => route('admin.chats.index', ['conversation' => $conversation->id]),
             'data' => ['sender_id' => Auth::id()],
@@ -115,7 +114,7 @@ class ChatController extends Controller
             ->where('is_admin', true)
             ->when($conversation->user_last_read_at, fn ($q) => $q->where('created_at', '>', $conversation->user_last_read_at))
             ->count();
+
         return response()->json(['unread' => $unread]);
     }
-
 }

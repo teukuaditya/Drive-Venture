@@ -15,6 +15,7 @@ class Setting extends Model
     public static function getValue(string $key, $default = null)
     {
         $settings = static::allCached();
+
         return array_key_exists($key, $settings) ? $settings[$key] : $default;
     }
 

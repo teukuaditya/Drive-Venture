@@ -41,6 +41,7 @@ return new class extends Migration
             Schema::rename('transactions_new', 'transactions');
 
             Schema::enableForeignKeyConstraints();
+
             return;
         }
 
@@ -90,6 +91,7 @@ return new class extends Migration
             Schema::rename('transactions_old', 'transactions');
 
             Schema::enableForeignKeyConstraints();
+
             return;
         }
 
@@ -97,7 +99,7 @@ return new class extends Migration
             $table->dropForeign(['user_id']);
         });
 
-        DB::statement("DELETE FROM `transactions` WHERE `user_id` IS NULL");
+        DB::statement('DELETE FROM `transactions` WHERE `user_id` IS NULL');
         DB::statement('ALTER TABLE `transactions` MODIFY `user_id` BIGINT UNSIGNED NOT NULL');
 
         Schema::table('transactions', function (Blueprint $table) {

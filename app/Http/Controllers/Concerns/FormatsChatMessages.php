@@ -25,7 +25,7 @@ trait FormatsChatMessages
                 'id' => $p->id,
                 'title' => $p->title,
                 'price' => (int) $p->price,
-                'price_formatted' => 'Rp ' . number_format((int) $p->price, 0, ',', '.'),
+                'price_formatted' => 'Rp '.number_format((int) $p->price, 0, ',', '.'),
                 'image_url' => $p->primaryImageUrl(),
                 'url' => route('user.products.show', $p->id),
             ];

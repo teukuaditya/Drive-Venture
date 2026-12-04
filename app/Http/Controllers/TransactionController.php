@@ -154,5 +154,4 @@ class TransactionController extends Controller
 
         return back()->with('success', 'Status pengiriman berhasil diperbarui.');
     }
-
 }

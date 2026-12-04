@@ -26,7 +26,7 @@ class MidtransIntegrationTest extends TestCase
         $product = Product::first() ?? Product::create([
             'category_id' => $category->id,
             'title' => 'Test Item',
-            'slug' => 'test-item-' . uniqid(),
+            'slug' => 'test-item-'.uniqid(),
             'price' => 25000,
             'stock' => 10,
             'description' => 'Test Description',
@@ -39,7 +39,7 @@ class MidtransIntegrationTest extends TestCase
             'size' => 'M',
         ]);
 
-        $orderId = 'TEST-' . uniqid();
+        $orderId = 'TEST-'.uniqid();
         $response = $this->actingAs($user)->postJson(route('user.checkout.snap-token'), [
             'order_id' => $orderId,
             'gross_amount' => (int) $product->price,
@@ -59,7 +59,7 @@ class MidtransIntegrationTest extends TestCase
         ]);
 
         if ($response->status() >= 500) {
-            $this->markTestSkipped('Midtrans Snap Token tidak dapat dibuat di environment ini: ' . $response->json('error'));
+            $this->markTestSkipped('Midtrans Snap Token tidak dapat dibuat di environment ini: '.$response->json('error'));
         }
 
         $response->assertStatus(200);
@@ -82,13 +82,13 @@ class MidtransIntegrationTest extends TestCase
 
     public function test_callback_validates_signature_correctly(): void
     {
-        $orderId = 'ORDER-TEST-' . uniqid();
+        $orderId = 'ORDER-TEST-'.uniqid();
         $statusCode = '200';
         $grossAmount = '50000.00';
 
         // Signature generated using signature key or server key
         $key = config('midtrans.signature_key') ?: config('midtrans.server_key');
-        $validSignature = hash('sha512', $orderId . $statusCode . $grossAmount . $key);
+        $validSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$key);
 
         // When signature is valid, it looks for transaction.
         // If transaction doesn't exist, it should return 404 (not 403 invalid signature),

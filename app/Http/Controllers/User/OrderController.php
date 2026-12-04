@@ -37,12 +37,13 @@ class OrderController extends Controller
             $html = view('pages.user.order._cards', compact('transactions'))->render();
             if ($transactions->isEmpty() && $transactions->currentPage() === 1) {
                 $html = '<div style="text-align:center;padding:48px 16px;color:#6B7280;">'
-                    . '<div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-receipt"></i></div>'
-                    . '<p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">' . ($filter ? 'Tidak ada pesanan untuk filter ini' : 'Belum ada riwayat pesanan') . '</p>'
-                    . '<p style="font-size:14px;margin:0 0 16px;">' . ($filter ? 'Coba pilih status lain.' : 'Pesanan Anda akan muncul di sini setelah checkout.') . '</p>'
-                    . ($filter ? '' : '<a href="' . route('user.products.index') . '" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Mulai Belanja</a>')
-                    . '</div>';
+                    .'<div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-receipt"></i></div>'
+                    .'<p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">'.($filter ? 'Tidak ada pesanan untuk filter ini' : 'Belum ada riwayat pesanan').'</p>'
+                    .'<p style="font-size:14px;margin:0 0 16px;">'.($filter ? 'Coba pilih status lain.' : 'Pesanan Anda akan muncul di sini setelah checkout.').'</p>'
+                    .($filter ? '' : '<a href="'.route('user.products.index').'" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Mulai Belanja</a>')
+                    .'</div>';
             }
+
             return response()->json([
                 'html' => $html,
                 'next_page_url' => $transactions->nextPageUrl(),
@@ -147,6 +148,7 @@ class OrderController extends Controller
         $serverKey = config('midtrans.server_key');
         if (! $serverKey) {
             Log::warning('verifyWithMidtrans: server key kosong, skip verifikasi.');
+
             return null;
         }
 
@@ -154,9 +156,11 @@ class OrderController extends Controller
             Config::$serverKey = $serverKey;
             Config::$isProduction = (bool) config('midtrans.is_production', false);
             $status = MidtransTransaction::status($orderId);
+
             return is_string($status) ? json_decode($status, true) : (array) $status;
         } catch (\Throwable $e) {
             Log::warning('verifyWithMidtrans gagal: '.$e->getMessage());
+
             return null;
         }
     }

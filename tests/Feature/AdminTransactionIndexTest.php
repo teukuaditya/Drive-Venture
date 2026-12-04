@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Transaction;
 use App\Models\User;
-use App\Services\MidtransPaymentSync;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 

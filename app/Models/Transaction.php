@@ -18,17 +18,27 @@ class Transaction extends Model
     ];
 
     public const SHIPPING_DIPROSES = 'diproses';
+
     public const SHIPPING_DIKEMAS = 'dikemas';
+
     public const SHIPPING_DIKIRIM = 'dikirim';
+
     public const SHIPPING_SAMPAI = 'sampai';
+
     public const SHIPPING_DIBATALKAN = 'dibatalkan';
 
     public const PAYMENT_PENDING = 'pending';
+
     public const PAYMENT_SETTLEMENT = 'settlement';
+
     public const PAYMENT_CAPTURE = 'capture';
+
     public const PAYMENT_EXPIRE = 'expire';
+
     public const PAYMENT_CANCEL = 'cancel';
+
     public const PAYMENT_DENY = 'deny';
+
     public const PAYMENT_FAILURE = 'failure';
 
     public const TERMINAL_PAYMENT_FAILURES = [

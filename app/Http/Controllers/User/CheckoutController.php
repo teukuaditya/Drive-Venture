@@ -94,6 +94,7 @@ class CheckoutController extends Controller
             if ($existing) {
                 if ((int) $existing->user_id !== (int) Auth::id()) {
                     DB::rollBack();
+
                     return response()->json(['success' => false, 'message' => 'Order tidak valid.'], 403);
                 }
                 // Idempotent: transaksi sudah dibuat (mis. reservasi saat snap token).
@@ -103,6 +104,7 @@ class CheckoutController extends Controller
                 $existing->save();
                 Cart::where('user_id', Auth::id())->whereIn('product_id', $productIds)->delete();
                 DB::commit();
+
                 return response()->json([
                     'success' => true,
                     'order_id' => $existing->order_id,

@@ -1,28 +1,27 @@
 <?php
 
+use App\Http\Controllers\Admin\ChatController as AdminChatController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+// USER (Frontend) Controllers
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
-// USER (Frontend) Controllers
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\TransactionController;
-use App\Http\Controllers\TransactionDetailController;
 use App\Http\Controllers\User\AboutController as UserAboutController;
 use App\Http\Controllers\User\CartController as UserCartController;
-use App\Http\Controllers\User\WishlistController as UserWishlistController;
 use App\Http\Controllers\User\CategoryController as UserCategoryController;
+// ADMIN (Backend) Controllers
+use App\Http\Controllers\User\ChatController as UserChatController;
 use App\Http\Controllers\User\CheckoutController as UserCheckoutController;
 use App\Http\Controllers\User\HomeController as UserHomeController;
-// ADMIN (Backend) Controllers
+use App\Http\Controllers\User\NotificationController as UserNotificationController;
 use App\Http\Controllers\User\OrderController as UserOrderController;
 use App\Http\Controllers\User\ProductController as UserProductController;
 use App\Http\Controllers\User\ReviewController as UserReviewController;
 use App\Http\Controllers\User\UserController as UserUserController;
-use App\Http\Controllers\User\ChatController as UserChatController;
-use App\Http\Controllers\User\NotificationController as UserNotificationController;
-use App\Http\Controllers\Admin\ChatController as AdminChatController;
-use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
-use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\User\WishlistController as UserWishlistController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;

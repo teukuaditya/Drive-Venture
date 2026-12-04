@@ -15,8 +15,8 @@ class ReviewController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('comment', 'like', "%{$search}%")
-                    ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
-                    ->orWhereHas('product', fn($p) => $p->where('title', 'like', "%{$search}%"));
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"))
+                    ->orWhereHas('product', fn ($p) => $p->where('title', 'like', "%{$search}%"));
             });
         }
         $rating = $request->input('rating', '');
@@ -33,6 +33,7 @@ class ReviewController extends Controller
                 'total' => $reviews->total(),
             ]);
         }
+
         return view('pages.admin.reviews.index', compact('reviews', 'filters'));
     }
 

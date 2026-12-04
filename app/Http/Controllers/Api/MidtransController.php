@@ -134,6 +134,7 @@ class MidtransController extends Controller
                 if (! empty($existing->snap_token)) {
                     return ['transaction' => $existing, 'created' => false, 'reuse_token' => $existing->snap_token];
                 }
+
                 return ['transaction' => $existing, 'created' => false];
             }
 
@@ -405,15 +406,23 @@ class MidtransController extends Controller
     {
         $type = strtolower(trim((string) $type));
         $allowed = ['credit_card', 'bank_transfer', 'ewallet', 'gopay', 'qris', 'cstore', 'kredivo', 'akulaku'];
-        if (in_array($type, $allowed, true)) return $type;
-        if (str_contains($type, 'card')) return 'credit_card';
-        if (preg_match('/(va|bank|echannel|bca|bni|bri|mandiri|permata)/', $type)) return 'bank_transfer';
+        if (in_array($type, $allowed, true)) {
+            return $type;
+        }
+        if (str_contains($type, 'card')) {
+            return 'credit_card';
+        }
+        if (preg_match('/(va|bank|echannel|bca|bni|bri|mandiri|permata)/', $type)) {
+            return 'bank_transfer';
+        }
+
         return $type === '' ? 'bank_transfer' : 'ewallet';
     }
 
     private function normalizeCourier(?string $courier): ?string
     {
         $courier = strtoupper(trim((string) $courier));
+
         return in_array($courier, ['JNE', 'POS', 'SICEPAT'], true) ? $courier : null;
     }
 }

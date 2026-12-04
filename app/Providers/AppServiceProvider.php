@@ -71,10 +71,11 @@ class AppServiceProvider extends ServiceProvider
                     $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
                     $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
                     $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
+
                     return [
-                        'token' => 'tx:' . $nt->id . ':' . ($nt->transaction_status ?? 'pending'),
-                        'title' => $isPaid ? 'Pembayaran #' . $nt->order_id : 'Pesanan #' . $nt->order_id . ' (' . $statusLabel . ')',
-                        'desc' => 'Rp ' . number_format($nt->gross_amount, 0, ',', '.') . ' • ' . ($nt->customer_name ?? 'Customer'),
+                        'token' => 'tx:'.$nt->id.':'.($nt->transaction_status ?? 'pending'),
+                        'title' => $isPaid ? 'Pembayaran #'.$nt->order_id : 'Pesanan #'.$nt->order_id.' ('.$statusLabel.')',
+                        'desc' => 'Rp '.number_format($nt->gross_amount, 0, ',', '.').' • '.($nt->customer_name ?? 'Customer'),
                         'time_ago' => $time ? \Carbon\Carbon::parse($time)->diffForHumans() : 'baru saja',
                         'icon' => $isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'),
                         'icon_bg' => $isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'),
@@ -88,8 +89,9 @@ class AppServiceProvider extends ServiceProvider
                     $appNotifs = AppNotification::where('target_role', 'admin')
                         ->latest('created_at')->limit(6)->get()->map(function ($n) {
                             $isChat = $n->type === 'chat';
+
                             return [
-                                'token' => 'an:' . $n->id . ':' . ($n->read_at ? 'r' : 'u'),
+                                'token' => 'an:'.$n->id.':'.($n->read_at ? 'r' : 'u'),
                                 'title' => $n->title,
                                 'desc' => $n->message ?? '',
                                 'time_ago' => $n->created_at ? $n->created_at->diffForHumans() : 'baru saja',
@@ -133,12 +135,15 @@ class AppServiceProvider extends ServiceProvider
 
         // Company/store settings shared to all views (About, footer, etc.)
         view()->composer('*', function ($view) {
-            if ($view->offsetExists('company')) return;
+            if ($view->offsetExists('company')) {
+                return;
+            }
             $company = Cache::rememberForever('shares.company', function () {
                 if (! Schema::hasTable('settings')) {
                     return $this->defaultCompany();
                 }
                 $s = Setting::allCached();
+
                 return [
                     'name' => $s['store_name'] ?? 'DRVN',
                     'tagline' => $s['store_tagline'] ?? 'all about essentials',

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Log;
 class RajaOngkirController extends Controller
 {
     private const DEST_URL = 'https://rajaongkir.komerce.id/api/v1/destination/domestic-destination';
+
     private const COST_URL = 'https://rajaongkir.komerce.id/api/v1/calculate/domestic-cost';
 
     /** Kunci cache untuk indeks destinasi lokal (dipakai agar autocomplete hemat kuota). */
@@ -240,6 +241,7 @@ class RajaOngkirController extends Controller
                     'services' => collect($normalized)->mapWithKeys(fn ($s) => [strtolower($s['service']) => $s])->all(),
                     'created_at' => now()->timestamp,
                 ]]);
+
                 return $normalized;
             };
 
@@ -249,6 +251,7 @@ class RajaOngkirController extends Controller
                     ['service' => 'REG', 'description' => 'Layanan Reguler', 'cost_raw' => $fallback > 0 ? $fallback : 15000, 'etd' => '2-3 hari'],
                     ['service' => 'YES', 'description' => 'Yakin Esok Sampai', 'cost_raw' => $fallback > 0 ? $fallback + 10000 : 25000, 'etd' => '1 hari'],
                 ]);
+
                 return response()->json(['services' => $services]);
             }
 
@@ -256,6 +259,7 @@ class RajaOngkirController extends Controller
             $cached = Cache::get($cacheKey);
             if ($cached !== null) {
                 $services = $buildServices($cached);
+
                 return response()->json(['services' => $services]);
             }
 

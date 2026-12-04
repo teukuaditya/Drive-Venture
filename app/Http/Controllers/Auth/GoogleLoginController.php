@@ -36,8 +36,8 @@ class GoogleLoginController extends Controller
                 $user->update([
                     'google_token' => $googleUser->token,
                     'google_refresh_token' => $googleUser->refreshToken,
-                    'google_token_expires_at' => $googleUser->expiresIn 
-                        ? now()->addSeconds($googleUser->expiresIn) 
+                    'google_token_expires_at' => $googleUser->expiresIn
+                        ? now()->addSeconds($googleUser->expiresIn)
                         : null,
                 ]);
             } else {
@@ -50,8 +50,8 @@ class GoogleLoginController extends Controller
                         'google_id' => $googleUser->getId(),
                         'google_token' => $googleUser->token,
                         'google_refresh_token' => $googleUser->refreshToken,
-                        'google_token_expires_at' => $googleUser->expiresIn 
-                            ? now()->addSeconds($googleUser->expiresIn) 
+                        'google_token_expires_at' => $googleUser->expiresIn
+                            ? now()->addSeconds($googleUser->expiresIn)
                             : null,
                     ]);
                     $user = $existingUser;
@@ -64,8 +64,8 @@ class GoogleLoginController extends Controller
                         'google_id' => $googleUser->getId(),
                         'google_token' => $googleUser->token,
                         'google_refresh_token' => $googleUser->refreshToken,
-                        'google_token_expires_at' => $googleUser->expiresIn 
-                            ? now()->addSeconds($googleUser->expiresIn) 
+                        'google_token_expires_at' => $googleUser->expiresIn
+                            ? now()->addSeconds($googleUser->expiresIn)
                             : null,
                         'email_verified_at' => now(), // Email dari Google sudah verified
                         'role' => 'user',
@@ -83,7 +83,7 @@ class GoogleLoginController extends Controller
 
             return redirect()->route('user.home')->with('success', 'Login dengan Google berhasil!');
         } catch (\Exception $e) {
-            \Log::error('Google login error: ' . $e->getMessage(), [
+            \Log::error('Google login error: '.$e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
             ]);
 

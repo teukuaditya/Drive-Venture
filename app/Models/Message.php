@@ -39,6 +39,6 @@ class Message extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        return $this->image_path ? asset('storage/' . ltrim($this->image_path, '/')) : null;
+        return $this->image_path ? asset('storage/'.ltrim($this->image_path, '/')) : null;
     }
 }

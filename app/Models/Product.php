@@ -116,7 +116,7 @@ class Product extends Model
         }
 
         return str_contains($img, '/')
-            ? asset('storage/' . $img)
-            : asset('storage/products/' . $img);
+            ? asset('storage/'.$img)
+            : asset('storage/products/'.$img);
     }
 }

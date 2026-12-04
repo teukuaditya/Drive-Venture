@@ -17,7 +17,7 @@ class HomeController extends Controller
         // (lihat invalidasi model event di AppServiceProvider).
         // with('category') mencegah N+1: tiap kartu memakai $product->category.
         $showOos = Setting::getValue('show_out_of_stock', '1') === '1';
-        $products = Cache::remember('home.products.v2.' . ($showOos ? '1' : '0'), 300, function () use ($showOos) {
+        $products = Cache::remember('home.products.v2.'.($showOos ? '1' : '0'), 300, function () use ($showOos) {
             return Product::with('category')
                 ->when(! $showOos, fn ($q) => $q->where('stock', '>', 0))
                 ->withSum(['transactionDetails as sold_count' => function ($q) {
@@ -29,7 +29,7 @@ class HomeController extends Controller
                 ->get();
         });
 
-        $bestSellers = Cache::remember('home.best_sellers.' . ($showOos ? '1' : '0'), 300, function () use ($showOos) {
+        $bestSellers = Cache::remember('home.best_sellers.'.($showOos ? '1' : '0'), 300, function () use ($showOos) {
             return Product::with('category')
                 ->when(! $showOos, fn ($q) => $q->where('stock', '>', 0))
                 ->withSum(['transactionDetails as sold_count' => function ($q) {

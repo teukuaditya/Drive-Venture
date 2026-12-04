@@ -30,6 +30,7 @@ class ReviewController extends Controller
             if ($request->ajax()) {
                 return response()->json(['success' => false, 'message' => $msg], 403);
             }
+
             return redirect()->route('user.products.show', $product->id)->with('error', $msg);
         }
 
@@ -40,14 +41,16 @@ class ReviewController extends Controller
 
         // Remove images user asked to delete
         $removeImages = $request->input('remove_images', []);
-        if (!empty($removeImages)) {
+        if (! empty($removeImages)) {
             $keptImages = array_values(array_filter($keptImages, function ($img) use ($removeImages, $existing) {
                 if (in_array($img, $removeImages, true)) {
                     if ($existing) {
-                        Storage::disk('public')->delete('reviews/' . $img);
+                        Storage::disk('public')->delete('reviews/'.$img);
                     }
+
                     return false;
                 }
+
                 return true;
             }));
         }
@@ -72,16 +75,16 @@ class ReviewController extends Controller
             [
                 'rating' => $data['rating'],
                 'comment' => $data['comment'],
-                'images' => !empty($finalImages) ? $finalImages : null,
+                'images' => ! empty($finalImages) ? $finalImages : null,
             ]
         );
 
         $reviewerName = Auth::user()->name ?? 'Pembeli';
         $isNew = $review->wasRecentlyCreated;
         $notifTitle = $isNew ? 'Ulasan Baru' : 'Ulasan Diperbarui';
-        $notifMsg = $reviewerName . ' memberi rating ' . $review->rating . '/5 untuk "' . ($product->title ?? 'Produk') . '"';
+        $notifMsg = $reviewerName.' memberi rating '.$review->rating.'/5 untuk "'.($product->title ?? 'Produk').'"';
         if (filled(trim((string) $review->comment))) {
-            $notifMsg .= ': "' . mb_strimwidth(trim((string) $review->comment), 0, 80, '...') . '"';
+            $notifMsg .= ': "'.mb_strimwidth(trim((string) $review->comment), 0, 80, '...').'"';
         }
         AppNotification::create([
             'target_role' => 'admin',
@@ -126,7 +129,7 @@ class ReviewController extends Controller
         abort_if($review->user_id !== Auth::id(), 403, 'Bukan review milik Anda.');
 
         foreach (($review->images ?? []) as $img) {
-            Storage::disk('public')->delete('reviews/' . $img);
+            Storage::disk('public')->delete('reviews/'.$img);
         }
         $review->delete();
 

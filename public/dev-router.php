@@ -9,7 +9,6 @@
  * PHP_CLI_SERVER_WORKERS=4 php -d opcache.enable_cli=1 -d opcache.file_cache=/tmp/op/opcache-file \
  *   -S 0.0.0.0:8000 public/dev-router.php
  */
-
 $publicPath = __DIR__;
 
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '');

@@ -7,22 +7,22 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreChatMessageRequest;
 use App\Models\AppNotification;
 use App\Models\Conversation;
-use App\Models\Message;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ChatController extends Controller
 {
     use FormatsChatMessages;
+
     public function index(Request $request)
     {
         $conversations = Conversation::with(['user:id,name,email', 'latestMessage'])
             ->withCount(['messages as unread_count' => function ($q) {
                 $q->where('is_admin', false)
-                  ->where(function ($qq) {
-                      $qq->whereNull('conversations.admin_last_read_at')
-                         ->orWhereColumn('messages.created_at', '>', 'conversations.admin_last_read_at');
-                  });
+                    ->where(function ($qq) {
+                        $qq->whereNull('conversations.admin_last_read_at')
+                            ->orWhereColumn('messages.created_at', '>', 'conversations.admin_last_read_at');
+                    });
             }])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
@@ -46,7 +46,10 @@ class ChatController extends Controller
             $selected->update(['admin_last_read_at' => now()]);
             // refresh unread count in list
             $conversations = $conversations->map(function ($c) use ($selected) {
-                if ($c->id === $selected->id) $c->unread_count = 0;
+                if ($c->id === $selected->id) {
+                    $c->unread_count = 0;
+                }
+
                 return $c;
             });
         }
@@ -104,7 +107,7 @@ class ChatController extends Controller
         $preview = $body !== '' ? $body : ($hasImage ? 'Foto' : 'Produk');
         if ($productId && $body === '' && ! $hasImage) {
             $p = \App\Models\Product::select('id', 'title')->find($productId);
-            $preview = 'Produk: ' . ($p->title ?? 'Produk');
+            $preview = 'Produk: '.($p->title ?? 'Produk');
         }
         $conversation->update([
             'last_message_at' => now(),
@@ -133,10 +136,10 @@ class ChatController extends Controller
         $conversations = Conversation::with(['user:id,name,email', 'latestMessage'])
             ->withCount(['messages as unread_count' => function ($q) {
                 $q->where('is_admin', false)
-                  ->where(function ($qq) {
-                      $qq->whereNull('conversations.admin_last_read_at')
-                         ->orWhereColumn('messages.created_at', '>', 'conversations.admin_last_read_at');
-                  });
+                    ->where(function ($qq) {
+                        $qq->whereNull('conversations.admin_last_read_at')
+                            ->orWhereColumn('messages.created_at', '>', 'conversations.admin_last_read_at');
+                    });
             }])
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
@@ -145,6 +148,7 @@ class ChatController extends Controller
                 $last = $c->latestMessage;
                 $lastIsMine = $last ? (bool) $last->is_admin : false;
                 $lastIsRead = $lastIsMine && $last && $c->user_last_read_at && $last->created_at && $last->created_at->lte($c->user_last_read_at);
+
                 return [
                     'id' => $c->id,
                     'name' => $c->user->name ?? 'User',
