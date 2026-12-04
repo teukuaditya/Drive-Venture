@@ -13,6 +13,12 @@
         </div>
     </div>
     <x-flash-alert />
+    @if($errors->any())
+        <div class="alert alert-danger border-0 shadow-sm" style="border-radius:12px;">
+            <div class="font-weight-bold mb-1">Gagal menyimpan kupon:</div>
+            <ul class="mb-0 pl-3">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
+        </div>
+    @endif
     <div class="adm-table-card">
         <div class="adm-table-card__header">
             <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-tags"></i></span> Coupon List</h2>
@@ -56,6 +62,7 @@
             <form id="couponForm" method="POST" action="{{ route('admin.coupons.store') }}">
                 @csrf
                 <input type="hidden" name="_method" id="couponMethod" value="POST">
+                <input type="hidden" name="coupon_id" id="coupon_id" value="">
                 <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;">
                     <div>
                         <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">Coupon</p>
@@ -154,11 +161,11 @@
 document.addEventListener('DOMContentLoaded', function(){
   var form=document.getElementById('couponForm'), method=document.getElementById('couponMethod'), title=document.getElementById('couponModalTitle');
   document.getElementById('addCouponBtn').addEventListener('click', function(){
-    form.action='{{ route('admin.coupons.store') }}'; method.value='POST'; title.textContent='Add Coupon'; form.reset(); document.getElementById('coupon_is_active').value='1';
+    form.action='{{ route('admin.coupons.store') }}'; method.value='POST'; title.textContent='Add Coupon'; form.reset(); document.getElementById('coupon_id').value=''; document.getElementById('coupon_is_active').value='1';
   });
   document.querySelectorAll('.edit-coupon').forEach(function(btn){
     btn.addEventListener('click', function(e){ e.preventDefault();
-      form.action='{{ url('admin/coupons') }}/'+btn.dataset.id; method.value='PUT'; title.textContent='Edit Coupon';
+      form.action='{{ url('admin/coupons') }}/'+btn.dataset.id; method.value='PUT'; title.textContent='Edit Coupon'; document.getElementById('coupon_id').value=btn.dataset.id;
       document.getElementById('coupon_code').value=btn.dataset.code||'';
       document.getElementById('coupon_type').value=btn.dataset.type||'fixed';
       document.getElementById('coupon_value').value=btn.dataset.value||'';
@@ -171,6 +178,22 @@ document.addEventListener('DOMContentLoaded', function(){
       $('#couponModal').modal('show');
     });
   });
+
+  @if($errors->any() && old('code'))
+    form.action='{{ old('_method') === 'PUT' ? url('admin/coupons/'.old('coupon_id')) : route('admin.coupons.store') }}';
+    method.value='{{ old('_method', 'POST') }}';
+    title.textContent='{{ old('_method') === 'PUT' ? 'Edit Coupon' : 'Add Coupon' }}';
+    document.getElementById('coupon_code').value=@json(old('code'));
+    document.getElementById('coupon_type').value=@json(old('type', 'fixed'));
+    document.getElementById('coupon_value').value=@json(old('value'));
+    document.getElementById('coupon_min_order').value=@json(old('min_order', 0));
+    document.getElementById('coupon_max_discount').value=@json(old('max_discount'));
+    document.getElementById('coupon_max_uses').value=@json(old('max_uses'));
+    document.getElementById('coupon_starts_at').value=@json(old('starts_at'));
+    document.getElementById('coupon_ends_at').value=@json(old('ends_at'));
+    document.getElementById('coupon_is_active').value=@json(old('is_active', '1'));
+    $('#couponModal').modal('show');
+  @endif
 });
 </script>
 @endpush
