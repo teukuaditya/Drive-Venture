@@ -7,10 +7,11 @@
     <style>
         body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827;background:#F3F4F6}
         .invoice{max-width:800px;margin:0 auto;background:#fff;padding:32px;border:1px solid #E5E7EB;position:relative;overflow:hidden}
-        .paid-stamp{position:absolute;top:110px;right:48px;width:148px;height:148px;border:5px solid rgba(34,197,94,.55);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-18deg);color:rgba(22,163,74,.6);font-weight:800;letter-spacing:1px;text-transform:uppercase;pointer-events:none;user-select:none;background:rgba(255,255,255,.35)}
-        .paid-stamp::before{content:'';position:absolute;inset:7px;border:2px solid rgba(34,197,94,.35);border-radius:50%}
-        .paid-stamp__text{position:relative;z-index:1;font-size:38px;line-height:1}
-        .paid-stamp__sub{position:relative;z-index:1;font-size:10px;letter-spacing:2px;margin-top:4px;color:rgba(22,163,74,.55)}
+        .paid-stamp{position:absolute;top:108px;right:42px;padding:14px 22px 12px;border:4px solid #DC2626;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-16deg);color:#DC2626;font-weight:800;text-transform:uppercase;pointer-events:none;user-select:none;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 3px rgba(220,38,38,.18)}
+        .paid-stamp::before{content:'';position:absolute;inset:4px;border:1.5px solid rgba(220,38,38,.35);border-radius:10px}
+        .paid-stamp__text{position:relative;z-index:1;font-size:42px;line-height:.95;letter-spacing:3px}
+        .paid-stamp__sub{position:relative;z-index:1;font-size:11px;letter-spacing:3px;margin-top:6px;font-weight:700;color:#B91C1C}
+        .paid-stamp__date{position:relative;z-index:1;font-size:10px;letter-spacing:1px;margin-top:6px;font-weight:600;color:rgba(185,28,28,.85);border-top:1px solid rgba(220,38,38,.25);padding-top:5px;width:100%;text-align:center}
         .head{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #E5E7EB;padding-bottom:16px;margin-bottom:20px}
         h1{margin:0;font-size:28px} .muted{color:#6B7280;font-size:14px}
         table{width:100%;border-collapse:collapse;margin-top:16px}
@@ -27,9 +28,10 @@
 <body>
 <div class="invoice">
     @if($transaction->isPaid())
-        <div class="paid-stamp" aria-label="Paid">
-            <span class="paid-stamp__text">PAID</span>
-            <span class="paid-stamp__sub">LUNAS</span>
+        <div class="paid-stamp" aria-label="Lunas">
+            <span class="paid-stamp__text">LUNAS</span>
+            <span class="paid-stamp__sub">PAYMENT RECEIVED</span>
+            <span class="paid-stamp__date">{{ optional($transaction->paid_at ?? $transaction->transaction_time ?? $transaction->created_at)->format('d M Y') }}</span>
         </div>
     @endif
     <div class="head">
