@@ -99,4 +99,27 @@ class AuthorizationHardeningTest extends TestCase
         $this->actingAs($user)->get(route('admin.transactions.index'))->assertRedirect('/');
         $this->actingAs($user)->get(route('admin.settings.index'))->assertRedirect('/');
     }
+
+    public function test_non_admin_cannot_mutate_admin_resources(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        $cat = Category::first() ?? Category::create(['category_name' => 'CAT '.uniqid()]);
+        $product = Product::create([
+            'category_id' => $cat->id, 'brand' => 'T', 'title' => 'P '.uniqid(), 'description' => 'd',
+            'price' => 10000, 'stock' => 10, 'weight' => 100,
+        ]);
+        $targetUser = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($user)->post(route('admin.categories.store'), [])->assertRedirect('/');
+        $this->actingAs($user)->patch(route('admin.categories.update', $cat), [])->assertRedirect('/');
+        $this->actingAs($user)->delete(route('admin.categories.destroy', $cat))->assertRedirect('/');
+
+        $this->actingAs($user)->post(route('admin.products.store'), [])->assertRedirect('/');
+        $this->actingAs($user)->patch(route('admin.products.update', $product), [])->assertRedirect('/');
+        $this->actingAs($user)->delete(route('admin.products.destroy', $product))->assertRedirect('/');
+
+        $this->actingAs($user)->post(route('admin.users.store'), [])->assertRedirect('/');
+        $this->actingAs($user)->patch(route('admin.users.update', $targetUser), [])->assertRedirect('/');
+        $this->actingAs($user)->delete(route('admin.users.destroy', $targetUser))->assertRedirect('/');
+    }
 }
