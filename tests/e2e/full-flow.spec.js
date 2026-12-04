@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-const ADMIN = { email: 'teukuaditya2003@gmail.com', password: '12345678' };
-const USER = { email: 'teukuaditya2003@gmail.com', password: '12345678' };
+const ADMIN = { email: 'admin@ecommerce.test', password: 'admin123' };
+const USER = { email: 'user@ecommerce.test', password: 'user123' };
 
 async function login(page, { email, password }) {
   await page.goto('/login');

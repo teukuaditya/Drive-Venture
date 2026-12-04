@@ -33,5 +33,19 @@ class DatabaseSeeder extends Seeder
                 'phone' => '081234567891',
             ]
         );
+
+        if (\App\Models\Category::count() === 0) {
+            $cat = \App\Models\Category::create(['category_name' => 'Kaos Kaki', 'description' => 'Kategori default']);
+            \App\Models\Product::create([
+                'category_id' => $cat->id,
+                'brand' => 'DRVN',
+                'title' => 'Kaos Kaki Essential',
+                'description' => 'Produk default untuk testing/demo.',
+                'price' => 35000,
+                'size' => json_encode(['M', 'L']),
+                'stock' => 20,
+                'weight' => 100,
+            ]);
+        }
     }
 }
