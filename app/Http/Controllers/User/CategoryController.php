@@ -37,8 +37,11 @@ class CategoryController extends Controller
 
         // Ambil semua kategori untuk filter
         $categories = Category::all();
+        $wishlistedIds = auth()->check()
+            ? \App\Models\Wishlist::where('user_id', auth()->id())->pluck('product_id')->all()
+            : [];
 
         // Kirim data ke view
-        return view('pages.user.categories.show', compact('category', 'products', 'categories'));
+        return view('pages.user.categories.show', compact('category', 'products', 'categories', 'wishlistedIds'));
     }
 }

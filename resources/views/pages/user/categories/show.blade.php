@@ -65,51 +65,8 @@
             </div>
 
             <!-- Produk -->
-            <div class="row isotope-grid no-isotope-init">
-                @foreach ($products as $product)
-                    <div
-                        class="col-6 col-sm-6 col-md-3 p-b-35 isotope-item {{ strtolower($product->category->category_name) }}">
-                        <!-- Block2 -->
-                        <div class="block2">
-                            <div class="block2-pic hov-img0">
-                                <a href="{{ route('user.products.show', $product->id) }}">
-                                    <img src="{{ asset('storage/products/' . (is_array($product->image) ? $product->image[0] : $product->image)) }}"
-                                        alt="{{ $product->title }}">
-                                </a>
-
-                                <a href="{{ route('user.products.show', $product->id) }}"
-                                    class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04">
-                                    Add To Cart
-                                </a>
-                            </div>
-
-                            <div class="block2-txt flex-w flex-t p-t-14">
-                                <div class="block2-txt-child1 flex-col-l">
-                                    <a href="{{ route('user.products.show', $product->id) }}"
-                                        class="stext-106 cl5 hov-cl1 trans-04" style="font-weight: bold;">
-                                        {{ $product->brand }}
-                                    </a>
-
-                                    <a href="{{ route('user.products.show', $product->id) }}"
-                                        class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">
-                                        {{ $product->title }}
-                                    </a>
-
-                                    @php $pAvgRating = (float) ($product->reviews_avg_rating ?? 0); @endphp
-                                    <div class="d-flex align-items-center" style="gap:3px;margin-bottom:6px;">
-                                        <i class="fa fa-star" style="font-size:11px;color:{{ $pAvgRating > 0 ? '#F8B64B' : '#D8D8DC' }};"></i>
-                                        <span style="font-size:11px;color:#6B7280;">{{ $pAvgRating > 0 ? number_format($pAvgRating, 1) : '0.0' }}</span>
-                                    </div>
-
-                                    <a href="{{ route('user.products.show', $product->id) }}"
-                                        class="stext-105 cl3 hov-cl1 trans-04">
-                                        Rp {{ number_format($product->price, 0, ',', '.') }}
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
+            <div class="row product-item-grid product-grid-transition" id="productGrid">
+                @include('pages.user.products._partials.grid-items', ['products' => $products, 'wishlistedIds' => $wishlistedIds ?? []])
             </div>
         </div>
     </div>
@@ -134,24 +91,8 @@
 @endpush
 
 @push('scripts')
-{{-- isotope filter grid kategori (plugin dibutuhkan hanya di halaman ini) --}}
-<script src="{{ asset('vendor/isotope/isotope.pkgd.min.js') }}"></script>
 <script>
 (function(){
-    // Cegah Isotope init pada grid kategori: tombol kategori adalah link navigasi,
-    // jadi filter in-place tidak dibutuhkan. Mencegah flicker 4-kolom -> reflow.
-    if (window.jQuery && jQuery.fn && jQuery.fn.isotope) {
-        var origIsotope = jQuery.fn.isotope;
-        jQuery.fn.isotope = function(){
-            var $el = this;
-            try {
-                if ($el && $el.hasClass && $el.hasClass('no-isotope-init')) return $el;
-                if ($el && $el.filter && $el.filter('.no-isotope-init').length === $el.length) return $el;
-            } catch(e){}
-            return origIsotope.apply(this, arguments);
-        };
-    }
-
     var input = document.getElementById('liveSearchInput');
     var btnClear = document.getElementById('btnClearSearch');
     if (input && btnClear) {
@@ -164,17 +105,32 @@
         });
     }
 
-    // Fallback: jika sudah ter-init, hancurkan dan reset inline style.
-    window.addEventListener('load', function(){
-        setTimeout(function(){
-            if (window.jQuery) {
-                var $g = jQuery('.no-isotope-init');
-                if ($g.length && $g.data('isotope')) { $g.isotope('destroy'); }
-                $g.css({ height: '', position: '' });
-                $g.children('.isotope-item').css({ position: '', left: '', top: '' });
-            }
-        }, 50);
-    });
+    if (window.jQuery) {
+        window.jQuery(document).on('click', '.js-wishlist-toggle', function (e) {
+            e.preventDefault();
+            var $btn = window.jQuery(this);
+            if ($btn.data('loading')) return;
+            $btn.data('loading', true);
+            window.jQuery.ajax({
+                url: $btn.data('url'),
+                method: 'POST',
+                data: { _token: window.jQuery('meta[name="csrf-token"]').attr('content') },
+                success: function (res) {
+                    var wished = !!res.wishlisted;
+                    $btn.toggleClass('is-wishlisted', wished);
+                    $btn.attr('data-wishlisted', wished ? '1' : '0');
+                    $btn.attr('aria-pressed', wished ? 'true' : 'false');
+                    $btn.attr('title', wished ? 'Hapus dari Wishlist' : 'Tambah ke Wishlist');
+                    $btn.find('i').attr('class', 'zmdi ' + (wished ? 'zmdi-favorite' : 'zmdi-favorite-outline'));
+                    window.jQuery('a.icon-header-noti[href*="wishlist"]').each(function () {
+                        var n = parseInt(window.jQuery(this).attr('data-notify') || '0', 10) || 0;
+                        window.jQuery(this).attr('data-notify', Math.max(0, n + (wished ? 1 : -1)));
+                    });
+                },
+                complete: function () { $btn.data('loading', false); }
+            });
+        });
+    }
 })();
 </script>
 @endpush
