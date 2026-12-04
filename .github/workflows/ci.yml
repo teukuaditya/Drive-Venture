@@ -33,3 +33,40 @@ jobs:
 
       - name: PHPStan static analysis
         run: php vendor/bin/phpstan analyse --memory-limit=512M --no-progress
+
+  e2e:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, dom, fileinfo, sqlite, pdo_sqlite, gd
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --force --seed
+          php artisan storage:link
+      - name: Install Node dependencies
+        run: npm ci || npm install
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+      - name: Start app server
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: database/database.sqlite
+        run: php artisan serve --host=127.0.0.1 --port=8000 &
+      - name: Run Playwright tests
+        env:
+          CI: true
+          BASE_URL: http://127.0.0.1:8000
+        run: npx playwright test

@@ -9,9 +9,9 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.BASE_URL || 'http://127.0.0.1:8000',
-    headless: false, // munculkan browser saat test
+    headless: !!process.env.CI,
     launchOptions: {
-      slowMo: 300,
+      slowMo: process.env.CI ? 0 : 300,
     },
     viewport: { width: 1280, height: 720 },
     trace: 'on-first-retry',
