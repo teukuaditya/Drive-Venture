@@ -165,4 +165,14 @@ class OrderController extends Controller
             return null;
         }
     }
+
+    public function invoice(Request $request, string $orderId)
+    {
+        $transaction = Transaction::with(['details.product', 'user'])
+            ->where('user_id', Auth::id())
+            ->where('order_id', $orderId)
+            ->firstOrFail();
+
+        return view('pages.user.order.invoice', compact('transaction'));
+    }
 }

@@ -278,5 +278,31 @@ class Transaction extends Model
         if ($oldShipping !== $this->shipping_status) {
             $this->logStatus('shipping', $oldShipping, $this->shipping_status, $actor, 'Pengiriman dibatalkan karena pembayaran '.$this->transaction_status.'.');
         }
+
+        $this->notifyStatusChange($oldStatus, $oldShipping);
+    }
+
+    private function notifyStatusChange(?string $oldPayment, ?string $oldShipping): void
+    {
+        try {
+            $this->loadMissing('user');
+            $email = $this->user?->email;
+            if (! $email) {
+                return;
+            }
+            $changed = [];
+            if ($oldPayment !== $this->transaction_status) {
+                $changed[] = 'Status pembayaran: '.$this->paymentStatusLabel();
+            }
+            if ($oldShipping !== $this->shipping_status) {
+                $changed[] = 'Status pengiriman: '.$this->shippingStatusLabel();
+            }
+            if (empty($changed)) {
+                return;
+            }
+            \Illuminate\Support\Facades\Mail::to($email)->send(new \App\Mail\OrderStatusMail($this, implode('. ', $changed).'.'));
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Order status email failed', ['order_id' => $this->order_id, 'error' => $e->getMessage()]);
+        }
     }
 }
