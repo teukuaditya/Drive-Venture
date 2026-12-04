@@ -96,7 +96,7 @@ class SettingController extends Controller
             'show_out_of_stock' => ['default' => '1', 'group' => 'commerce', 'type' => 'boolean', 'rules' => 'nullable', 'label' => 'Tampilkan Produk Habis Stok', 'desc' => 'Tampilkan produk yang stoknya habis di katalog.'],
 
             // Branding files
-            'store_logo' => ['default' => '', 'group' => 'branding', 'type' => 'file', 'rules' => 'nullable|image|mimes:png,jpg,jpeg,webp,svg|max:2048', 'label' => 'Logo Toko', 'desc' => 'Logo toko (PNG/JPG/WEBP/SVG, maks 2MB).'],
+            'store_logo' => ['default' => '', 'group' => 'branding', 'type' => 'file', 'rules' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048', 'label' => 'Logo Toko', 'desc' => 'Logo toko (PNG/JPG/WEBP, maks 2MB).'],
             'store_favicon' => ['default' => '', 'group' => 'branding', 'type' => 'file', 'rules' => 'nullable|mimes:png,ico,jpg,jpeg,webp|max:1024', 'label' => 'Favicon', 'desc' => 'Favicon browser (PNG/ICO, maks 1MB).'],
         ];
     }
