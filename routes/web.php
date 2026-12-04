@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\Route;
  * Perilaku output sama: HTTP 302 → /user.
  */
 Route::redirect('/', '/user', 302);
+Route::get('/up', fn () => response()->json(['status' => 'ok', 'time' => now()->toIso8601String()]))->name('health.up');
 
 // Search Products (alias root route name products.search to user search)
 Route::get('/products/search', [ProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
@@ -75,22 +76,22 @@ Route::prefix('user')->name('user.')->group(function () {
         // Cart
         Route::prefix('cart')->name('cart.')->group(function () {
             Route::get('/', [UserCartController::class, 'index'])->name('index');
-            Route::post('/add/{productId}', [UserCartController::class, 'add'])->name('add');
-            Route::put('/{cartId}', [UserCartController::class, 'updateCart'])->name('update');
-            Route::delete('/{cartId}', [UserCartController::class, 'removeFromCart'])->name('remove');
-            Route::post('/bulk-remove', [UserCartController::class, 'removeSelectedItems'])->name('bulkRemove');
+            Route::post('/add/{productId}', [UserCartController::class, 'add'])->middleware('throttle:30,1')->name('add');
+            Route::put('/{cartId}', [UserCartController::class, 'updateCart'])->middleware('throttle:60,1')->name('update');
+            Route::delete('/{cartId}', [UserCartController::class, 'removeFromCart'])->middleware('throttle:30,1')->name('remove');
+            Route::post('/bulk-remove', [UserCartController::class, 'removeSelectedItems'])->middleware('throttle:20,1')->name('bulkRemove');
         });
 
         // Wishlist
         Route::get('/wishlist', [UserWishlistController::class, 'index'])->name('wishlist.index');
         Route::post('/wishlist/toggle/{product}', [UserWishlistController::class, 'toggle'])
-            ->name('wishlist.toggle')->whereNumber('product');
+            ->middleware('throttle:30,1')->name('wishlist.toggle')->whereNumber('product');
 
         // Review produk (butuh login)
         Route::post('/products/{product}/reviews', [UserReviewController::class, 'store'])
-            ->name('reviews.store')->whereNumber('product');
+            ->middleware('throttle:10,1')->name('reviews.store')->whereNumber('product');
         Route::delete('/reviews/{review}', [UserReviewController::class, 'destroy'])
-            ->name('reviews.destroy');
+            ->middleware('throttle:20,1')->name('reviews.destroy');
 
         // Checkout
         Route::prefix('checkout')->name('checkout.')->group(function () {
@@ -111,17 +112,17 @@ Route::prefix('user')->name('user.')->group(function () {
         // Profile
         Route::prefix('profile')->name('profile.')->group(function () {
             Route::get('/edit', [UserUserController::class, 'showEditForm'])->name('edit');
-            Route::put('/update', [UserUserController::class, 'editUser'])->name('update');
+            Route::put('/update', [UserUserController::class, 'editUser'])->middleware('throttle:10,1')->name('update');
             Route::get('/update', [UserUserController::class, 'showEditForm'])->name('update.get');
-            Route::delete('/destroy', [UserUserController::class, 'destroyAccount'])->name('destroy');
+            Route::delete('/destroy', [UserUserController::class, 'destroyAccount'])->middleware('throttle:5,1')->name('destroy');
         });
 
         // Address
         Route::prefix('address')->name('address.')->group(function () {
-            Route::post('/save', [UserUserController::class, 'saveAddress'])->name('save');
+            Route::post('/save', [UserUserController::class, 'saveAddress'])->middleware('throttle:20,1')->name('save');
             Route::get('/edit', [UserUserController::class, 'showEditAddress'])->name('edit');
-            Route::post('/update', [UserUserController::class, 'updateAddress'])->name('update');
-            Route::delete('/delete', [UserUserController::class, 'deleteAddress'])->name('delete');
+            Route::post('/update', [UserUserController::class, 'updateAddress'])->middleware('throttle:20,1')->name('update');
+            Route::delete('/delete', [UserUserController::class, 'deleteAddress'])->middleware('throttle:20,1')->name('delete');
             /* Route GET provinces & cities DIHAPUS (Tahap 6):
                memanggil UserController::searchProvinces/searchCities yang
                tidak ada (Always 500). Frontend autocomplete memakai
@@ -153,7 +154,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('quick-search', [DashboardController::class, 'quickSearch'])->name('quickSearch');
 
     Route::get('settings', [\App\Http\Controllers\Admin\SettingController::class, 'index'])->name('settings.index');
-    Route::put('settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->name('settings.update');
+    Route::put('settings', [\App\Http\Controllers\Admin\SettingController::class, 'update'])->middleware('throttle:20,1')->name('settings.update');
 
     Route::get('chats', [AdminChatController::class, 'index'])->name('chats.index');
     Route::get('chats/list', [AdminChatController::class, 'list'])->middleware('throttle:chat-poll')->name('chats.list');
@@ -162,7 +163,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('notifications/popup', [AdminNotificationController::class, 'popup'])->middleware('throttle:60,1')->name('notifications.popup');
 
     Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
-    Route::post('reviews/{review}/reply', [AdminReviewController::class, 'reply'])->name('reviews.reply');
+    Route::post('reviews/{review}/reply', [AdminReviewController::class, 'reply'])->middleware('throttle:30,1')->name('reviews.reply');
 
     /* CRUD Category & Product memakai modal di halaman index —
        create/show/edit tidak dipakai (tidak ada view-nya) */

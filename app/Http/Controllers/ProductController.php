@@ -163,9 +163,8 @@ class ProductController extends Controller
                 $image->storeAs('public/products', $imageName);
                 $images[] = $imageName;
             } elseif ($request->filled('delete_image'.($index + 1))) {
-                // Permintaan hapus foto tertentu: buang dari disk, tidak selit ke hasil
-                $imageToDelete = $request->input('delete_image'.($index + 1));
-                if ($imageToDelete && Storage::exists('public/products/'.$imageToDelete)) {
+                $imageToDelete = basename((string) $request->input('delete_image'.($index + 1)));
+                if ($imageToDelete !== '' && in_array($imageToDelete, $oldImages, true) && Storage::exists('public/products/'.$imageToDelete)) {
                     Storage::delete('public/products/'.$imageToDelete);
                 }
             } elseif (isset($oldImages[$index])) {

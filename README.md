@@ -1,113 +1,93 @@
-# Drive Venture (E-Commerce Laravel)
+# Drive Venture (E-Commerce)
 
-Drive Venture adalah aplikasi e-commerce berbasis **Laravel 10** (Blade) untuk jual-beli produk fashion/outfit dengan fitur checkout pembayaran (Midtrans), ongkir (RajaOngkir), chat buyer–seller, notifikasi, dan panel admin.
+Aplikasi e-commerce Laravel 10 + Blade untuk Drive Venture.
 
-## Fitur Utama
+## Stack
+- PHP 8.1+ / Laravel 10
+- MySQL/SQLite
+- Blade + plain CSS/JS (user), Bootstrap/SB Admin (admin)
+- Midtrans Snap + webhook
+- RajaOngkir shipping cost
+- Laravel scheduler/commands
 
-### Toko (User)
-- Katalog produk, filter kategori, pencarian, halaman produk (AJAX/filter + pagination)
-- Keranjang, checkout, daftar alamat (autocomplete wilayah/destinasi)
-- Pembayaran via **Midtrans** (Snap) dan riwayat transaksi
-- **Chat buyer–seller**: polling, kirim gambar, ambil foto dari kamera (webcam), preview gambar, centang baca (abu/biru seperti WhatsApp), widget chat di storefront
-- **Notifikasi** popup (status pengiriman, pesan chat, dsb.)
-- **Review & rating** produk (termasuk gambar), balasan admin, filter review
-
-### Admin
-- Dashboard, manajemen kategori & produk, transaksi
-- **Chat admin** (inbox + balasan, gambar/kamera)
-- Notifikasi, pengaturan toko/sistem (lihat halaman System Settings)
-- Mode gelap (persisten di browser)
-
-## Tech Stack
-- **Backend**: PHP 8.1+, Laravel 10
-- **Frontend**: Blade, Bootstrap 4/5 (sesuai template), jQuery, CSS kustom (CozaStore + kustom admin)
-- **DB**: SQLite / MySQL (sesuai konfigurasi `.env`)
-- **Integrasi**: Midtrans, RajaOngkir (API key di `.env`)
-- **Test**: PHPUnit, Playwright (E2E; optional)
-
-## Persyaratan
-- PHP 8.1+ (dengan ekstensi umum Laravel)
-- Composer
-- Node.js & npm (jika pakai Vite/asset build; proyek juga bisa berjalan dengan aset yang sudah ada di `public/` — sesuaikan kebutuhan)
-- Database (MySQL direkomendasikan untuk produksi; SQLite bisa untuk local/testing sederhana)
-
-## Instalasi (Local)
-
+## Setup lokal
 ```bash
-git clone <repo-url> e-commerce
-cd e-commerce
 composer install
 cp .env.example .env
 php artisan key:generate
-```
-
-Atur koneksi database dan variabel penting di `.env`, contoh minimal:
-
-```env
-APP_NAME="Drive Venture"
-APP_URL=http://localhost:8000
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=drive_venture
-DB_USERNAME=root
-DB_PASSWORD=
-
-# Midtrans (sandbox/production)
-MIDTRANS_SERVER_KEY=...
-MIDTRANS_CLIENT_KEY=...
-MIDTRANS_IS_PRODUCTION=false
-MIDTRANS_IS_SANITIZED=true
-MIDTRANS_IS_3DS=true
-
-# RajaOngkir (opsional, tergantung fitur ongkir)
-RAJAONGKIR_API_KEY=...
-```
-
-Jalankan migrasi (dan seeder jika ada):
-
-```bash
+# sesuaikan DB_* di .env
 php artisan migrate
-# php artisan db:seed
-```
-
-Buat symlink storage (untuk gambar produk/review/chat):
-
-```bash
 php artisan storage:link
-```
-
-Jalankan server:
-
-```bash
 php artisan serve
 ```
 
-Buka: `http://localhost:8000`
+Akses: `http://localhost:8000`
 
-## Catatan Penting
-- **Midtrans**: jika callback/redirect bermasalah, pastikan `APP_URL` sesuai dan kunci sandbox/production valid. Setelah ubah `.env`, jalankan `php artisan config:clear`.
-- **RajaOngkir**: batas kuota harian dapat menyebabkan error (429). Tunggu reset atau naikkan paket sesuai kebutuhan.
-- Chat & notifikasi menggunakan **polling** (tanpa WebSocket) pada implementasi saat ini.
+## Environment penting
+- `APP_URL` - URL aplikasi.
+- `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION` - kredensial Midtrans. Setelah ubah, jalankan `php artisan config:clear`.
+- `RAJAONGKIR_KEY` - API key RajaOngkir.
+- `QUEUE_CONNECTION` - default `sync`; untuk produksi pertimbangkan `database/redis`.
+- `CACHE_STORE` / `SESSION_DRIVER` - produksi disarankan `redis`.
 
-## Testing
-
+## Cron / Scheduler (wajib produksi)
+Daftarkan cron:
 ```bash
-# PHPUnit
-php artisan test
-
-# Playwright (jika sudah disetup)
-npm install
-npx playwright install
-npm run test:e2e
+* * * * * php /path/to/artisan schedule:run >> /dev/null 2>&1
 ```
 
-## Struktur Singkat (ringkas)
-- `app/Http/Controllers` — User/Admin/API controllers
-- `resources/views` — Blade (user + admin)
-- `routes/web.php`, `routes/api.php` — routing
-- `database/migrations` — skema database
+Scheduler menjalankan:
+- `transactions:sync-pending-midtrans --limit=50` setiap 5 menit - sinkron status pending dari Midtrans.
+- `transactions:expire-stale-pending --hours=24 --limit=100` tiap jam - verifikasi pending lama ke Midtrans; hanya menerapkan status terminal yang terkonfirmasi (stok direstore oleh flow transaksi).
 
-## Lisensi
-Proyek ini mengikuti lisensi yang tercantum pada `composer.json` / repositori (default template Laravel: MIT), kecuali ditentukan lain oleh pemilik repositori.
+Manual:
+```bash
+php artisan transactions:sync-pending-midtrans --limit=50
+php artisan transactions:expire-stale-pending --hours=24 --limit=100 --dry-run
+php artisan transactions:fix-expired --dry-run
+php artisan transactions:fix-expired --restock
+```
+
+## Testing
+```bash
+php artisan test
+php artisan test --filter=TransactionOverhaulTest
+```
+
+Playwright (jika environment sudah disiapkan):
+```bash
+npx playwright test --headed
+```
+
+## CI
+GitHub Actions workflow: `.github/workflows/ci.yml` menjalankan install, migrate sqlite, dan `php artisan test` pada push/PR.
+
+## Deployment checklist
+- `APP_ENV=production`, `APP_DEBUG=false`.
+- Set `APP_URL`, DB, Midtrans, RajaOngkir, mail.
+- Jalankan `php artisan migrate --force`, `php artisan storage:link`, `php artisan config:cache`, `php artisan route:cache`, `php artisan view:cache`.
+- Pastikan permission `storage/` dan `bootstrap/cache/` writable.
+- Pasang cron `schedule:run`.
+- Jika pakai queue non-sync, jalankan worker (Supervisor/systemd): `php artisan queue:work --tries=3`.
+- Aktifkan HTTPS, secure cookie/session, dan backup DB + `storage/app/public`.
+
+## Backup & recovery
+- **Database**: backup harian (mysqldump/managed DB snapshot). Uji restore berkala.
+- **Files**: backup `storage/app/public` (gambar produk/chat/review).
+- **Rollback**: simpan release/artifact sebelumnya; rollback code + migrate hanya jika aman. Jangan restore DB sembarangan tanpa memahami dampak transaksi.
+
+## Health check
+- `GET /up` mengembalikan JSON status sederhana.
+
+## Catatan operasional
+- **Midtrans 401**: cek Server/Client key sandbox/production yang sesuai, jalankan `config:clear`, pastikan IP whitelist Midtrans tidak memblokir server.
+- **RajaOngkir 429/quota**: tunggu reset quota atau upgrade plan.
+- **Stok/reservasi**: snap token membuat transaksi pending dan mereservasi stok. Jika Snap gagal dibuat, reservasi dilepas. Status terminal Midtrans akan merestore stok melalui callback/sync.
+- **Upload**: gambar produk dibatasi ke jpeg/png/jpg/gif/webp; chat/review memiliki validasi mime/size. Jangan izinkan SVG publik tanpa sanitasi.
+
+## Struktur penting
+- `app/Http/Controllers/Api/MidtransController.php` - Snap token, callback, reservasi stok.
+- `app/Http/Controllers/User/CheckoutController.php` - checkout/createTransaction idempotent.
+- `app/Models/Transaction.php` - status/payment transition, stock restore.
+- `app/Services/MidtransPaymentSync.php` - sync pending Midtrans.
+- `app/Console/Commands/*` - sync/expire/fix transaksi.

@@ -7,6 +7,7 @@ use App\Http\Requests\PaymentCallbackRequest;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Midtrans\Config;
 use Midtrans\Transaction as MidtransTransaction;
@@ -89,7 +90,6 @@ class OrderController extends Controller
     {
         $data = $request->validated();
 
-        // Hanya transaksi milik user sendiri (temuan audit K3) yang boleh disentuh
         $transaction = Transaction::where('user_id', Auth::id())
             ->where('order_id', $data['order_id'])
             ->first();
@@ -98,28 +98,41 @@ class OrderController extends Controller
             return response()->json(['error' => 'Transaction not found.'], 404);
         }
 
-        // Transaksi sudah final tidak perlu di-update lagi dari client
         if (in_array($transaction->transaction_status, ['settlement', 'expire', 'cancel', 'failure', 'deny'], true)) {
             return response()->json(['success' => 'No changes needed.']);
         }
 
-        // Coba verifikasi status ke Midtrans (sumber kebenaran sebenarnya)
-        $verifiedStatus = $this->verifyWithMidtrans($data['order_id']);
+        $verified = $this->verifyWithMidtrans($data['order_id']);
 
-        if ($verifiedStatus !== null) {
-            // Verifikasi sukses: simpan status yang benar dari Midtrans
-            $transaction->payment_type = $data['payment_type'] ?? $transaction->payment_type;
-            $transaction->transaction_status = $verifiedStatus;
-            $transaction->save();
+        if ($verified !== null) {
+            DB::transaction(function () use ($transaction, $data, $verified) {
+                $locked = Transaction::with(['details.product'])->whereKey($transaction->id)->lockForUpdate()->first();
+                if (! $locked || $locked->isSettlement()) {
+                    return;
+                }
+                $verifiedStatus = (string) ($verified['transaction_status'] ?? Transaction::PAYMENT_PENDING);
+                $settled = in_array($verifiedStatus, [Transaction::PAYMENT_SETTLEMENT, Transaction::PAYMENT_CAPTURE], true);
+                if ($verifiedStatus === Transaction::PAYMENT_CAPTURE && ($verified['fraud_status'] ?? null) === 'challenge') {
+                    $settled = false;
+                }
+                $locked->payment_type = $data['payment_type'] ?? $verified['payment_type'] ?? $locked->payment_type;
+                $locked->payment_gateway_transaction_id = $verified['transaction_id'] ?? $locked->payment_gateway_transaction_id;
+                $locked->payment_metadata = array_merge($locked->payment_metadata ?? [], [
+                    'client_sync_status' => $verifiedStatus,
+                    'client_sync_received_at' => now()->toIso8601String(),
+                ]);
+                $locked->save();
+                $paidAt = $verified['settlement_time'] ?? $verified['transaction_time'] ?? null;
+                $locked->applyVerifiedPaymentStatus($verifiedStatus, $settled, 'system', 'Client sync terverifikasi Midtrans: '.$verifiedStatus, $paidAt);
+                $transaction->forceFill($locked->only(['transaction_status', 'shipping_status', 'payment_type', 'paid_at', 'payment_metadata', 'payment_gateway_transaction_id']));
+            });
 
             return response()->json([
                 'success' => 'Transaction status updated successfully.',
-                'status' => $verifiedStatus,
+                'status' => $transaction->fresh()->transaction_status,
             ]);
         }
 
-        // Verifikasi TIDAK tersedia (server key kosong / network error):
-        // pertahankan status pending, jangan pernah percaya klaim client
         return response()->json([
             'success' => 'Payment received — waiting for Midtrans confirmation.',
             'status' => $transaction->transaction_status,
@@ -127,31 +140,23 @@ class OrderController extends Controller
     }
 
     /**
-     * Meminta status terjelas difaktur Midtrans API.
-     * Mengembalikan string status bila BERHASIL, atau null bila
-     * verifikasi tidak tersedia.
+     * Verifikasi status ke Midtrans API. Mengembalikan payload status atau null.
      */
-    private function verifyWithMidtrans(string $orderId): ?string
+    private function verifyWithMidtrans(string $orderId): ?array
     {
         $serverKey = config('midtrans.server_key');
-
         if (! $serverKey) {
             Log::warning('verifyWithMidtrans: server key kosong, skip verifikasi.');
-
             return null;
         }
 
         try {
             Config::$serverKey = $serverKey;
-            Config::$isProduction = config('midtrans.is_production', false);
-
+            Config::$isProduction = (bool) config('midtrans.is_production', false);
             $status = MidtransTransaction::status($orderId);
-            $status = is_string($status) ? json_decode($status, true) : (array) $status;
-
-            return $status['transaction_status'] ?? null;
+            return is_string($status) ? json_decode($status, true) : (array) $status;
         } catch (\Throwable $e) {
             Log::warning('verifyWithMidtrans gagal: '.$e->getMessage());
-
             return null;
         }
     }

@@ -23,9 +23,12 @@ class ProductRequest extends FormRequest
             'size.*' => 'nullable|string',
             'stock' => 'required|integer|min:0',
             'weight' => 'required|integer|min:0',
-            'image1' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
-            'image2' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
-            'image3' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'image1' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image2' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'image3' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'delete_image1' => 'nullable|string|max:255',
+            'delete_image2' => 'nullable|string|max:255',
+            'delete_image3' => 'nullable|string|max:255',
         ];
     }
 }

@@ -63,10 +63,13 @@ class MidtransPaymentSync
             ]);
 
             $settled = in_array($verifiedStatus, [Transaction::PAYMENT_SETTLEMENT, Transaction::PAYMENT_CAPTURE], true);
+            if ($verifiedStatus === Transaction::PAYMENT_CAPTURE && ($payload['fraud_status'] ?? null) === 'challenge') {
+                $settled = false;
+            }
             $paidAt = $payload['settlement_time'] ?? $payload['transaction_time'] ?? null;
             $locked->save();
 
-            $locked->applyVerifiedPaymentStatus($verifiedStatus, $settled, 'system', 'Auto-sync Midtrans.', $paidAt);
+            $locked->applyVerifiedPaymentStatus($verifiedStatus, $settled, 'system', 'Auto-sync Midtrans: '.$verifiedStatus, $paidAt);
 
             $transaction->forceFill($locked->only([
                 'transaction_status', 'shipping_status', 'payment_gateway_transaction_id',

@@ -15,6 +15,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('transactions:sync-pending-midtrans --limit=50')
             ->everyFiveMinutes()
             ->withoutOverlapping();
+
+        $schedule->command('transactions:expire-stale-pending --hours=24 --limit=100')
+            ->hourly()
+            ->withoutOverlapping();
     }
 
     /**
