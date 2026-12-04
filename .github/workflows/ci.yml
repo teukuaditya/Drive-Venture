@@ -27,3 +27,7 @@ jobs:
           DB_CONNECTION: sqlite
           DB_DATABASE: database/database.sqlite
         run: php artisan test
+
+      - name: Pint style check (non-blocking)
+        continue-on-error: true
+        run: ./vendor/bin/pint --test
