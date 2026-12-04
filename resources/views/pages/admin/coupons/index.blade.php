@@ -20,7 +20,7 @@
         </div>
         <div class="adm-table-card__body"><div class="table-responsive">
             <table class="table adm-table" width="100%">
-                <thead><tr><th>Kode</th><th>Tipe</th><th>Nilai</th><th>Min Order</th><th>Pakai</th><th>Aktif</th><th style="width:110px">Aksi</th></tr></thead>
+                <thead><tr><th scope="col">Kode</th><th scope="col">Tipe</th><th scope="col">Nilai</th><th scope="col">Min Order</th><th scope="col">Pakai</th><th scope="col">Aktif</th><th scope="col" style="width:110px">Aksi</th></tr></thead>
                 <tbody>
                 @forelse($coupons as $coupon)
                     <tr>

@@ -175,7 +175,7 @@
                                         <button type="button" id="apply-coupon-btn" class="flex-c-m stext-102 cl0 bg1 bor14 hov-btn5 p-lr-10 trans-04" style="height:34px;font-size:12px;white-space:nowrap;" aria-label="Terapkan kupon">Apply</button>
                                     </div>
                                 </div>
-                                <div id="coupon-feedback" class="stext-102" style="margin-top:6px;font-size:12px;color:#6B7280;"></div>
+                                <div id="coupon-feedback" class="stext-102" aria-live="polite" style="margin-top:6px;font-size:12px;color:#6B7280;"></div>
                             </div>
 
                             <div class="d-flex justify-content-between bor12 p-b-13 mb-3" id="discount-row" style="display:none!important;">
