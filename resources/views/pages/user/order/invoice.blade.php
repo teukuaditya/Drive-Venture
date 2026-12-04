@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice {{ $transaction->order_id }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root{--ink:#111827;--muted:#6B7280;--line:#E5E7EB;--soft:#F9FAFB;--bg:#F3F4F6;--accent:#111827}
         *{box-sizing:border-box}
-        body{font-family:Inter,Arial,sans-serif;margin:0;padding:32px 16px;color:var(--ink);background:linear-gradient(180deg,#F8FAFC 0%,#EEF2F7 100%)}
+        body{font-family:'Poppins',Arial,sans-serif;margin:0;padding:32px 16px;color:var(--ink);background:linear-gradient(180deg,#F8FAFC 0%,#EEF2F7 100%)}
         .invoice{max-width:860px;margin:0 auto;background:#fff;padding:40px;border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.04)}
         .totals-wrap{position:relative;margin-top:24px;margin-left:auto;max-width:340px}
         .paid-stamp{position:absolute;top:50%;left:50%;width:132px;height:132px;margin:-66px 0 0 -66px;border:4px solid rgba(107,114,128,.4);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-16deg);color:rgba(75,85,99,.5);font-weight:800;text-transform:uppercase;pointer-events:none;user-select:none;background:rgba(255,255,255,.25);z-index:2}
