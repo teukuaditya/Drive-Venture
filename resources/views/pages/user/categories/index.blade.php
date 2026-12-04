@@ -131,7 +131,7 @@
 .cat-page {
     background: #fff;
     overflow-x: hidden;          /* cegah scroll horizontal dari marquee */
-    padding-top: 80px;           /* jarak dari navbar fixed */
+    padding-top: 23px;           /* sejajar dengan halaman produk */
 }
 
 /* Container max-w-7xl (80rem) sesuai spesifikasi */
@@ -144,7 +144,7 @@
 
 /* ---------- 1. HERO HEADER ---------- */
 .cat-hero {
-    padding-top: 64px;
+    padding-top: 0;
     padding-bottom: 20px;
 }
 
