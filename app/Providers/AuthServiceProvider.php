@@ -14,6 +14,8 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected $policies = [
         \App\Models\Conversation::class => \App\Policies\ConversationPolicy::class,
+        \App\Models\Review::class => \App\Policies\ReviewPolicy::class,
+        \App\Models\Transaction::class => \App\Policies\TransactionPolicy::class,
     ];
 
     /**
