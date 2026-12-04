@@ -108,9 +108,9 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-group" style="margin-bottom:20px;">
-                                <label for="coupon_max_discount" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Maks. Potongan</label>
+                                <label for="coupon_max_discount" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Maks. Potongan <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <input class="form-control" type="number" min="0" name="max_discount" id="coupon_max_discount" placeholder="Contoh: 20000" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
-                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Opsional. Berguna untuk kupon persen agar potongan tidak terlalu besar.</div>
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Berguna untuk kupon persen agar potongan tidak terlalu besar.</div>
                             </div>
                         </div>
                         <div class="col-md-4">
