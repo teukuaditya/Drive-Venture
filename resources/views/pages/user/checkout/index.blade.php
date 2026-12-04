@@ -803,13 +803,22 @@
                                         _token: '{{ csrf_token() }}' // CSRF token untuk keamanan
                                     },
                                     success: function(response) {
-                                        // Redirect atau aksi lain setelah transaksi berhasil diproses di backend
-                                        window.location.href =
-                                            "/user/orders/order-history"; // Redirect ke halaman checkout setelah pembayaran sukses
+                                        // Sync status terverifikasi ke Midtrans agar tidak tetap pending di local dev
+                                        $.ajax({
+                                            url: '/user/orders/payment-success',
+                                            type: 'POST',
+                                            data: {
+                                                order_id: result.order_id,
+                                                payment_type: result.payment_type,
+                                                _token: '{{ csrf_token() }}'
+                                            },
+                                            complete: function() {
+                                                window.location.href = "/user/orders/order-history";
+                                            }
+                                        });
                                     },
                                     error: function(xhr) {
-                                        console.error('Error:', xhr
-                                            .responseText);
+                                        console.error('Error:', xhr.responseText);
                                         window.tuToast('Gagal memperbarui status', 'Silakan coba lagi.', 'error');
                                     }
                                 });
