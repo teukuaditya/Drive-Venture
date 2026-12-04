@@ -50,22 +50,104 @@
     </div>
 </div>
 
-<div class="modal fade" id="couponModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content" style="border:0;border-radius:16px;overflow:hidden;">
-<form id="couponForm" method="POST" action="{{ route('admin.coupons.store') }}">@csrf <input type="hidden" name="_method" id="couponMethod" value="POST">
-<div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;"><div><p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">Coupon</p><h5 class="modal-title" id="couponModalTitle" style="margin-top:4px;font-weight:700;">Add Coupon</h5></div><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
-<div class="modal-body" style="padding:20px;">
-<div class="row"><div class="col-md-6 form-group"><label for="coupon_code">Kode</label><input class="form-control" name="code" id="coupon_code" required></div>
-<div class="col-md-3 form-group"><label for="coupon_type">Tipe</label><select class="form-control" name="type" id="coupon_type"><option value="fixed">fixed</option><option value="percent">percent</option></select></div>
-<div class="col-md-3 form-group"><label for="coupon_value">Nilai</label><input class="form-control" type="number" min="1" name="value" id="coupon_value" required></div></div>
-<div class="row"><div class="col-md-4 form-group"><label for="coupon_min_order">Min Order</label><input class="form-control" type="number" min="0" name="min_order" id="coupon_min_order" value="0"></div>
-<div class="col-md-4 form-group"><label for="coupon_max_discount">Max Diskon</label><input class="form-control" type="number" min="0" name="max_discount" id="coupon_max_discount"></div>
-<div class="col-md-4 form-group"><label for="coupon_max_uses">Max Pakai</label><input class="form-control" type="number" min="1" name="max_uses" id="coupon_max_uses"></div></div>
-<div class="row"><div class="col-md-5 form-group"><label for="coupon_starts_at">Mulai</label><input class="form-control" type="datetime-local" name="starts_at" id="coupon_starts_at"></div>
-<div class="col-md-5 form-group"><label for="coupon_ends_at">Selesai</label><input class="form-control" type="datetime-local" name="ends_at" id="coupon_ends_at"></div>
-<div class="col-md-2 form-group"><label for="coupon_is_active">Aktif</label><select class="form-control" name="is_active" id="coupon_is_active"><option value="1">Ya</option><option value="0">Tidak</option></select></div></div>
+<div class="modal fade" id="couponModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border:0;border-radius:16px;overflow:hidden;">
+            <form id="couponForm" method="POST" action="{{ route('admin.coupons.store') }}">
+                @csrf
+                <input type="hidden" name="_method" id="couponMethod" value="POST">
+                <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;">
+                    <div>
+                        <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">Coupon</p>
+                        <h5 class="modal-title" id="couponModalTitle" style="margin-top:4px;font-weight:700;">Add Coupon</h5>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Tutup" style="opacity:.6;font-size:28px;line-height:1;padding:0;margin:-4px 0 0;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding:24px 28px;">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group" style="margin-bottom:20px;">
+                                <label for="coupon_code" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Kode Kupon</label>
+                                <input class="form-control" name="code" id="coupon_code" required placeholder="Contoh: HEMAT10" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Gunakan huruf/angka tanpa spasi. Otomatis disimpan sebagai huruf besar.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group" style="margin-bottom:20px;">
+                                <label for="coupon_type" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Tipe Diskon</label>
+                                <select class="form-control" name="type" id="coupon_type" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                    <option value="fixed">Nominal (Rp)</option>
+                                    <option value="percent">Persen (%)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group" style="margin-bottom:20px;">
+                                <label for="coupon_value" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Nilai Diskon</label>
+                                <input class="form-control" type="number" min="1" name="value" id="coupon_value" required placeholder="Contoh: 10000" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Nominal: isi 10000. Persen: isi 10 (maks 100).</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group" style="margin-bottom:20px;">
+                                <label for="coupon_min_order" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Minimal Belanja</label>
+                                <input class="form-control" type="number" min="0" name="min_order" id="coupon_min_order" value="0" placeholder="Contoh: 50000" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Isi 0 jika tidak ada minimum.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group" style="margin-bottom:20px;">
+                                <label for="coupon_max_discount" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Maks. Potongan</label>
+                                <input class="form-control" type="number" min="0" name="max_discount" id="coupon_max_discount" placeholder="Contoh: 20000" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Opsional. Berguna untuk kupon persen agar potongan tidak terlalu besar.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group" style="margin-bottom:20px;">
+                                <label for="coupon_max_uses" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Batas Pemakaian</label>
+                                <input class="form-control" type="number" min="1" name="max_uses" id="coupon_max_uses" placeholder="Contoh: 100" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Kosongkan jika kupon bisa dipakai tanpa batas.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="coupon_starts_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Mulai Berlaku</label>
+                                <input class="form-control" type="datetime-local" name="starts_at" id="coupon_starts_at" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Opsional. Kosongkan jika langsung aktif.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="coupon_ends_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Berakhir</label>
+                                <input class="form-control" type="datetime-local" name="ends_at" id="coupon_ends_at" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Opsional. Kosongkan jika tidak ada batas waktu.</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label for="coupon_is_active" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Status</label>
+                                <select class="form-control" name="is_active" id="coupon_is_active" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                    <option value="1">Aktif</option>
+                                    <option value="0">Nonaktif</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding:18px 28px 24px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:10px;">
+                    <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn adm-modal-btn-save">Save Coupon</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
-<div class="modal-footer" style="padding:14px 20px;border-top:1px solid #EEF2F7;background:#FCFDFF;"><button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Batal</button><button type="submit" class="btn adm-modal-btn-save">Simpan</button></div>
-</form></div></div></div>
 @endsection
 @push('scripts')
 <script>
