@@ -285,7 +285,6 @@
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
     <link rel="stylesheet" href="{{ asset('vendor/select2/select2.min.css') }}">
     <style>
-        /* Autocomplete destinasi harus tampil DI ATAS modal Bootstrap */
         .ui-autocomplete { z-index: 10050 !important; max-height: 240px; overflow-y: auto; overflow-x: hidden; }
         .modal { z-index: 9999 !important; }
         .modal-backdrop { z-index: 9998 !important; }
@@ -294,6 +293,11 @@
         .checkout-btn-loading { opacity: .7; pointer-events: none; }
         .shipping-loading { display:none; font-size:13px; color:#6B7280; margin-top:8px; }
         .shipping-loading.is-visible { display:flex; align-items:center; gap:8px; }
+        @media (max-width: 767.98px) {
+          .bor10.p-lr-40.p-t-30 { padding-left: 16px !important; padding-right: 16px !important; }
+          .modal-dialog { margin: 70px 12px 20px; }
+          .ui-autocomplete { max-width: calc(100vw - 32px); }
+        }
     </style>
 @endpush
 
