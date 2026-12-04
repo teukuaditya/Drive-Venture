@@ -33,11 +33,15 @@ class ChatController extends Controller
         $selectedId = $request->query('conversation');
         if ($selectedId) {
             $selected = Conversation::with('user:id,name,email')->find($selectedId);
+            if ($selected) {
+                $this->authorize('view', $selected);
+            }
         }
         if (! $selected && $conversations->isNotEmpty()) {
             $selected = $conversations->first();
         }
         if ($selected) {
+            $this->authorize('view', $selected);
             $messages = $selected->messages()->with(['sender:id,name,role', 'product:id,title,price,image'])->orderBy('id')->get();
             $selected->update(['admin_last_read_at' => now()]);
             // refresh unread count in list

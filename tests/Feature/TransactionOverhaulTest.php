@@ -227,4 +227,37 @@ class TransactionOverhaulTest extends TestCase
         $this->assertSame(0, $product->stock);
         $this->assertDatabaseCount('transactions', 1);
     }
+
+    public function test_expire_stale_pending_command_dry_run_is_safe_without_midtrans_key(): void
+    {
+        config(['midtrans.server_key' => null]);
+        $this->makeTransaction(['transaction_status' => 'pending', 'created_at' => now()->subDays(2)]);
+
+        $this->artisan('transactions:expire-stale-pending --hours=24 --dry-run')
+            ->assertExitCode(0);
+    }
+
+    public function test_health_endpoint_returns_ok(): void
+    {
+        $this->get('/up')->assertOk()->assertJson(['status' => 'ok']);
+    }
+
+    public function test_product_upload_rejects_svg(): void
+    {
+        $admin = User::where('role', 'admin')->first() ?? User::factory()->create(['role' => 'admin', 'email' => 'admin-svg-'.uniqid().'@demo.com']);
+        $category = \App\Models\Category::first() ?? \App\Models\Category::create(['category_name' => 'CAT-'.uniqid()]);
+
+        $response = $this->actingAs($admin)->post(route('admin.products.store'), [
+            'category_id' => $category->id,
+            'brand' => 'Test',
+            'title' => 'Produk SVG',
+            'description' => 'desc',
+            'price' => 10000,
+            'stock' => 1,
+            'weight' => 100,
+            'image1' => \Illuminate\Http\UploadedFile::fake()->create('test.svg', 10, 'image/svg+xml'),
+        ]);
+
+        $response->assertSessionHasErrors(['image1']);
+    }
 }
