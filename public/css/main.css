@@ -776,7 +776,7 @@ body.page-home .section-slide { margin-top: 0 !important; }
 
 .arrow-main-menu-m {
   font-size: 14px;
-  color: #fff;
+  color: #374151;
 
   display: -webkit-box;
   display: -webkit-flex;
@@ -826,6 +826,34 @@ body.page-home .section-slide { margin-top: 0 !important; }
 .sub-menu-m a:hover {
   text-decoration: none;
   color: #555555;
+}
+
+.menu-mobile .sub-menu {
+  position: static;
+  left: auto;
+  top: auto;
+  min-width: 0;
+  max-width: none;
+  width: 100%;
+  visibility: visible;
+  opacity: 1;
+  box-shadow: none;
+  padding: 0 15px 8px 32px;
+  background: #fff;
+  display: block;
+}
+
+.menu-mobile .sub-menu li a {
+  display: block;
+  font-family: Poppins-Regular;
+  font-size: 14px;
+  line-height: 2.4;
+  color: #6B7280;
+  padding: 2px 0;
+}
+
+.menu-mobile .sub-menu li a:hover {
+  color: #111827;
 }
 
 @media (min-width: 992px){
