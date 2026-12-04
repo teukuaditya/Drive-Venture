@@ -242,8 +242,12 @@ $(document).ready(function() {
     var refundForm = document.getElementById('refundModalForm');
     var refundOrder = document.getElementById('refundModalOrder');
     var refundReason = document.getElementById('refundReasonInput');
+    var refundSubmitting = false;
     function openRefundModal(url, orderId) {
         if (!refundModal || !refundForm) return;
+        refundSubmitting = false;
+        var submitBtn = refundForm.querySelector('button[type="submit"]');
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Kirim Permintaan'; }
         refundForm.action = url;
         refundOrder.textContent = orderId || '';
         refundReason.value = '';
@@ -251,7 +255,16 @@ $(document).ready(function() {
         setTimeout(function(){ refundReason.focus(); }, 50);
     }
     function closeRefundModal() {
+        if (refundSubmitting) return;
         if (refundModal) refundModal.style.display = 'none';
+    }
+    if (refundForm) {
+        refundForm.addEventListener('submit', function () {
+            if (refundSubmitting) return false;
+            refundSubmitting = true;
+            var submitBtn = refundForm.querySelector('button[type="submit"]');
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Mengirim...'; }
+        });
     }
     document.addEventListener('click', function (e) {
         var btn = e.target.closest('.refund-request-btn');

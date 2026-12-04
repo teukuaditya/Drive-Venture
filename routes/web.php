@@ -106,7 +106,7 @@ Route::prefix('user')->name('user.')->group(function () {
         Route::prefix('orders')->name('order.')->group(function () {
             Route::get('/order-history', [UserOrderController::class, 'index'])->name('index');
             Route::get('/{orderId}/invoice', [UserOrderController::class, 'invoice'])->name('invoice');
-            Route::post('/{orderId}/refund-request', [UserOrderController::class, 'requestRefund'])->middleware('throttle:10,1')->name('refund.request');
+            Route::post('/{orderId}/refund-request', [UserOrderController::class, 'requestRefund'])->middleware('throttle:30,1')->name('refund.request');
             Route::get('/snap-token', [UserOrderController::class, 'SnapToken'])->middleware('throttle:30,1');
             Route::post('/payment-success', [UserOrderController::class, 'handlePaymentSuccess'])->middleware('throttle:30,1');
         });
