@@ -5,24 +5,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice {{ $transaction->order_id }}</title>
     <style>
-        body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827;background:#F3F4F6}
-        .invoice{max-width:800px;margin:0 auto;background:#fff;padding:32px;border:1px solid #E5E7EB;position:relative;overflow:hidden}
-        .paid-stamp{position:absolute;top:112px;right:46px;padding:12px 20px 10px;border:3px solid rgba(107,114,128,.45);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);color:rgba(75,85,99,.55);font-weight:800;text-transform:uppercase;pointer-events:none;user-select:none;background:rgba(255,255,255,.55)}
+        :root{--ink:#111827;--muted:#6B7280;--line:#E5E7EB;--soft:#F9FAFB;--bg:#F3F4F6;--accent:#111827}
+        *{box-sizing:border-box}
+        body{font-family:Inter,Arial,sans-serif;margin:0;padding:32px 16px;color:var(--ink);background:linear-gradient(180deg,#F8FAFC 0%,#EEF2F7 100%)}
+        .invoice{max-width:860px;margin:0 auto;background:#fff;padding:40px;border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.04)}
+        .paid-stamp{position:absolute;top:118px;right:48px;padding:12px 20px 10px;border:3px solid rgba(107,114,128,.45);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);color:rgba(75,85,99,.55);font-weight:800;text-transform:uppercase;pointer-events:none;user-select:none;background:rgba(255,255,255,.55)}
         .paid-stamp::before{content:'';position:absolute;inset:4px;border:1px solid rgba(156,163,175,.35);border-radius:9px}
         .paid-stamp__text{position:relative;z-index:1;font-size:36px;line-height:1;letter-spacing:4px}
         .paid-stamp__sub{position:relative;z-index:1;font-size:10px;letter-spacing:2px;margin-top:5px;font-weight:700;color:rgba(107,114,128,.7)}
         .paid-stamp__date{position:relative;z-index:1;font-size:10px;letter-spacing:1px;margin-top:5px;font-weight:600;color:rgba(107,114,128,.65);border-top:1px solid rgba(156,163,175,.3);padding-top:4px;width:100%;text-align:center}
-        .head{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #E5E7EB;padding-bottom:16px;margin-bottom:20px}
-        h1{margin:0;font-size:28px} .muted{color:#6B7280;font-size:14px}
-        table{width:100%;border-collapse:collapse;margin-top:16px}
-        th,td{padding:10px 8px;border-bottom:1px solid #E5E7EB;text-align:left;font-size:14px;vertical-align:top}
-        th{background:#F9FAFB} .right{text-align:right}
-        .totals{margin-top:20px;margin-left:auto;max-width:320px}
-        .totals div{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
-        .totals .grand{font-weight:700;font-size:16px;border-top:1px solid #E5E7EB;padding-top:10px;margin-top:6px}
-        .actions{margin-top:24px;display:flex;gap:10px}
-        .btn{padding:10px 14px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;text-decoration:none;color:#111827;font-size:14px}
-        @media print{body{background:#fff;padding:0}.invoice{border:0;max-width:none}.actions{display:none}}
+        .head{display:flex;justify-content:space-between;gap:24px;padding-bottom:24px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+        .brand{display:flex;flex-direction:column;gap:6px}
+        .brand h1{margin:0;font-size:30px;letter-spacing:-.02em}
+        .eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+        .muted{color:var(--muted);font-size:14px;line-height:1.6}
+        .meta{text-align:right;display:flex;flex-direction:column;gap:4px}
+        .meta .order-id{font-size:15px;font-weight:700;color:var(--ink)}
+        .pill{display:inline-flex;align-self:flex-end;padding:6px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:12px;font-weight:600;color:#374151;margin-top:6px}
+        .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+        .info-card{padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#FCFCFD}
+        .info-card strong{display:block;font-size:13px;letter-spacing:.02em;margin-bottom:8px;color:#374151}
+        table{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+        th,td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+        th{background:var(--soft);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#4B5563}
+        tbody tr:last-child td{border-bottom:0}
+        .right{text-align:right}
+        .totals{margin-top:24px;margin-left:auto;max-width:340px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#FCFCFD}
+        .totals div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:14px;color:#374151}
+        .totals .grand{font-weight:700;font-size:17px;color:var(--ink);border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+        .actions{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+        .btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:10px;border:1px solid #D1D5DB;background:#fff;cursor:pointer;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600;transition:.15s ease}
+        .btn:hover{background:#F9FAFB}
+        .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+        .btn-primary:hover{background:#000;border-color:#000}
+        @media print{body{background:#fff;padding:0}.invoice{border:0;max-width:none;border-radius:0;box-shadow:none;padding:24px}.actions{display:none}}
+        @media (max-width:640px){body{padding:16px 10px}.invoice{padding:24px}.head,.info-grid{grid-template-columns:1fr;display:grid}.meta{text-align:left}.meta .pill{align-self:flex-start}.paid-stamp{top:16px;right:16px;transform:rotate(-12deg) scale(.85)}}
     </style>
 </head>
 <body>
@@ -35,31 +52,32 @@
         </div>
     @endif
     <div class="head">
-        <div>
+        <div class="brand">
+            <div class="eyebrow">Invoice Pesanan</div>
             <h1>DRVN</h1>
-            <div class="muted">Invoice Pesanan</div>
+            <div class="muted">Terima kasih atas pesanan Anda.</div>
         </div>
-        <div style="text-align:right">
-            <div><strong>{{ $transaction->order_id }}</strong></div>
-            <div class="muted">{{ optional($transaction->transaction_time ?? $transaction->created_at)->format('d M Y H:i') }}</div>
-            <div class="muted">Pembayaran: {{ $transaction->paymentStatusLabel() }}</div>
-            <div class="muted">Pengiriman: {{ $transaction->shippingStatusLabel() }}</div>
+        <div class="meta">
+            <div class="order-id">{{ $transaction->order_id }}</div>
+            <div class="muted">{{ optional($transaction->transaction_time ?? $transaction->created_at)->format('d M Y, H:i') }}</div>
+            <div class="pill">Pembayaran: {{ $transaction->paymentStatusLabel() }}</div>
+            <div class="pill">Pengiriman: {{ $transaction->shippingStatusLabel() }}</div>
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
-        <div>
+    <div class="info-grid">
+        <div class="info-card">
             <strong>Pelanggan</strong>
             <div class="muted">{{ $transaction->customer_name ?? $transaction->user->name ?? '-' }}</div>
             <div class="muted">{{ $transaction->user->email ?? '-' }}</div>
         </div>
-        <div>
+        <div class="info-card">
             <strong>Alamat Pengiriman</strong>
             <div class="muted">{{ $transaction->recipient_name ?? '-' }}</div>
             <div class="muted">{{ $transaction->recipient_phone ?? '-' }}</div>
             <div class="muted">{{ $transaction->shipping_address ?? '-' }}</div>
             <div class="muted">{{ $transaction->shipping_city ?? '-' }}</div>
-            <div class="muted">{{ $transaction->courier ?? '-' }} {{ $transaction->courier_service ?? '' }}</div>
+            <div class="muted">{{ strtoupper($transaction->courier ?? '-') }} {{ $transaction->courier_service ?? '' }}</div>
         </div>
     </div>
 
@@ -94,8 +112,8 @@
     </div>
 
     <div class="actions">
-        <button class="btn" onclick="window.print()">Cetak / Simpan PDF</button>
-        <a class="btn" href="{{ route('user.order.index') }}">Kembali</a>
+        <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+        <a class="btn" href="{{ route('user.order.index') }}">Kembali ke Pesanan</a>
     </div>
 </div>
 </body>
