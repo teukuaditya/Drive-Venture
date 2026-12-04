@@ -60,7 +60,7 @@
     <div class="head">
         <div class="brand">
             <div class="eyebrow">Invoice Pesanan</div>
-            <h1>DRVN</h1>
+            <h1>Drive Venture</h1>
             <div class="muted">Terima kasih telah berbelanja di Drive Venture.</div>
         </div>
         <div class="meta">
@@ -130,7 +130,7 @@
         <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
         <a class="btn" href="{{ route('user.order.index') }}">Kembali ke Pesanan</a>
     </div>
-    <div class="footer-note">Ini adalah invoice yang dibuat secara otomatis oleh DRVN.</div>
+    <div class="footer-note">Ini adalah invoice yang dibuat secara otomatis oleh Drive Venture.</div>
     </div>
 </div>
 </body>
