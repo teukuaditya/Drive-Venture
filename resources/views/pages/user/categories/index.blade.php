@@ -28,9 +28,9 @@
          ============================================================ --}}
     <section class="cat-section cat-section--tight" id="cat-cards">
         <div class="container">
-            <div class="row">
+            <div class="cat-grid">
                 @foreach ($categories as $category)
-                    <div class="col-md-6 col-xl-4 p-b-30 m-lr-auto" data-reveal style="--reveal-delay: {{ $loop->index * 100 }}ms">
+                    <div class="cat-grid__item" data-reveal style="--reveal-delay: {{ $loop->index * 100 }}ms">
                         <x-category-card
                             :category="$category"
                             :position="$loop->index" />
@@ -131,6 +131,7 @@
 .cat-page {
     background: #fff;
     overflow-x: hidden;          /* cegah scroll horizontal dari marquee */
+    padding-top: 80px;           /* jarak dari navbar fixed */
 }
 
 /* Container max-w-7xl (80rem) sesuai spesifikasi */
@@ -203,9 +204,72 @@
     .cat-section--snug { padding-top: 3rem; padding-bottom: 5rem; }
 }
 
-/* ---------- 2. GRID KARTU — samakan dengan home (Bootstrap row/col) ---------- */
-/* Ukuran/kolom mengikuti: col-md-6 col-xl-4 p-b-30 m-lr-auto + block1 wrap-pic-w
-   Tinggi kartu mengikuti rasio natural gambar, sama seperti home. */
+/* ---------- 2. GRID KATEGORI ---------- */
+.cat-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 32px;
+}
+.cat-grid__item {
+    width: calc((100% - 64px) / 3);
+    max-width: calc((100% - 64px) / 3);
+}
+@media (max-width: 991px) {
+    .cat-grid__item {
+        width: calc((100% - 32px) / 2);
+        max-width: calc((100% - 32px) / 2);
+    }
+}
+@media (max-width: 575px) {
+    .cat-grid__item {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+.cat-grid .cat-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 0;
+}
+.cat-grid .cat-card .cat-card__img,
+.cat-grid .cat-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+.cat-grid .cat-card:hover .cat-card__img,
+.cat-grid .cat-card:hover img {
+    transform: scale(1.05);
+}
+.cat-grid .cat-card .cat-card__overlay.block1-txt {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0.02) 68%, rgba(0, 0, 0, 0) 100%) !important;
+    justify-content: flex-end;
+}
+.cat-grid .cat-card .cat-card__overlay.block1-txt:hover {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.24) 42%, rgba(0, 0, 0, 0.04) 72%, rgba(0, 0, 0, 0) 100%) !important;
+}
+.cat-grid .cat-card .cat-card__text {
+    margin-top: auto;
+}
+.cat-grid .cat-card .cat-card__name.block1-name,
+.cat-grid .cat-card .block1-txt:hover .block1-name {
+    color: #fff;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+}
+.cat-grid .cat-card .cat-meta {
+    top: 16px;
+    right: 16px;
+}
+.cat-grid .cat-card .cat-meta__count {
+    background: rgba(255, 255, 255, 0.95);
+    color: #111827;
+}
 
 /* [BARU] Meta pojok kartu: nomor index + jumlah produk */
 .cat-meta {
