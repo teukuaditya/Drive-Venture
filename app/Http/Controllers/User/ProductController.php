@@ -58,7 +58,7 @@ class ProductController extends Controller
         // AJAX request: return partial HTML for instant live search & seamless pagination
         if ($request->ajax()) {
             $gridHtml = view('pages.user.products._partials.grid-items', compact('products', 'wishlistedIds'))->render();
-            $paginationHtml = $products->hasPages() ? (string) $products->links() : '';
+            $paginationHtml = $products->hasPages() ? $products->links()->toHtml() : '';
 
             return response()->json([
                 'count' => $products->total(),

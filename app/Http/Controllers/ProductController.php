@@ -118,7 +118,7 @@ class ProductController extends Controller
                 ->withQueryString();
 
             $html = view('pages.user.products._partials.grid-items', compact('products'))->render();
-            $pagination = $products->hasPages() ? (string) $products->links() : '';
+            $pagination = $products->hasPages() ? $products->links()->toHtml() : '';
 
             return response()->json([
                 'count' => $products->total(),

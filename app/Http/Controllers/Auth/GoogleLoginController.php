@@ -26,6 +26,7 @@ class GoogleLoginController extends Controller
     public function handleGoogleCallback(Request $request)
     {
         try {
+            /** @var \Laravel\Socialite\Two\User $googleUser */
             $googleUser = Socialite::driver('google')->user();
 
             // Cek apakah user sudah ada berdasarkan google_id

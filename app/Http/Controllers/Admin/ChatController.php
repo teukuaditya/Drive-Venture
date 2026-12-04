@@ -60,7 +60,7 @@ class ChatController extends Controller
     public function fetch(Request $request, Conversation $conversation)
     {
         $this->authorize('view', $conversation);
-        $afterId = (int) $request->query('after', 0);
+        $afterId = (int) $request->query('after', '0');
         $messages = $conversation->messages()
             ->with(['sender:id,name,role', 'product:id,title,price,image'])
             ->when($afterId > 0, fn ($q) => $q->where('id', '>', $afterId))
@@ -147,7 +147,7 @@ class ChatController extends Controller
             ->map(function ($c) {
                 $last = $c->latestMessage;
                 $lastIsMine = $last ? (bool) $last->is_admin : false;
-                $lastIsRead = $lastIsMine && $last && $c->user_last_read_at && $last->created_at && $last->created_at->lte($c->user_last_read_at);
+                $lastIsRead = $lastIsMine && $c->user_last_read_at && $last->created_at && $last->created_at->lte($c->user_last_read_at);
 
                 return [
                     'id' => $c->id,

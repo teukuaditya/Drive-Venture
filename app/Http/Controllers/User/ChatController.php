@@ -33,7 +33,7 @@ class ChatController extends Controller
     public function fetch(Request $request)
     {
         $conversation = $this->getOrCreateConversation();
-        $afterId = (int) $request->query('after', 0);
+        $afterId = (int) $request->query('after', '0');
 
         $messages = $conversation->messages()
             ->with(['sender:id,name,role', 'product:id,title,price,image'])

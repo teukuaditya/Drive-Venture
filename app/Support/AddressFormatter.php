@@ -79,11 +79,11 @@ class AddressFormatter
             $address,
             $m
         )) {
-            $name = trim($m[1] ?? '');
-            $phone = trim($m[2] ?? '');
-            $street = trim($m[3] ?? '');
-            $destName = trim($m[4] ?? '');
-            $destId = trim($m[5] ?? '');
+            $name = trim($m[1]);
+            $phone = trim($m[2]);
+            $street = trim($m[3]);
+            $destName = trim($m[4]);
+            $destId = trim($m[5]);
 
             return [
                 'recipient_name' => $name,

@@ -22,7 +22,8 @@ class AdminUserRequest extends FormRequest
         // Ambil ID model dari route binding (WAJIB ->getKey(), bukan objeknya!
         // Concat objek model menghasilkan JSON-nya (bisa berisi koma) dan
         // memecah rule 'unique:...' jadi parameter acak -> Undefined array key.)
-        $userId = $this->route('user')?->getKey() ?? $this->route('id');
+        $routeUser = $this->route('user');
+        $userId = $routeUser instanceof \Illuminate\Database\Eloquent\Model ? $routeUser->getKey() : ($routeUser ?? $this->route('id'));
 
         return [
             'name' => 'required|string|max:255',

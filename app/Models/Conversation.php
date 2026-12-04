@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read \App\Models\User|null $user
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Message> $messages
  * @property-read \App\Models\Message|null $latestMessage
+ * @property int $unread_count
  */
 class Conversation extends Model
 {
