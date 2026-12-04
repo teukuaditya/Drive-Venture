@@ -115,25 +115,25 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-group" style="margin-bottom:20px;">
-                                <label for="coupon_max_uses" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Batas Pemakaian</label>
+                                <label for="coupon_max_uses" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Batas Pemakaian <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <input class="form-control" type="number" min="1" name="max_uses" id="coupon_max_uses" placeholder="Contoh: 100" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
-                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Kosongkan jika kupon bisa dipakai tanpa batas.</div>
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika kupon bisa dipakai tanpa batas.</div>
                             </div>
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-5">
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="coupon_starts_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Mulai Berlaku</label>
+                                <label for="coupon_starts_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Mulai Berlaku <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <input class="form-control" type="datetime-local" name="starts_at" id="coupon_starts_at" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
-                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Opsional. Kosongkan jika langsung aktif.</div>
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika langsung aktif.</div>
                             </div>
                         </div>
                         <div class="col-md-5">
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="coupon_ends_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Berakhir</label>
+                                <label for="coupon_ends_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Berakhir <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <input class="form-control" type="datetime-local" name="ends_at" id="coupon_ends_at" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
-                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Opsional. Kosongkan jika tidak ada batas waktu.</div>
+                                <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika tidak ada batas waktu.</div>
                             </div>
                         </div>
                         <div class="col-md-2">
