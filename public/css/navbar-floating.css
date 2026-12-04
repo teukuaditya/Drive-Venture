@@ -279,7 +279,7 @@ body.page-home .item-slick1 .flex-col-l-m {
     }
 
     /* Konten halaman tidak tertutup bar mobile */
-    main {
+    body:not(.page-home) main {
         padding-top: 86px !important;
     }
 }
