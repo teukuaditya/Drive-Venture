@@ -7,11 +7,11 @@
     <style>
         body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827;background:#F3F4F6}
         .invoice{max-width:800px;margin:0 auto;background:#fff;padding:32px;border:1px solid #E5E7EB;position:relative;overflow:hidden}
-        .paid-stamp{position:absolute;top:108px;right:42px;padding:14px 22px 12px;border:4px solid #DC2626;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-16deg);color:#DC2626;font-weight:800;text-transform:uppercase;pointer-events:none;user-select:none;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 3px rgba(220,38,38,.18)}
-        .paid-stamp::before{content:'';position:absolute;inset:4px;border:1.5px solid rgba(220,38,38,.35);border-radius:10px}
-        .paid-stamp__text{position:relative;z-index:1;font-size:42px;line-height:.95;letter-spacing:3px}
-        .paid-stamp__sub{position:relative;z-index:1;font-size:11px;letter-spacing:3px;margin-top:6px;font-weight:700;color:#B91C1C}
-        .paid-stamp__date{position:relative;z-index:1;font-size:10px;letter-spacing:1px;margin-top:6px;font-weight:600;color:rgba(185,28,28,.85);border-top:1px solid rgba(220,38,38,.25);padding-top:5px;width:100%;text-align:center}
+        .paid-stamp{position:absolute;top:112px;right:46px;padding:12px 20px 10px;border:3px solid rgba(107,114,128,.45);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);color:rgba(75,85,99,.55);font-weight:800;text-transform:uppercase;pointer-events:none;user-select:none;background:rgba(255,255,255,.55)}
+        .paid-stamp::before{content:'';position:absolute;inset:4px;border:1px solid rgba(156,163,175,.35);border-radius:9px}
+        .paid-stamp__text{position:relative;z-index:1;font-size:36px;line-height:1;letter-spacing:4px}
+        .paid-stamp__sub{position:relative;z-index:1;font-size:10px;letter-spacing:2px;margin-top:5px;font-weight:700;color:rgba(107,114,128,.7)}
+        .paid-stamp__date{position:relative;z-index:1;font-size:10px;letter-spacing:1px;margin-top:5px;font-weight:600;color:rgba(107,114,128,.65);border-top:1px solid rgba(156,163,175,.3);padding-top:4px;width:100%;text-align:center}
         .head{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #E5E7EB;padding-bottom:16px;margin-bottom:20px}
         h1{margin:0;font-size:28px} .muted{color:#6B7280;font-size:14px}
         table{width:100%;border-collapse:collapse;margin-top:16px}
