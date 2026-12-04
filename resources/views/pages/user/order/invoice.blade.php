@@ -34,11 +34,14 @@
         .info-card strong{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;color:#6B7280}
         .info-card .name{font-size:14px;font-weight:600;color:#111827;margin-bottom:4px}
         table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-        th,td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+        th,td{padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
         th{background:#F8FAFC;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6B7280}
         tbody tr:last-child td{border-bottom:0}
         tbody tr:hover td{background:#FCFCFD}
         .right{text-align:right}
+        .product-cell{display:flex;align-items:center;gap:12px}
+        .product-thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#F3F4F6;border:1px solid #E5E7EB;flex-shrink:0}
+        .product-name{font-weight:500;color:#111827;line-height:1.4}
         .totals{padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#FFFFFF 0%,#FCFCFD 100%)}
         .totals div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:14px;color:#4B5563}
         .totals .grand{font-weight:700;font-size:18px;color:#111827;border-top:1px dashed #D1D5DB;padding-top:14px;margin-top:8px}
@@ -99,8 +102,22 @@
         </thead>
         <tbody>
             @foreach($transaction->details as $d)
+            @php
+                $img = $d->product_image ?? $d->product?->primaryImagePath();
+                $imgUrl = null;
+                if (is_string($img) && trim($img) !== '') {
+                    $img = ltrim(trim($img), '/');
+                    $imgUrl = preg_match('/^https?:\/\//', $img) ? $img : (str_contains($img, '/') ? asset('storage/'.$img) : asset('storage/products/'.$img));
+                }
+                $imgUrl = $imgUrl ?: asset('images/product-01.jpg');
+            @endphp
             <tr>
-                <td>{{ $d->product_name ?? $d->product->title ?? 'Produk' }}</td>
+                <td>
+                    <div class="product-cell">
+                        <img src="{{ $imgUrl }}" alt="{{ $d->product_name ?? 'Produk' }}" class="product-thumb">
+                        <span class="product-name">{{ $d->product_name ?? $d->product->title ?? 'Produk' }}</span>
+                    </div>
+                </td>
                 <td>{{ $d->variant ?? '-' }}</td>
                 <td class="right">Rp {{ number_format((int) $d->price, 0, ',', '.') }}</td>
                 <td class="right">{{ $d->quantity }}</td>
