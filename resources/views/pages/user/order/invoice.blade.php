@@ -6,7 +6,10 @@
     <title>Invoice {{ $transaction->order_id }}</title>
     <style>
         body{font-family:Arial,sans-serif;margin:0;padding:24px;color:#111827;background:#F3F4F6}
-        .invoice{max-width:800px;margin:0 auto;background:#fff;padding:32px;border:1px solid #E5E7EB}
+        .invoice{max-width:800px;margin:0 auto;background:#fff;padding:32px;border:1px solid #E5E7EB;position:relative;overflow:hidden}
+        .paid-stamp{position:absolute;top:120px;right:40px;width:150px;height:150px;border:6px solid rgba(22,163,74,.35);border-radius:50%;display:flex;align-items:center;justify-content:center;transform:rotate(-18deg);color:rgba(22,163,74,.45);font-weight:800;font-size:34px;letter-spacing:2px;text-transform:uppercase;pointer-events:none;user-select:none}
+        .paid-stamp::before{content:'';position:absolute;inset:10px;border:2px solid rgba(22,163,74,.28);border-radius:50%}
+        .paid-stamp span{position:relative;z-index:1}
         .head{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #E5E7EB;padding-bottom:16px;margin-bottom:20px}
         h1{margin:0;font-size:28px} .muted{color:#6B7280;font-size:14px}
         table{width:100%;border-collapse:collapse;margin-top:16px}
@@ -22,6 +25,9 @@
 </head>
 <body>
 <div class="invoice">
+    @if($transaction->isPaid())
+        <div class="paid-stamp" aria-label="Paid"><span>PAID</span></div>
+    @endif
     <div class="head">
         <div>
             <h1>DRVN</h1>
