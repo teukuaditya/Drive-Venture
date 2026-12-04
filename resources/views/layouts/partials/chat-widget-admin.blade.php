@@ -151,7 +151,11 @@
   .drvn-acw{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));}
   .drvn-acw__fab{width:54px;height:54px;padding:0;border-radius:50%;justify-content:center;}
   .drvn-acw__fab-text{display:none;}
-  .drvn-acw__panel{right:-14px;bottom:calc(-14px - env(safe-area-inset-bottom,0px));width:100vw;height:100dvh;max-height:none;border-radius:0;border:none;}
+  .drvn-acw__panel{position:fixed;inset:0;right:auto;bottom:auto;width:100%;height:100dvh;max-height:none;border-radius:0;border:none;transform:translateY(16px);transform-origin:bottom center;}
+  .drvn-acw.is-open .drvn-acw__panel{transform:translateY(0);}
+  .drvn-acw.is-open .drvn-acw__fab{display:none;}
+  .drvn-acw__head{padding-top:calc(14px + env(safe-area-inset-top,0px));}
+  .drvn-acw__compose,.drvn-acw__footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
 }
 </style>
 
