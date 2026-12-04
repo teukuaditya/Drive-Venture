@@ -536,17 +536,7 @@ parameters:
 			path: app/Services/MidtransPaymentSync.php
 
 		-
-			message: "#^Offset 1 on array\\{string, string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Support/AddressFormatter.php
-
-		-
 			message: "#^Offset 1 on array\\{string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Support/AddressFormatter.php
-
-		-
-			message: "#^Offset 2 on array\\{string, string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
 			count: 1
 			path: app/Support/AddressFormatter.php
 
@@ -556,27 +546,12 @@ parameters:
 			path: app/Support/AddressFormatter.php
 
 		-
-			message: "#^Offset 3 on array\\{string, string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Support/AddressFormatter.php
-
-		-
 			message: "#^Offset 3 on array\\{string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
 			count: 1
 			path: app/Support/AddressFormatter.php
 
 		-
-			message: "#^Offset 4 on array\\{string, string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Support/AddressFormatter.php
-
-		-
 			message: "#^Offset 4 on array\\{string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
-			count: 1
-			path: app/Support/AddressFormatter.php
-
-		-
-			message: "#^Offset 5 on array\\{string, string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"
 			count: 1
 			path: app/Support/AddressFormatter.php
 
