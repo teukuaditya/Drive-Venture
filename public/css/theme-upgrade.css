@@ -558,13 +558,14 @@ body.page-home .section-slide {
     flex-wrap: wrap;
 }
 
-.site-footer__pays { display: flex; flex-wrap: wrap; }
+.site-footer__pays { display: flex; flex-wrap: wrap; gap: 4px; }
 .site-footer__pays img {
     background: #fff;
-    border-radius: 7px;
-    padding: 4px;
-    width: 44px;
-    height: 28px;
+    border-radius: 6px;
+    padding: 3px 4px;
+    height: 30px;
+    width: auto;
+    max-width: 72px;
     object-fit: contain;
     transition: transform .18s ease;
 }

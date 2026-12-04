@@ -101,11 +101,16 @@
         {{-- Pembayaran + copyright --}}
         <div class="site-footer__bottom">
             <div class="site-footer__pays flex-w">
-                <span class="m-all-1"><img src="{{ asset('images/icons/icon-pay-01.png') }}" alt="Visa"></span>
-                <span class="m-all-1"><img src="{{ asset('images/icons/icon-pay-02.png') }}" alt="PayPal"></span>
-                <span class="m-all-1"><img src="{{ asset('images/icons/icon-pay-03.png') }}" alt="PayPal"></span>
-                <span class="m-all-1"><img src="{{ asset('images/icons/icon-pay-04.png') }}" alt="Card"></span>
-                <span class="m-all-1"><img src="{{ asset('images/icons/icon-pay-05.png') }}" alt="Card"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/visa.svg') }}" alt="Visa"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/mastercard.svg') }}" alt="Mastercard"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/qris.svg') }}" alt="QRIS"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/gopay.svg') }}" alt="GoPay"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/shopeepay.svg') }}" alt="ShopeePay"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/bca.svg') }}" alt="BCA"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/mandiri.svg') }}" alt="Mandiri"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/bni.svg') }}" alt="BNI"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/bri.svg') }}" alt="BRI"></span>
+                <span class="m-all-1"><img src="{{ asset('images/icons/payments/permata.svg') }}" alt="Permata"></span>
             </div>
             <p class="site-footer__copy">
                 © {{ date('Y') }} {{ ($company['name'] ?? 'Drive Venture') }} — All rights reserved.
