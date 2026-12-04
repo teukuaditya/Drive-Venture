@@ -1,21 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Call to function is_string\\(\\) with array will always evaluate to false\\.$#"
-			count: 1
-			path: app/Console/Commands/ExpireStalePendingTransactions.php
-
-		-
-			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
-			count: 1
-			path: app/Console/Commands/ExpireStalePendingTransactions.php
-
-		-
-			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
-			count: 2
-			path: app/Console/Commands/FixExpiredTransactions.php
-
-		-
 			message: "#^Access to an undefined property App\\\\Models\\\\Conversation\\:\\:\\$unread_count\\.$#"
 			count: 1
 			path: app/Http/Controllers/Admin/ChatController.php
@@ -26,49 +11,9 @@ parameters:
 			path: app/Http/Controllers/Admin/ChatController.php
 
 		-
-			message: "#^Relation 'latestMessage' is not found in App\\\\Models\\\\Conversation model\\.$#"
-			count: 2
-			path: app/Http/Controllers/Admin/ChatController.php
-
-		-
-			message: "#^Relation 'user' is not found in App\\\\Models\\\\Conversation model\\.$#"
-			count: 3
-			path: app/Http/Controllers/Admin/ChatController.php
-
-		-
 			message: "#^Right side of && is always true\\.$#"
 			count: 1
 			path: app/Http/Controllers/Admin/ChatController.php
-
-		-
-			message: "#^Relation 'product' is not found in App\\\\Models\\\\Review model\\.$#"
-			count: 2
-			path: app/Http/Controllers/Admin/ReviewController.php
-
-		-
-			message: "#^Relation 'user' is not found in App\\\\Models\\\\Review model\\.$#"
-			count: 2
-			path: app/Http/Controllers/Admin/ReviewController.php
-
-		-
-			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
-			count: 4
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Undefined variable\\: \\$request$#"
-			count: 1
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Variable \\$customer on left side of \\?\\? is never defined\\.$#"
-			count: 1
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Relation 'product' is not found in App\\\\Models\\\\Cart model\\.$#"
-			count: 1
-			path: app/Http/Controllers/Api/RajaOngkirController.php
 
 		-
 			message: "#^Access to an undefined property Laravel\\\\Socialite\\\\Contracts\\\\User\\:\\:\\$expiresIn\\.$#"
@@ -86,16 +31,6 @@ parameters:
 			path: app/Http/Controllers/Auth/GoogleLoginController.php
 
 		-
-			message: "#^Relation 'product' is not found in App\\\\Models\\\\Cart model\\.$#"
-			count: 2
-			path: app/Http/Controllers/CartController.php
-
-		-
-			message: "#^Relation 'user' is not found in App\\\\Models\\\\Cart model\\.$#"
-			count: 2
-			path: app/Http/Controllers/CartController.php
-
-		-
 			message: "#^Access to an undefined property App\\\\Models\\\\Category\\:\\:\\$products_count\\.$#"
 			count: 2
 			path: app/Http/Controllers/DashboardController.php
@@ -106,59 +41,9 @@ parameters:
 			path: app/Http/Controllers/ProductController.php
 
 		-
-			message: "#^Relation 'category' is not found in App\\\\Models\\\\Product model\\.$#"
-			count: 2
-			path: app/Http/Controllers/ProductController.php
-
-		-
-			message: "#^Relation 'user' is not found in App\\\\Models\\\\Transaction model\\.$#"
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: "#^Relation 'product' is not found in App\\\\Models\\\\TransactionDetail model\\.$#"
-			count: 1
-			path: app/Http/Controllers/TransactionDetailController.php
-
-		-
-			message: "#^Relation 'transaction' is not found in App\\\\Models\\\\TransactionDetail model\\.$#"
-			count: 1
-			path: app/Http/Controllers/TransactionDetailController.php
-
-		-
-			message: "#^Relation 'product' is not found in App\\\\Models\\\\Cart model\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/CartController.php
-
-		-
-			message: "#^Relation 'category' is not found in App\\\\Models\\\\Product model\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/CategoryController.php
-
-		-
 			message: "#^Parameter \\#2 \\$default of method Illuminate\\\\Http\\\\Request\\:\\:query\\(\\) expects array\\|string\\|null, int given\\.$#"
 			count: 1
 			path: app/Http/Controllers/User/ChatController.php
-
-		-
-			message: "#^Relation 'product' is not found in App\\\\Models\\\\Cart model\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/CheckoutController.php
-
-		-
-			message: "#^Relation 'category' is not found in App\\\\Models\\\\Product model\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/HomeController.php
-
-		-
-			message: "#^Call to function is_string\\(\\) with array will always evaluate to false\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/OrderController.php
-
-		-
-			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/OrderController.php
 
 		-
 			message: "#^Cannot cast Illuminate\\\\Contracts\\\\Support\\\\Htmlable to string\\.$#"
@@ -166,44 +51,9 @@ parameters:
 			path: app/Http/Controllers/User/ProductController.php
 
 		-
-			message: "#^Relation 'category' is not found in App\\\\Models\\\\Product model\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/ProductController.php
-
-		-
-			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/ProductController.php
-
-		-
-			message: "#^Relation 'reviews' is not found in App\\\\Models\\\\Product model\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/ProductController.php
-
-		-
-			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/ReviewController.php
-
-		-
-			message: "#^Relation 'product' is not found in App\\\\Models\\\\Wishlist model\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/WishlistController.php
-
-		-
 			message: "#^Cannot call method getKey\\(\\) on object\\|string\\.$#"
 			count: 1
 			path: app/Http/Requests/AdminUserRequest.php
-
-		-
-			message: "#^Call to function is_string\\(\\) with array will always evaluate to false\\.$#"
-			count: 1
-			path: app/Services/MidtransPaymentSync.php
-
-		-
-			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
-			count: 1
-			path: app/Services/MidtransPaymentSync.php
 
 		-
 			message: "#^Offset 1 on array\\{string, string, string, string, string, string\\} on left side of \\?\\? always exists and is not nullable\\.$#"

@@ -23,7 +23,8 @@ class MidtransPaymentSync
                 Config::$serverKey = config('midtrans.server_key');
                 Config::$isProduction = (bool) config('midtrans.is_production', false);
                 $status = MidtransTransaction::status($transaction->order_id);
-                $status = is_string($status) ? json_decode($status, true) : (array) $status;
+                $status = json_decode(json_encode($status), true);
+                $status = is_array($status) ? $status : [];
                 $verifiedStatus = $status['transaction_status'] ?? null;
                 if ($verifiedStatus && $verifiedStatus !== Transaction::PAYMENT_PENDING) {
                     $this->applySyncedPaymentStatus($transaction, $verifiedStatus, $status);

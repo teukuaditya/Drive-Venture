@@ -31,19 +31,19 @@ class Product extends Model
     ];
 
     // Relasi dengan kategori
-    public function category()
+    public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id');
     }
 
     // Relasi dengan review
-    public function reviews()
+    public function reviews(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Review::class);
     }
 
     // Relasi dengan cart (dipakai guard hapus produk)
-    public function transactionDetails()
+    public function transactionDetails(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(TransactionDetail::class);
     }

@@ -116,9 +116,11 @@ class MidtransController extends Controller
         $courier = strtolower(trim((string) $request->input('courier', '')));
         $service = strtolower(trim((string) $request->input('service', '')));
         $address = AddressFormatter::parse($user->address);
+        $paymentType = $this->normalizePaymentType($request->input('payment_type'));
+        $customerName = $user->name ?? ($customer['first_name'] ?? null);
 
         // Reserve stock + create pending transaction atomically (idempotent by order_id).
-        $reservation = DB::transaction(function () use ($orderId, $user, $productIds, $lines, $calculatedItemsTotal, $shippingCost, $verifiedGrossAmount, $courier, $service, $address) {
+        $reservation = DB::transaction(function () use ($orderId, $user, $productIds, $lines, $calculatedItemsTotal, $shippingCost, $verifiedGrossAmount, $courier, $service, $address, $paymentType, $customerName) {
             $existing = Transaction::with('details')->where('order_id', $orderId)->lockForUpdate()->first();
             if ($existing) {
                 if ((int) $existing->user_id !== (int) $user->id) {
@@ -163,10 +165,10 @@ class MidtransController extends Controller
                 'service_fee' => 0,
                 'grand_total' => $verifiedGrossAmount,
                 'is_cost_estimated' => false,
-                'payment_type' => $this->normalizePaymentType($request->input('payment_type')),
+                'payment_type' => $paymentType,
                 'transaction_status' => Transaction::PAYMENT_PENDING,
                 'transaction_time' => now(),
-                'customer_name' => $user->name ?? ($customer['first_name'] ?? null),
+                'customer_name' => $customerName,
                 'recipient_name' => $address['recipient_name'] ?? ($user->name ?? null),
                 'recipient_phone' => $address['recipient_phone'] ?? null,
                 'shipping_address' => $address['street_address'] ?? null,

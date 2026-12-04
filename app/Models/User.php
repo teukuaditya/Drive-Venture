@@ -59,12 +59,12 @@ class User extends Authenticatable
         'google_refresh_token',
     ];
 
-    public function reviews()
+    public function reviews(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Review::class);
     }
 
-    public function carts()
+    public function carts(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Cart::class);
     }

@@ -85,8 +85,9 @@ class ExpireStalePendingTransactions extends Command
             Config::$serverKey = $serverKey;
             Config::$isProduction = (bool) config('midtrans.is_production', false);
             $status = MidtransTransaction::status($orderId);
+            $status = json_decode(json_encode($status), true);
 
-            return is_string($status) ? json_decode($status, true) : (array) $status;
+            return is_array($status) ? $status : null;
         } catch (\Throwable $e) {
             Log::debug('ExpireStalePending verify skipped', ['order_id' => $orderId, 'error' => $e->getMessage()]);
 

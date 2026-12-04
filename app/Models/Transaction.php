@@ -186,17 +186,17 @@ class Transaction extends Model
         return self::SHIPPING_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', $status));
     }
 
-    public function user()
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function details()
+    public function details(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(TransactionDetail::class, 'transaction_id', 'id');
     }
 
-    public function statusLogs()
+    public function statusLogs(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(TransactionStatusLog::class, 'transaction_id', 'id')->orderBy('created_at');
     }

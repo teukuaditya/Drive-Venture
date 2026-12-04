@@ -156,8 +156,9 @@ class OrderController extends Controller
             Config::$serverKey = $serverKey;
             Config::$isProduction = (bool) config('midtrans.is_production', false);
             $status = MidtransTransaction::status($orderId);
+            $status = json_decode(json_encode($status), true);
 
-            return is_string($status) ? json_decode($status, true) : (array) $status;
+            return is_array($status) ? $status : null;
         } catch (\Throwable $e) {
             Log::warning('verifyWithMidtrans gagal: '.$e->getMessage());
 
