@@ -260,9 +260,14 @@ class CheckoutController extends Controller
                 ->delete();
 
             if ($couponCode !== '' && $discount > 0) {
-                \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
+                $affected = \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
                     $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
                 })->increment('used_count');
+                if ($affected === 0) {
+                    DB::rollBack();
+
+                    return response()->json(['success' => false, 'message' => 'Kupon sudah habis atau tidak dapat digunakan.'], 422);
+                }
             }
 
             // Simpan detail transaksi + update stok produk

@@ -174,6 +174,15 @@ class MidtransController extends Controller
                 $detailRows[] = ['product' => $product, 'qty' => $line['qty'], 'price' => $line['price'], 'variant' => $line['size'] ?: null];
             }
 
+            if ($couponCode !== '' && $discount > 0) {
+                $affected = \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
+                    $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
+                })->increment('used_count');
+                if ($affected === 0) {
+                    return ['error' => response()->json(['error' => 'Kupon sudah habis atau tidak dapat digunakan.'], 422)];
+                }
+            }
+
             $transaction = Transaction::create([
                 'order_id' => $orderId,
                 'user_id' => $user->id,
@@ -198,12 +207,6 @@ class MidtransController extends Controller
                 'courier' => $this->normalizeCourier($courier),
                 'courier_service' => $service !== '' ? strtoupper($service) : null,
             ]);
-
-            if ($couponCode !== '' && $discount > 0) {
-                \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
-                    $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
-                })->increment('used_count');
-            }
 
             foreach ($detailRows as $row) {
                 $product = $row['product'];
