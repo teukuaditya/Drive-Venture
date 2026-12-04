@@ -19,165 +19,74 @@
             <div class="row">
                 <!-- Cart Items -->
                 <div class="col-lg-8 m-b-50">
-                    <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm">
-                        <!-- Select All Checkbox & Remove Selected Button -->
-                        <div class="d-flex align-items-center justify-content-between bor12 p-b-20 mb-3">
+                    <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm cart-panel">
+                        <div class="d-flex align-items-center justify-content-between bor12 p-b-20 mb-3 cart-select-bar">
                             <div class="d-flex align-items-center">
-                                <input type="checkbox"
-                                    style="cursor: pointer; accent-color: #4F46E5; transform: scale(1.2);" id="select-all"
-                                    class="mr-2" style="transform: scale(1.2);">
+                                <input type="checkbox" id="select-all" class="mr-2 cart-check" style="cursor:pointer;accent-color:#4F46E5;transform:scale(1.2);">
                                 <label for="select-all" class="stext-102 cl2 m-0">Select All</label>
                             </div>
-                            <button class="stext-102 cl2 hov-cl2" id="remove-selected">Remove</button>
+                            <button type="button" class="stext-102 cl2 hov-cl2" id="remove-selected">Remove</button>
                         </div>
-                        <style>
-                            @media (max-width: 768px) {
-                                .cart-item {
-                                    display: flex;
-                                    flex-wrap: wrap;
-                                    margin-bottom: 20px;
-                                }
 
-                                /* Gambar Produk */
-                                .cart-item-img {
-                                    width: 1000px; /* Ukuran gambar */
-                                    flex-shrink: 0; /* Gambar tidak akan mengecil */
-                                    margin: 0; /* Menghilangkan jarak antara gambar dan info produk */
-                                    order: 1; /* Gambar tetap di posisi pertama */
-                                }
-
-                                /* Informasi Produk */
-                                .cart-item-info {
-                                    flex: 1 1 100%; /* Ambil ruang yang tersisa dan pastikan berada di bawah gambar */
-                                    margin-bottom: 10px;
-                                    order: 2; /* Info produk berada setelah gambar */
-                                }
-
-                                .cart-item-info h3 {
-                                    margin: 0;
-                                    font-weight: bold;
-                                }
-
-                                .cart-item-info p {
-                                    white-space: wrap; /* Membuat teks tetap dalam satu baris */
-                                    overflow: hidden; /* Sembunyikan teks yang melebihi batas */
-                                }
-
-                                /* Quantity Selector & Tombol Hapus */
-                                .cart-item-actions {
-                                    display: flex;
-                                    flex-direction: column; /* Menyusun elemen secara vertikal */
-                                    order: 3; /* Pastikan actions (quantity dan tombol hapus) berada di bawah informasi produk */
-                                    width: 100%;
-                                }
-
-                                .cart-item-quantity {
-                                    display: flex;
-                                    align-items: center;
-                                    margin-bottom: 10px; /* Jarak antara quantity dan tombol hapus */
-                                    margin-left: 15px;
-                                    order: 3;
-                                }
-
-                                .cart-item-quantity input.num-product {
-                                    width: 50px;
-                                    text-align: center;
-                                    border: 1px solid #ccc;
-                                    margin: 0 5px;
-                                }
-
-                                .btn-num-product-down,
-                                .btn-num-product-up {
-                                    border: 1px solid #ccc;
-                                    background-color: #f9f9f9;
-                                    padding: 4px;
-                                    cursor: pointer;
-                                }
-
-                                /* Tombol Hapus */
-                                .cart-item-remove {
-                                    width: 1000px;
-                                    color: red;
-                                    cursor: pointer;
-                                    font-size: 18px;
-                                    margin-left: 10px;
-                                    order: 3;
-                                }
-                            }
-                        </style>
-
-
-                        <!-- Cart Items -->
                         <div class="cart-items">
                             @forelse ($cartItems->sortByDesc('created_at') as $item)
                                 @php
                                     $isOutOfStock = $item->product->stock <= 0;
                                     $availableStock = max(0, $item->product->stock);
                                 @endphp
-                                <div
-                                    class="cart-item d-flex align-items-center justify-content-between mb-4 p-3 shadow-sm rounded {{ $isOutOfStock ? 'opacity-50 bg-light' : '' }}">
-                                    <!-- Checkbox -->
+                                <div class="cart-item mb-4 p-3 shadow-sm rounded {{ $isOutOfStock ? 'opacity-50 bg-light' : '' }}">
                                     <div class="cart-item-checkbox">
                                         <input type="checkbox"
-                                            style="cursor: pointer; accent-color: #4F46E5; transform: scale(1.2);"
-                                            class="item-checkbox" value="{{ $item->id }}"
+                                            class="item-checkbox cart-check"
+                                            value="{{ $item->id }}"
                                             data-price="{{ $item->product->price }}"
                                             data-stock="{{ $item->product->stock }}"
                                             {{ $isOutOfStock ? 'disabled' : '' }}
-                                            style="transform: scale(1.2);">
+                                            style="cursor:pointer;accent-color:#4F46E5;transform:scale(1.2);">
                                         @if ($isOutOfStock)
-                                            <span class="badge bg-danger ms-2" style="font-size: 11px; padding: 4px 8px;">Out of Stock</span>
+                                            <span class="badge bg-danger ms-2" style="font-size:11px;padding:4px 8px;">Out of Stock</span>
                                         @endif
-                                    </div>
-                                    <!-- Product Image -->
-                                    <div class="cart-item-img"
-                                        style="flex-shrink: 0; margin-right: 15px; margin-left: 30px;">
-                                        <img src="{{ asset('storage/products/' . $item->product->image[0]) }}"
-                                            alt="{{ $item->product->title }}" class="rounded" width="100">
-                                    </div>
-                                    <!-- Product Info -->
-                                    <div class="cart-item-info flex-grow-1 ml-3" style="flex-grow: 1; margin-left: 0;">
-                                        <h6 class="stext-102 cl2" style="font-weight: bold; font-size: 15px;">
-                                            {{ $item->product->brand }}
-                                        </h6>
-                                        <p class="stext-102 cl2 mb-1">{{ $item->product->title }}</p>
-                                        <span class="mtext-107 cl2" style="font-size: 15px; font-weight: bold;">
-                                            Rp {{ number_format($item->product->price, 0, ',', '.') }}
-                                        </span>
-                                        <p class="stext-102 cl2 mb-1" style="font-size: 12px;">
-                                            Variant: {{ $item->size ?? 'No Size' }}
-                                        </p>
                                     </div>
 
-                                    <!-- Quantity Selector -->
-                                    <div class="cart-item-quantity d-flex align-items-center">
-                                        <div class="btn-num-product-down cl8 hov-btn3 trans-02 flex-c-m {{ $isOutOfStock ? 'disabled' : '' }}">
-                                            <i class="fs-16 zmdi zmdi-minus"></i>
-                                        </div>
-                                        <input class="mtext-104 cl3 txt-center num-product" type="number" name="quantity"
-                                            data-item-id="{{ $item->id }}" value="{{ $item->quantity }}" min="1"
-                                            max="{{ $availableStock }}"
-                                            {{ $isOutOfStock ? 'disabled readonly' : '' }}>
-                                        <div class="btn-num-product-up cl8 hov-btn3 trans-02 flex-c-m {{ $isOutOfStock ? 'disabled' : '' }}">
-                                            <i class="fs-16 zmdi zmdi-plus"></i>
-                                        </div>
-                                        @if ($isOutOfStock)
-                                            <span class="text-danger ms-2 small">(Stok habis)</span>
-                                        @endif
+                                    <div class="cart-item-img">
+                                        <img src="{{ asset('storage/products/' . $item->product->image[0]) }}"
+                                            alt="{{ $item->product->title }}" class="rounded">
                                     </div>
-                                    <!-- Remove Button -->
-                                    <div class="cart-item-remove"> 
-                                        <form action="{{ route('user.cart.remove', $item->id) }}" method="POST"
-                                            data-confirm="Are you sure you want to remove this item?" data-confirm-title="Hapus Item" data-confirm-btn="Ya, hapus">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" aria-label="Hapus item dari keranjang"
-                                                style="background-color: transparent; border: none; color: #dc3545; padding: 5px 10px; cursor: pointer; transition: all 0.3s ease; border-radius: 5px;"
-                                                onmouseover="this.style.backgroundColor='#dc3545'; this.style.color='white';"
-                                                onmouseout="this.style.backgroundColor='transparent'; this.style.color='#dc3545';">
-                                                <i class="fa fa-trash-alt" aria-hidden="true"></i>
-                                            </button>
-                                        </form>
+
+                                    <div class="cart-item-info">
+                                        <h6 class="stext-102 cl2 cart-item-brand">{{ $item->product->brand }}</h6>
+                                        <p class="stext-102 cl2 mb-1 cart-item-title">{{ $item->product->title }}</p>
+                                        <span class="mtext-107 cl2 cart-item-price">Rp {{ number_format($item->product->price, 0, ',', '.') }}</span>
+                                        <p class="stext-102 cl2 mb-0 cart-item-variant">Variant: {{ $item->size ?? 'No Size' }}</p>
+                                    </div>
+
+                                    <div class="cart-item-actions">
+                                        <div class="cart-item-quantity d-flex align-items-center">
+                                            <div class="btn-num-product-down cl8 hov-btn3 trans-02 flex-c-m {{ $isOutOfStock ? 'disabled' : '' }}">
+                                                <i class="fs-16 zmdi zmdi-minus"></i>
+                                            </div>
+                                            <input class="mtext-104 cl3 txt-center num-product" type="number" name="quantity"
+                                                data-item-id="{{ $item->id }}" value="{{ $item->quantity }}" min="1"
+                                                max="{{ $availableStock }}"
+                                                {{ $isOutOfStock ? 'disabled readonly' : '' }}>
+                                            <div class="btn-num-product-up cl8 hov-btn3 trans-02 flex-c-m {{ $isOutOfStock ? 'disabled' : '' }}">
+                                                <i class="fs-16 zmdi zmdi-plus"></i>
+                                            </div>
+                                            @if ($isOutOfStock)
+                                                <span class="text-danger ms-2 small">(Stok habis)</span>
+                                            @endif
+                                        </div>
+
+                                        <div class="cart-item-remove">
+                                            <form action="{{ route('user.cart.remove', $item->id) }}" method="POST"
+                                                data-confirm="Are you sure you want to remove this item?" data-confirm-title="Hapus Item" data-confirm-btn="Ya, hapus">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" aria-label="Hapus item dari keranjang" class="cart-remove-btn">
+                                                    <i class="fa fa-trash-alt" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
                             @empty
@@ -185,7 +94,7 @@
                                     <div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-shopping-bag"></i></div>
                                     <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">Keranjang Anda kosong</p>
                                     <p style="font-size:14px;margin:0 0 16px;">Yuk, temukan produk favorit Anda.</p>
-                                    <a href="{{ route('user.products.index') }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;background:#111827;color:#fff;font-size:14px;font-weight:600;text-decoration:none;transition:background .2s,transform .2s;" onmouseover="this.style.background='#000';this.style.transform='translateY(-1px)';" onmouseout="this.style.background='#111827';this.style.transform='none';">
+                                    <a href="{{ route('user.products.index') }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;background:#111827;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">
                                         <i class="zmdi zmdi-shopping-cart"></i> Belanja Sekarang
                                     </a>
                                 </div>
@@ -457,8 +366,54 @@
 
 @push('styles')
 <style>
-  .cart-hero {
-    margin-top: 24px;
+  .cart-hero { margin-top: 24px; }
+  .cart-item {
+    display: grid;
+    grid-template-columns: auto 96px minmax(0,1fr) auto;
+    grid-template-areas: "check img info actions";
+    gap: 16px;
+    align-items: center;
+  }
+  .cart-item-checkbox { grid-area: check; display:flex; align-items:center; gap:8px; }
+  .cart-item-img { grid-area: img; width:96px; }
+  .cart-item-img img { width:96px; height:96px; object-fit:cover; display:block; }
+  .cart-item-info { grid-area: info; min-width:0; }
+  .cart-item-brand { font-weight:700; font-size:15px; margin:0 0 2px; }
+  .cart-item-title { line-height:1.4; }
+  .cart-item-price { font-size:15px; font-weight:700; }
+  .cart-item-variant { font-size:12px; color:#6B7280; margin-top:4px; }
+  .cart-item-actions { grid-area: actions; display:flex; align-items:center; gap:12px; }
+  .cart-item-quantity { gap:0; flex-wrap:wrap; }
+  .cart-item-quantity .num-product { width:56px; }
+  .cart-remove-btn { background:transparent; border:none; color:#dc3545; padding:8px 10px; cursor:pointer; border-radius:8px; transition:all .2s; }
+  .cart-remove-btn:hover { background:#dc3545; color:#fff; }
+
+  @media (max-width: 767.98px) {
+    .cart-panel { padding:20px 16px !important; }
+    .cart-select-bar { gap:12px; }
+    .cart-item {
+      grid-template-columns: auto 84px minmax(0,1fr);
+      grid-template-areas:
+        "check img info"
+        "check actions actions";
+      gap:12px;
+      align-items:start;
+      padding:14px !important;
+    }
+    .cart-item-img, .cart-item-img img { width:84px; height:84px; }
+    .cart-item-actions { justify-content:space-between; width:100%; padding-top:4px; }
+    .cart-item-quantity { width:auto; }
+    .cart-item-quantity .btn-num-product-down,
+    .cart-item-quantity .btn-num-product-up { width:34px; height:34px; }
+    .cart-item-quantity .num-product { width:52px; height:34px; }
+  }
+  @media (max-width: 420px) {
+    .cart-item {
+      grid-template-columns: auto 72px minmax(0,1fr);
+    }
+    .cart-item-img, .cart-item-img img { width:72px; height:72px; }
+    .cart-item-actions { flex-direction:column; align-items:stretch; gap:8px; }
+    .cart-item-remove { align-self:flex-end; }
   }
 </style>
 @endpush

@@ -806,3 +806,20 @@
     })();
     </script>
 @endpush
+
+@push('styles')
+<style>
+  @media (max-width: 991.98px) {
+    .sec-product-detail .p-l-25.p-r-30.p-lr-0-lg,
+    .sec-product-detail .p-r-50.p-t-5.p-lr-0-lg { padding-left: 0 !important; padding-right: 0 !important; }
+  }
+  @media (max-width: 767.98px) {
+    .sec-product-detail { padding-top: 30px; padding-bottom: 40px; }
+    .sec-product-detail .slick3 { max-width: 100%; }
+    .sec-product-detail .wrap-pic-w img { width: 100%; height: auto; }
+    .sec-product-detail .size-204, .sec-product-detail .size-204.respon6-next { width: 100%; }
+    .sec-product-detail .flex-w.flex-r-m.p-b-10 { align-items: flex-start; }
+    .sec-product-detail .btn-addcart-detail, .sec-product-detail .flex-c-m.stext-101 { width: 100%; }
+  }
+</style>
+@endpush
