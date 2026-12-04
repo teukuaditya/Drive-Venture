@@ -33,7 +33,9 @@ class CouponController extends Controller
         if ($request->input('type') === 'percent') {
             $rules['value'][] = 'max:100';
         }
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, [
+            'value.max' => 'Nilai diskon persen tidak boleh lebih dari 100.',
+        ]);
         $data['code'] = strtoupper(trim($data['code']));
         $data['min_order'] = $data['min_order'] ?? 0;
         $data['is_active'] = $request->boolean('is_active', true);
@@ -58,7 +60,9 @@ class CouponController extends Controller
         if ($request->input('type') === 'percent') {
             $rules['value'][] = 'max:100';
         }
-        $data = $request->validate($rules);
+        $data = $request->validate($rules, [
+            'value.max' => 'Nilai diskon persen tidak boleh lebih dari 100.',
+        ]);
         $data['code'] = strtoupper(trim($data['code']));
         $data['min_order'] = $data['min_order'] ?? 0;
         $data['is_active'] = $request->boolean('is_active');

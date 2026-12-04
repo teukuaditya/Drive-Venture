@@ -160,14 +160,22 @@
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var form=document.getElementById('couponForm'), method=document.getElementById('couponMethod'), title=document.getElementById('couponModalTitle');
+  var typeEl=document.getElementById('coupon_type'), valueEl=document.getElementById('coupon_value');
+  function syncCouponValueUi(){
+    if(typeEl.value==='percent'){ valueEl.max=100; valueEl.placeholder='Contoh: 10'; }
+    else { valueEl.removeAttribute('max'); valueEl.placeholder='Contoh: 10000'; }
+  }
+  typeEl.addEventListener('change', syncCouponValueUi);
+  syncCouponValueUi();
   document.getElementById('addCouponBtn').addEventListener('click', function(){
-    form.action='{{ route('admin.coupons.store') }}'; method.value='POST'; title.textContent='Add Coupon'; form.reset(); document.getElementById('coupon_id').value=''; document.getElementById('coupon_is_active').value='1';
+    form.action='{{ route('admin.coupons.store') }}'; method.value='POST'; title.textContent='Add Coupon'; form.reset(); document.getElementById('coupon_id').value=''; document.getElementById('coupon_is_active').value='1'; syncCouponValueUi();
   });
   document.querySelectorAll('.edit-coupon').forEach(function(btn){
     btn.addEventListener('click', function(e){ e.preventDefault();
       form.action='{{ url('admin/coupons') }}/'+btn.dataset.id; method.value='PUT'; title.textContent='Edit Coupon'; document.getElementById('coupon_id').value=btn.dataset.id;
       document.getElementById('coupon_code').value=btn.dataset.code||'';
       document.getElementById('coupon_type').value=btn.dataset.type||'fixed';
+      syncCouponValueUi();
       document.getElementById('coupon_value').value=btn.dataset.value||'';
       document.getElementById('coupon_min_order').value=btn.dataset.minOrder||btn.dataset.min_order||0;
       document.getElementById('coupon_max_discount').value=btn.dataset.maxDiscount||btn.dataset.max_discount||'';
@@ -185,6 +193,7 @@ document.addEventListener('DOMContentLoaded', function(){
     title.textContent='{{ old('_method') === 'PUT' ? 'Edit Coupon' : 'Add Coupon' }}';
     document.getElementById('coupon_code').value=@json(old('code'));
     document.getElementById('coupon_type').value=@json(old('type', 'fixed'));
+    syncCouponValueUi();
     document.getElementById('coupon_value').value=@json(old('value'));
     document.getElementById('coupon_min_order').value=@json(old('min_order', 0));
     document.getElementById('coupon_max_discount').value=@json(old('max_discount'));
