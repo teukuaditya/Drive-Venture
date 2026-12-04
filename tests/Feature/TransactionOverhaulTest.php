@@ -137,4 +137,94 @@ class TransactionOverhaulTest extends TestCase
         $response->assertSee('Rp 235.000');
         $response->assertSee('Rincian biaya diperkirakan (data lama)');
     }
+
+    public function test_create_transaction_is_idempotent_and_does_not_double_decrement_stock(): void
+    {
+        $user = $this->makeUser();
+        $product = $this->makeProduct(5);
+        \App\Models\Cart::create(['user_id' => $user->id, 'product_id' => $product->id, 'quantity' => 1, 'size' => 'M']);
+
+        $payload = [
+            'order_id' => 'TEST-IDEMP-'.uniqid(),
+            'gross_amount' => (int) $product->price,
+            'payment_type' => 'qris',
+            'transaction_status' => 'pending',
+            'transaction_id' => 'trx-'.uniqid(),
+            'customer_name' => $user->name,
+            'courier' => '',
+            'courier_service' => '',
+            'snap_token' => 'dummy-snap',
+            'items' => [['id' => $product->id, 'quantity' => 1, 'size' => 'M']],
+        ];
+
+        $this->actingAs($user)->postJson('/user/checkout/createTransaction', $payload)->assertOk();
+        $product->refresh();
+        $this->assertSame(4, $product->stock);
+        $this->assertDatabaseCount('transactions', 1);
+
+        $this->actingAs($user)->postJson('/user/checkout/createTransaction', $payload)->assertOk();
+        $product->refresh();
+        $this->assertSame(4, $product->stock);
+        $this->assertDatabaseCount('transactions', 1);
+    }
+
+    public function test_create_transaction_rejects_when_stock_insufficient(): void
+    {
+        $user = $this->makeUser();
+        $product = $this->makeProduct(1);
+        \App\Models\Cart::create(['user_id' => $user->id, 'product_id' => $product->id, 'quantity' => 1, 'size' => 'M']);
+
+        $payload = [
+            'order_id' => 'TEST-STOCK-'.uniqid(),
+            'gross_amount' => (int) $product->price,
+            'payment_type' => 'qris',
+            'transaction_status' => 'pending',
+            'transaction_id' => 'trx-'.uniqid(),
+            'customer_name' => $user->name,
+            'courier' => '',
+            'courier_service' => '',
+            'snap_token' => 'dummy-snap',
+            'items' => [['id' => $product->id, 'quantity' => 2, 'size' => 'M']],
+        ];
+
+        $resp = $this->actingAs($user)->postJson('/user/checkout/createTransaction', $payload);
+        $resp->assertStatus(422);
+        $product->refresh();
+        $this->assertSame(1, $product->stock);
+        $this->assertDatabaseCount('transactions', 0);
+    }
+
+    public function test_second_checkout_fails_when_last_stock_already_reserved(): void
+    {
+        $product = $this->makeProduct(1);
+        $userA = $this->makeUser();
+        $userB = $this->makeUser();
+        \App\Models\Cart::create(['user_id' => $userA->id, 'product_id' => $product->id, 'quantity' => 1, 'size' => 'M']);
+        \App\Models\Cart::create(['user_id' => $userB->id, 'product_id' => $product->id, 'quantity' => 1, 'size' => 'M']);
+
+        $payloadA = [
+            'order_id' => 'TEST-RACE-A-'.uniqid(),
+            'gross_amount' => (int) $product->price,
+            'payment_type' => 'qris',
+            'customer_name' => $userA->name,
+            'snap_token' => 'dummy-a',
+            'items' => [['id' => $product->id, 'quantity' => 1, 'size' => 'M']],
+        ];
+        $payloadB = [
+            'order_id' => 'TEST-RACE-B-'.uniqid(),
+            'gross_amount' => (int) $product->price,
+            'payment_type' => 'qris',
+            'customer_name' => $userB->name,
+            'snap_token' => 'dummy-b',
+            'items' => [['id' => $product->id, 'quantity' => 1, 'size' => 'M']],
+        ];
+
+        $this->actingAs($userA)->postJson('/user/checkout/createTransaction', $payloadA)->assertOk();
+        $respB = $this->actingAs($userB)->postJson('/user/checkout/createTransaction', $payloadB);
+        $respB->assertStatus(422);
+
+        $product->refresh();
+        $this->assertSame(0, $product->stock);
+        $this->assertDatabaseCount('transactions', 1);
+    }
 }

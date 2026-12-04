@@ -90,6 +90,26 @@ class CheckoutController extends Controller
             // 3. SIMPAN TRANSAKSI + DETAIL + UPDATE STOK (DALAM DB TRANSACTION)
             DB::beginTransaction();
 
+            $existing = Transaction::where('order_id', $request->order_id)->lockForUpdate()->first();
+            if ($existing) {
+                if ((int) $existing->user_id !== (int) Auth::id()) {
+                    DB::rollBack();
+                    return response()->json(['success' => false, 'message' => 'Order tidak valid.'], 403);
+                }
+                // Idempotent: transaksi sudah dibuat (mis. reservasi saat snap token).
+                // Jangan decrement stok lagi.
+                $existing->snap_token = $request->snap_token ?: $existing->snap_token;
+                $existing->payment_type = $this->normalizePaymentType($request->payment_type ?: $existing->payment_type);
+                $existing->save();
+                Cart::where('user_id', Auth::id())->whereIn('product_id', $productIds)->delete();
+                DB::commit();
+                return response()->json([
+                    'success' => true,
+                    'order_id' => $existing->order_id,
+                    'message' => 'Transaction already exists',
+                ]);
+            }
+
             /**
              * KUNCI BARIS (temuan audit T3): lockForUpdate mencegah oversell
              * ketika dua request membeli item terakhir bersamaan.

@@ -7,6 +7,8 @@ use App\Models\Cart;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
+use App\Models\TransactionDetail;
+use App\Support\AddressFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -30,47 +32,30 @@ class MidtransController extends Controller
     }
 
     /**
-     * Generate Snap Token dari Midtrans
+     * Generate Snap Token dari Midtrans.
+     * Membuat/reservasi transaksi pending + mengunci stok secara atomik agar
+     * dua checkout bersamaan tidak bisa oversell stok terakhir.
      */
     public function getSnapToken(Request $request)
     {
-        // Cek server key
         if (empty(Config::$serverKey)) {
-            return response()->json([
-                'error' => 'ServerKey is missing or invalid.',
-            ], 500);
+            return response()->json(['error' => 'ServerKey is missing or invalid.'], 500);
         }
 
-        // ===========================
-        // Ambil data dasar dari request
-        // ===========================
         $orderId = $request->input('order_id');
         $grossAmount = (int) $request->input('gross_amount');
         $customer = $request->input('customer_details', []);
+        $items = $request->input('items', []);
 
         if (! $orderId || ! $grossAmount || empty($customer)) {
             return response()->json([
                 'error' => 'Missing required parameters (order_id / gross_amount / customer_details).',
-                'debug' => [
-                    'order_id' => $orderId,
-                    'gross_amount' => $grossAmount,
-                    'customer_details' => $customer,
-                ],
             ], 400);
         }
-
-        // ===========================
-        //  Ambil items dengan aman & hitung ulang harga dari database (K2)
-        // ===========================
-        $items = $request->input('items', []);
-
         if (! is_array($items) || empty($items)) {
-            return response()->json([
-                'error' => 'Invalid items format (must be non-empty array)',
-            ], 422);
+            return response()->json(['error' => 'Invalid items format (must be non-empty array)'], 422);
         }
 
-        // Pastikan request berasal dari user yang login dan item milik cart-nya.
         $user = $request->user() ?? Auth::user();
         if (! $user) {
             return response()->json(['error' => 'Unauthenticated.'], 401);
@@ -87,36 +72,30 @@ class MidtransController extends Controller
             $qty = max(1, (int) ($item['quantity'] ?? 1));
             $cartItem = $cartItems->get($productId);
             if (! $cartItem || $qty > (int) $cartItem->quantity) {
-                return response()->json([
-                    'error' => 'Item checkout tidak valid atau tidak sesuai keranjang.',
-                ], 422);
+                return response()->json(['error' => 'Item checkout tidak valid atau tidak sesuai keranjang.'], 422);
             }
         }
 
-        $productIds = collect($items)->pluck('id')->filter()->unique()->values()->all();
         $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
-
         $itemDetails = [];
         $calculatedItemsTotal = 0;
-
+        $lines = [];
         foreach ($items as $item) {
             $productId = $item['id'] ?? null;
             $qty = max(1, (int) ($item['quantity'] ?? 1));
             $product = $products->get($productId);
-
-            // Gunakan harga asli dari database untuk mencegah price tampering (K2)
             $price = $product ? (int) $product->price : (int) ($item['price'] ?? 0);
-            $name = $product ? trim($product->brand.' - '.$product->title.(! empty($item['product_size']) ? ' - '.$item['product_size'] : ''))
-                             : trim(($item['product_brand'] ?? '').' - '.($item['product_title'] ?? ''));
-
+            $name = $product
+                ? trim($product->brand.' - '.$product->title.(! empty($item['product_size']) ? ' - '.$item['product_size'] : ''))
+                : trim(($item['product_brand'] ?? '').' - '.($item['product_title'] ?? ''));
             $itemDetails[] = [
                 'id' => (string) ($productId ?? 'unknown'),
                 'quantity' => $qty,
                 'name' => mb_substr($name, 0, 50),
                 'price' => $price,
             ];
-
             $calculatedItemsTotal += ($price * $qty);
+            $lines[] = ['product_id' => $productId, 'qty' => $qty, 'price' => $price, 'size' => $item['product_size'] ?? null];
         }
 
         $shipping = $this->resolveShippingQuote($request, $items);
@@ -128,65 +107,150 @@ class MidtransController extends Controller
             $itemDetails[] = $shipping['item'];
         }
 
-        // Total gross amount yang diverifikasi di server
         $verifiedGrossAmount = $calculatedItemsTotal + $shippingCost;
-
         $minOrder = (int) Setting::getValue('min_order_amount', 0);
         if ($minOrder > 0 && $verifiedGrossAmount < $minOrder) {
-            return response()->json([
-                'error' => 'Minimum pembelian adalah Rp '.number_format($minOrder, 0, ',', '.').'.',
-            ], 422);
+            return response()->json(['error' => 'Minimum pembelian adalah Rp '.number_format($minOrder, 0, ',', '.').'.'], 422);
         }
 
-        // ===========================
-        //  Build payload ke Midtrans
-        // ===========================
-        $finishUrl = url('/user/orders/order-history');
+        $courier = strtolower(trim((string) $request->input('courier', '')));
+        $service = strtolower(trim((string) $request->input('service', '')));
+        $address = AddressFormatter::parse($user->address);
 
-        $params = [
-            'transaction_details' => [
+        // Reserve stock + create pending transaction atomically (idempotent by order_id).
+        $reservation = DB::transaction(function () use ($orderId, $user, $productIds, $lines, $calculatedItemsTotal, $shippingCost, $verifiedGrossAmount, $courier, $service, $address) {
+            $existing = Transaction::with('details')->where('order_id', $orderId)->lockForUpdate()->first();
+            if ($existing) {
+                if ((int) $existing->user_id !== (int) $user->id) {
+                    return ['error' => response()->json(['error' => 'Order ID sudah digunakan.'], 409)];
+                }
+                if ($existing->isPaid()) {
+                    return ['error' => response()->json(['error' => 'Transaksi sudah dibayar.'], 409)];
+                }
+                if ($existing->isTerminalPaymentFailure()) {
+                    return ['error' => response()->json(['error' => 'Transaksi sudah berakhir. Silakan buat pesanan baru.'], 409)];
+                }
+                // Pending existing: reuse, do not decrement stock again.
+                if (! empty($existing->snap_token)) {
+                    return ['transaction' => $existing, 'created' => false, 'reuse_token' => $existing->snap_token];
+                }
+                return ['transaction' => $existing, 'created' => false];
+            }
+
+            $lockedProducts = Product::whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
+            $detailRows = [];
+            foreach ($lines as $line) {
+                $product = $lockedProducts->get($line['product_id']);
+                if (! $product) {
+                    return ['error' => response()->json(['error' => 'Produk tidak ditemukan.'], 404)];
+                }
+                if ($product->stock < $line['qty']) {
+                    return ['error' => response()->json([
+                        'error' => "Stok untuk produk '{$product->title}' tidak mencukupi. Sisa stok: {$product->stock}",
+                    ], 422)];
+                }
+                $detailRows[] = ['product' => $product, 'qty' => $line['qty'], 'price' => $line['price'], 'variant' => $line['size'] ?: null];
+            }
+
+            $transaction = Transaction::create([
                 'order_id' => $orderId,
+                'user_id' => $user->id,
                 'gross_amount' => $verifiedGrossAmount,
-            ],
+                'subtotal_items' => $calculatedItemsTotal,
+                'shipping_cost' => $shippingCost,
+                'discount' => 0,
+                'service_fee' => 0,
+                'grand_total' => $verifiedGrossAmount,
+                'is_cost_estimated' => false,
+                'payment_type' => $this->normalizePaymentType($request->input('payment_type')),
+                'transaction_status' => Transaction::PAYMENT_PENDING,
+                'transaction_time' => now(),
+                'customer_name' => $user->name ?? ($customer['first_name'] ?? null),
+                'recipient_name' => $address['recipient_name'] ?? ($user->name ?? null),
+                'recipient_phone' => $address['recipient_phone'] ?? null,
+                'shipping_address' => $address['street_address'] ?? null,
+                'shipping_city' => $address['destination_name'] ?? null,
+                'shipping_province' => null,
+                'shipping_postal_code' => null,
+                'courier' => $this->normalizeCourier($courier),
+                'courier_service' => $service !== '' ? strtoupper($service) : null,
+            ]);
+
+            foreach ($detailRows as $row) {
+                $product = $row['product'];
+                $image = $product->primaryImagePath();
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'product_id' => $product->id,
+                    'product_name' => $product->title ?? 'Produk dihapus',
+                    'product_image' => is_string($image) ? $image : null,
+                    'variant' => $row['variant'],
+                    'quantity' => $row['qty'],
+                    'price' => $row['price'],
+                    'subtotal' => $row['qty'] * $row['price'],
+                ]);
+                $product->decrement('stock', $row['qty']);
+            }
+
+            Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->delete();
+            $transaction->logStatus('payment', null, Transaction::PAYMENT_PENDING, 'system', 'Transaksi pending dibuat dan stok direservasi saat snap token.');
+            $transaction->logStatus('shipping', null, $transaction->shipping_status, 'system', 'Status pengiriman awal (menunggu pembayaran).');
+
+            return ['transaction' => $transaction, 'created' => true];
+        });
+
+        if (isset($reservation['error'])) {
+            return $reservation['error'];
+        }
+
+        $transaction = $reservation['transaction'];
+        $createdReservation = $reservation['created'];
+        if (! empty($reservation['reuse_token'])) {
+            return response()->json(['token' => $reservation['reuse_token']]);
+        }
+
+        $finishUrl = url('/user/orders/order-history');
+        $params = [
+            'transaction_details' => ['order_id' => $orderId, 'gross_amount' => $verifiedGrossAmount],
             'customer_details' => [
                 'first_name' => $user->name ?? ($customer['first_name'] ?? ''),
                 'email' => $user->email ?? ($customer['email'] ?? ''),
                 'phone' => $user->phone ?? ($customer['phone'] ?? ''),
             ],
             'item_details' => $itemDetails,
-            'callbacks' => [
-                'finish' => $finishUrl,
-                'unfinish' => $finishUrl,
-                'error' => $finishUrl,
-            ],
+            'callbacks' => ['finish' => $finishUrl, 'unfinish' => $finishUrl, 'error' => $finishUrl],
         ];
 
         try {
             $snapToken = Snap::getSnapToken($params);
+            $transaction->snap_token = $snapToken;
+            $transaction->save();
 
-            return response()->json([
-                'token' => $snapToken,
-            ]);
+            return response()->json(['token' => $snapToken]);
         } catch (\Exception $e) {
             $message = $e->getMessage();
+            Log::error('Midtrans getSnapToken error', ['message' => $message, 'order_id' => $orderId]);
 
-            Log::error('Midtrans getSnapToken error', [
-                'message' => $message,
-                'params' => $params,
-            ]);
-
-            $isUnauthorized = str_contains($message, '401')
-                || str_contains(strtolower($message), 'unauthorized');
-
-            if ($isUnauthorized) {
-                return response()->json([
-                    'error' => 'Kunci Midtrans ditolak (401 Unauthorized). Salin ulang Server Key & Client Key dari Midtrans Dashboard > Settings > Access Keys, lalu perbarui MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY di .env dan jalankan: php artisan config:clear. Jika IP Whitelist aktif, tambahkan IP publik server atau nonaktifkan untuk sandbox.',
-                ], 500);
+            // Lepaskan reservasi hanya jika transaksi baru dibuat oleh request ini dan masih pending.
+            if ($createdReservation) {
+                DB::transaction(function () use ($orderId) {
+                    $tx = Transaction::with(['details.product'])->where('order_id', $orderId)->lockForUpdate()->first();
+                    if ($tx && $tx->transaction_status === Transaction::PAYMENT_PENDING && ! $tx->isPaid()) {
+                        $tx->restoreDetailStock();
+                        $tx->transaction_status = Transaction::PAYMENT_FAILURE;
+                        $tx->shipping_status = Transaction::SHIPPING_DIBATALKAN;
+                        $tx->save();
+                        $tx->logStatus('payment', Transaction::PAYMENT_PENDING, Transaction::PAYMENT_FAILURE, 'system', 'Gagal membuat Snap Token; reservasi stok dilepas.');
+                    }
+                });
             }
 
-            return response()->json([
-                'error' => 'Gagal membuat Snap Token: '.$message,
-            ], 500);
+            $isUnauthorized = str_contains($message, '401') || str_contains(strtolower($message), 'unauthorized');
+            if ($isUnauthorized) {
+                return response()->json(['error' => 'Kunci Midtrans ditolak (401 Unauthorized). Salin ulang Server Key & Client Key dari Midtrans Dashboard > Settings > Access Keys, lalu perbarui MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY di .env dan jalankan: php artisan config:clear.'], 500);
+            }
+
+            return response()->json(['error' => 'Gagal membuat Snap Token: '.$message], 500);
         }
     }
 
@@ -335,5 +399,21 @@ class MidtransController extends Controller
                 'price' => $shippingCost,
             ],
         ];
+    }
+
+    private function normalizePaymentType(?string $type): string
+    {
+        $type = strtolower(trim((string) $type));
+        $allowed = ['credit_card', 'bank_transfer', 'ewallet', 'gopay', 'qris', 'cstore', 'kredivo', 'akulaku'];
+        if (in_array($type, $allowed, true)) return $type;
+        if (str_contains($type, 'card')) return 'credit_card';
+        if (preg_match('/(va|bank|echannel|bca|bni|bri|mandiri|permata)/', $type)) return 'bank_transfer';
+        return $type === '' ? 'bank_transfer' : 'ewallet';
+    }
+
+    private function normalizeCourier(?string $courier): ?string
+    {
+        $courier = strtoupper(trim((string) $courier));
+        return in_array($courier, ['JNE', 'POS', 'SICEPAT'], true) ? $courier : null;
     }
 }
