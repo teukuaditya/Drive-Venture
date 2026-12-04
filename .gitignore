@@ -30,3 +30,4 @@ symlink.php
 
 # PHPStan
 /storage/framework/phpstan
+composer.phar

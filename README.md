@@ -113,8 +113,7 @@ docs/                    # Runbook, audit, schema, dokumen operasional
 public/                  # Public assets (css, js, images, libs)
 resources/views/         # Blade views (admin, user, components, layouts)
 routes/
-  web.php                # Entry routes
-  app/ public/ config/   # Route groups terpisah
+  web.php                # Definisi route web utama
 scripts/                 # Script ops (backup, dll.)
 tests/
   Feature/ Unit/ e2e/    # PHPUnit + Playwright
