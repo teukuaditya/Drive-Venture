@@ -51,6 +51,31 @@
         </div>
     </div>
 </section>
+
+    <div id="refundModal" style="display:none;position:fixed;inset:0;z-index:12050;background:rgba(15,23,42,.45);align-items:center;justify-content:center;padding:16px;">
+        <div role="dialog" aria-modal="true" aria-labelledby="refundModalTitle" style="background:#fff;width:100%;max-width:520px;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.2);overflow:hidden;">
+            <div style="padding:18px 20px;border-bottom:1px solid #EEF2F7;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <div>
+                    <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7280;">Refund / Retur</div>
+                    <h3 id="refundModalTitle" style="margin:4px 0 0;font-size:18px;font-weight:700;color:#111827;">Ajukan Permintaan Refund</h3>
+                </div>
+                <button type="button" id="refundModalClose" aria-label="Tutup" style="border:none;background:transparent;font-size:24px;line-height:1;color:#6B7280;cursor:pointer;">&times;</button>
+            </div>
+            <form id="refundModalForm" method="POST" action="">
+                @csrf
+                <div style="padding:20px;">
+                    <p style="margin:0 0 12px;font-size:13px;color:#6B7280;">Pesanan: <strong id="refundModalOrder" style="color:#111827;"></strong></p>
+                    <label for="refundReasonInput" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:8px;">Alasan refund/retur</label>
+                    <textarea id="refundReasonInput" name="reason" rows="4" required maxlength="1000" class="form-control" placeholder="Contoh: barang rusak, tidak sesuai deskripsi, dll." style="width:100%;border:1px solid #D1D5DB;border-radius:10px;padding:12px;font-size:14px;resize:vertical;"></textarea>
+                    <div style="margin-top:8px;font-size:12px;color:#6B7280;">Jelaskan alasan Anda dengan jelas agar admin dapat memproses permintaan.</div>
+                </div>
+                <div style="padding:14px 20px;border-top:1px solid #EEF2F7;display:flex;justify-content:flex-end;gap:10px;background:#FCFDFF;">
+                    <button type="button" id="refundModalCancel" class="account-btn" style="padding:10px 16px;font-size:13px;">Batal</button>
+                    <button type="submit" class="account-btn account-btn-primary" style="padding:10px 16px;font-size:13px;">Kirim Permintaan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 
@@ -211,6 +236,37 @@ $(document).ready(function() {
 });
 
 
+
+    // Refund modal
+    var refundModal = document.getElementById('refundModal');
+    var refundForm = document.getElementById('refundModalForm');
+    var refundOrder = document.getElementById('refundModalOrder');
+    var refundReason = document.getElementById('refundReasonInput');
+    function openRefundModal(url, orderId) {
+        if (!refundModal || !refundForm) return;
+        refundForm.action = url;
+        refundOrder.textContent = orderId || '';
+        refundReason.value = '';
+        refundModal.style.display = 'flex';
+        setTimeout(function(){ refundReason.focus(); }, 50);
+    }
+    function closeRefundModal() {
+        if (refundModal) refundModal.style.display = 'none';
+    }
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.refund-request-btn');
+        if (btn) {
+            e.preventDefault();
+            openRefundModal(btn.getAttribute('data-url'), btn.getAttribute('data-order'));
+            return;
+        }
+        if (e.target.id === 'refundModalClose' || e.target.id === 'refundModalCancel' || e.target.id === 'refundModal') {
+            closeRefundModal();
+        }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeRefundModal();
+    });
 </script>
 @endpush
 
