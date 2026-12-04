@@ -52,17 +52,17 @@
 
 <div class="modal fade" id="couponModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content" style="border:0;border-radius:16px;overflow:hidden;">
 <form id="couponForm" method="POST" action="{{ route('admin.coupons.store') }}">@csrf <input type="hidden" name="_method" id="couponMethod" value="POST">
-<div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;"><div><p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">Coupon</p><h5 class="modal-title" id="couponModalTitle" style="margin-top:4px;font-weight:700;">Add Coupon</h5></div><button type="button" class="close" data-dismiss="modal"><span>&times;</span></button></div>
+<div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;"><div><p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">Coupon</p><h5 class="modal-title" id="couponModalTitle" style="margin-top:4px;font-weight:700;">Add Coupon</h5></div><button type="button" class="close" data-dismiss="modal" aria-label="Tutup"><span aria-hidden="true">&times;</span></button></div>
 <div class="modal-body" style="padding:20px;">
-<div class="row"><div class="col-md-6 form-group"><label>Kode</label><input class="form-control" name="code" id="coupon_code" required></div>
-<div class="col-md-3 form-group"><label>Tipe</label><select class="form-control" name="type" id="coupon_type"><option value="fixed">fixed</option><option value="percent">percent</option></select></div>
-<div class="col-md-3 form-group"><label>Nilai</label><input class="form-control" type="number" min="1" name="value" id="coupon_value" required></div></div>
-<div class="row"><div class="col-md-4 form-group"><label>Min Order</label><input class="form-control" type="number" min="0" name="min_order" id="coupon_min_order" value="0"></div>
-<div class="col-md-4 form-group"><label>Max Diskon</label><input class="form-control" type="number" min="0" name="max_discount" id="coupon_max_discount"></div>
-<div class="col-md-4 form-group"><label>Max Pakai</label><input class="form-control" type="number" min="1" name="max_uses" id="coupon_max_uses"></div></div>
-<div class="row"><div class="col-md-5 form-group"><label>Mulai</label><input class="form-control" type="datetime-local" name="starts_at" id="coupon_starts_at"></div>
-<div class="col-md-5 form-group"><label>Selesai</label><input class="form-control" type="datetime-local" name="ends_at" id="coupon_ends_at"></div>
-<div class="col-md-2 form-group"><label>Aktif</label><select class="form-control" name="is_active" id="coupon_is_active"><option value="1">Ya</option><option value="0">Tidak</option></select></div></div>
+<div class="row"><div class="col-md-6 form-group"><label for="coupon_code">Kode</label><input class="form-control" name="code" id="coupon_code" required></div>
+<div class="col-md-3 form-group"><label for="coupon_type">Tipe</label><select class="form-control" name="type" id="coupon_type"><option value="fixed">fixed</option><option value="percent">percent</option></select></div>
+<div class="col-md-3 form-group"><label for="coupon_value">Nilai</label><input class="form-control" type="number" min="1" name="value" id="coupon_value" required></div></div>
+<div class="row"><div class="col-md-4 form-group"><label for="coupon_min_order">Min Order</label><input class="form-control" type="number" min="0" name="min_order" id="coupon_min_order" value="0"></div>
+<div class="col-md-4 form-group"><label for="coupon_max_discount">Max Diskon</label><input class="form-control" type="number" min="0" name="max_discount" id="coupon_max_discount"></div>
+<div class="col-md-4 form-group"><label for="coupon_max_uses">Max Pakai</label><input class="form-control" type="number" min="1" name="max_uses" id="coupon_max_uses"></div></div>
+<div class="row"><div class="col-md-5 form-group"><label for="coupon_starts_at">Mulai</label><input class="form-control" type="datetime-local" name="starts_at" id="coupon_starts_at"></div>
+<div class="col-md-5 form-group"><label for="coupon_ends_at">Selesai</label><input class="form-control" type="datetime-local" name="ends_at" id="coupon_ends_at"></div>
+<div class="col-md-2 form-group"><label for="coupon_is_active">Aktif</label><select class="form-control" name="is_active" id="coupon_is_active"><option value="1">Ya</option><option value="0">Tidak</option></select></div></div>
 </div>
 <div class="modal-footer" style="padding:14px 20px;border-top:1px solid #EEF2F7;background:#FCFDFF;"><button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Batal</button><button type="submit" class="btn adm-modal-btn-save">Simpan</button></div>
 </form></div></div></div>

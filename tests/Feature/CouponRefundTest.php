@@ -264,4 +264,19 @@ class CouponRefundTest extends TestCase
             'type' => 'refund_status',
         ]);
     }
+
+    public function test_coupon_expiry_and_start_boundaries_are_enforced(): void
+    {
+        $user = $this->makeUser();
+        $this->makeCoupon(['code' => 'EXPIRED', 'ends_at' => now()->subMinute()]);
+        $this->makeCoupon(['code' => 'FUTURE', 'starts_at' => now()->addDay()]);
+
+        $this->actingAs($user)->postJson(route('user.checkout.apply-coupon'), [
+            'coupon_code' => 'EXPIRED', 'subtotal' => 100000,
+        ])->assertStatus(422);
+
+        $this->actingAs($user)->postJson(route('user.checkout.apply-coupon'), [
+            'coupon_code' => 'FUTURE', 'subtotal' => 100000,
+        ])->assertStatus(422);
+    }
 }

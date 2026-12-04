@@ -360,8 +360,8 @@
                         @csrf
                         @method('PATCH')
                         <div class="form-group">
-                            <label style="font-size:.8rem;font-weight:700;">Ubah Status Refund</label>
-                            <select name="refund_status" class="form-control" required>
+                            <label for="refund_status_select" style="font-size:.8rem;font-weight:700;">Ubah Status Refund</label>
+                            <select name="refund_status" id="refund_status_select" class="form-control" required>
                                 @foreach(['none','requested','approved','rejected','refunded'] as $rs)
                                     <option value="{{ $rs }}" {{ ($transaction->refund_status ?? 'none') === $rs ? 'selected' : '' }}>{{ ucfirst($rs) }}</option>
                                 @endforeach

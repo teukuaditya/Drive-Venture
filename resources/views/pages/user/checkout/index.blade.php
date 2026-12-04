@@ -171,8 +171,8 @@
                                 <div class="d-flex justify-content-between align-items-center" style="gap:8px;">
                                     <span class="stext-110 cl2">Kupon:</span>
                                     <div style="display:flex;gap:6px;flex:1;max-width:220px;">
-                                        <input type="text" id="coupon-code" class="form-control" placeholder="Kode kupon" style="height:34px;font-size:13px;">
-                                        <button type="button" id="apply-coupon-btn" class="flex-c-m stext-102 cl0 bg1 bor14 hov-btn5 p-lr-10 trans-04" style="height:34px;font-size:12px;white-space:nowrap;">Apply</button>
+                                        <input type="text" id="coupon-code" class="form-control" placeholder="Kode kupon" aria-label="Kode kupon" style="height:34px;font-size:13px;">
+                                        <button type="button" id="apply-coupon-btn" class="flex-c-m stext-102 cl0 bg1 bor14 hov-btn5 p-lr-10 trans-04" style="height:34px;font-size:12px;white-space:nowrap;" aria-label="Terapkan kupon">Apply</button>
                                     </div>
                                 </div>
                                 <div id="coupon-feedback" class="stext-102" style="margin-top:6px;font-size:12px;color:#6B7280;"></div>
