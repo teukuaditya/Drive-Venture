@@ -225,7 +225,7 @@
                 </div>
 
                 <!-- Animated SVG Line Chart Container -->
-                <div class="position-relative" style="min-height: 280px; width: 100%;">
+                <div class="position-relative adm-chart-scroll" style="min-height: 280px; width: 100%;">
                     <!-- Chart Tooltip Overlay -->
                     <div id="chartTooltip" class="chart-tooltip">Rp 0</div>
 
@@ -569,6 +569,10 @@
   background-size: 200% 100%; animation: admTelemetryShimmer 1.2s linear infinite; pointer-events:none;
 }
 @keyframes admTelemetryShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (max-width: 767.98px) {
+  #earningsSvgChart { min-width: 560px; height: 240px !important; }
+  .adm-chart-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+}
 </style>
 @endpush
 

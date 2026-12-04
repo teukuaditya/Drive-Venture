@@ -296,7 +296,7 @@
             // Mobile Sidebar Drawer Toggle
             var sidebar = document.getElementById('adminSidebar');
             var mobileBtn = document.getElementById('adminMobileToggle');
-            var backdrop = document.getElementById('adminDrawerBackdrop');
+            var backdrop = document.getElementById('adminDrawerBackdrop') || document.getElementById('admOverlay');
 
             function toggleDrawer() {
                 if (!sidebar) return;

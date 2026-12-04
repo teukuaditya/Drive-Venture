@@ -966,6 +966,30 @@ table.dataTable.adm-table thead .sorting_asc:before, table.dataTable.adm-table t
   }
 }
 
+/* ===== Admin mobile polish ===== */
+@media (max-width: 767.98px) {
+  .adm-modern-topbar { padding-left: 12px !important; padding-right: 12px !important; gap: 8px; }
+  .adm-modern-topbar .d-flex.align-items-center.gap-2.gap-sm-3 { gap: 6px !important; }
+  #btnRefreshDashboard, #btnAdminDarkToggle, #notificationsDropdown, #userDropdown img.rounded-circle { width: 38px !important; height: 38px !important; }
+  #userDropdown { padding: 2px !important; }
+  .dropdown-menu[aria-labelledby="notificationsDropdown"] { width: min(320px, calc(100vw - 24px)) !important; right: -8px !important; }
+  .adm-stat-card { padding: 18px !important; }
+  .adm-glass-card { border-radius: 20px !important; }
+  .adm-action-card { padding: 14px !important; gap: 10px !important; }
+  .adm-action-card .font-clash { font-size: .88rem !important; }
+  .adm-view-toggle { width: 100%; }
+  .adm-view-toggle .btn { flex: 1 1 0; }
+  #earningsSvgChart { height: 240px !important; }
+}
+@media (max-width: 575.98px) {
+  .adm-page-header h1, .container-fluid h1.font-clash { font-size: 1.5rem !important; line-height: 1.2; }
+  .adm-action-card { flex-direction: column; align-items: flex-start !important; }
+  .adm-action-card > div:first-child { width: 40px !important; height: 40px !important; border-radius: 12px !important; }
+  .adm-action-card span.text-slate-500 { font-size: .72rem !important; }
+  #chartTooltip { font-size: 11px; }
+}
+
+
 /* Modern admin modal buttons */
 .adm-modal-btn-cancel {
   border-radius: 10px;
