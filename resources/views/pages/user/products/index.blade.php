@@ -128,6 +128,7 @@
     var infoBar    = document.getElementById('searchInfoBar');
     var queryLabel = document.getElementById('searchQueryLabel');
     var catGroup   = document.getElementById('categoryFilterGroup');
+    var scrollAfterRender = false;
     var skeleton   = document.getElementById('gridSkeletonTemplate');
 
     if (!grid || !form || !catGroup) return;
@@ -268,6 +269,12 @@
 
         if (data.query) { queryLabel.textContent = data.query; infoBar.classList.remove('d-none'); }
         else infoBar.classList.add('d-none');
+
+        if (scrollAfterRender) {
+            scrollAfterRender = false;
+            var top = grid.getBoundingClientRect().top + window.pageYOffset - 120;
+            window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
     }
 
     /* --------------------------- aksi filter -------------------------- */
@@ -340,6 +347,7 @@
         var href = a.getAttribute('href');
         if (!href) return;
         clearTimeout(debounceTimer);
+        scrollAfterRender = true;
         fetchProducts(href, true);
     });
 
