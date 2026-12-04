@@ -71,7 +71,16 @@ GitHub Actions workflow: `.github/workflows/ci.yml` menjalankan install, migrate
 - Jika pakai queue non-sync, jalankan worker (Supervisor/systemd): `php artisan queue:work --tries=3`.
 - Aktifkan HTTPS, secure cookie/session, dan backup DB + `storage/app/public`.
 
+## Docker (dev/ops dasar)
+```bash
+docker compose up --build
+```
+Service: `app` (php-fpm), `web` (nginx :8000), `db` (mysql), `redis`, `worker` (queue), `scheduler`.
+
+Set `.env` untuk container DB/redis sesuai `docker-compose.yml`.
+
 ## Backup & recovery
+- Script: `./scripts/backup.sh ./backups` (membaca `.env`, dump DB + arsip `storage/app/public`).
 - **Database**: backup harian (mysqldump/managed DB snapshot). Uji restore berkala.
 - **Files**: backup `storage/app/public` (gambar produk/chat/review).
 - **Rollback**: simpan release/artifact sebelumnya; rollback code + migrate hanya jika aman. Jangan restore DB sembarangan tanpa memahami dampak transaksi.
