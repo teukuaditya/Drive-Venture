@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $subtotal_items
  * @property int|null $shipping_cost
  * @property int|null $discount
+ * @property string|null $coupon_code
  * @property int|null $service_fee
  * @property int|null $grand_total
  * @property bool|null $is_cost_estimated
@@ -99,6 +100,7 @@ class Transaction extends Model
         'subtotal_items',
         'shipping_cost',
         'discount',
+        'coupon_code',
         'service_fee',
         'grand_total',
         'is_cost_estimated',
