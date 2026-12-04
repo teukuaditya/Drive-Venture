@@ -241,11 +241,11 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    transition: transform 0.6s ease;
 }
 .cat-grid .cat-card:hover .cat-card__img,
 .cat-grid .cat-card:hover img {
-    transform: scale(1.05);
+    transform: scale(1.08);
 }
 .cat-grid .cat-card .cat-card__overlay.block1-txt {
     background: linear-gradient(to top, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.18) 38%, rgba(0, 0, 0, 0.02) 68%, rgba(0, 0, 0, 0) 100%) !important;
