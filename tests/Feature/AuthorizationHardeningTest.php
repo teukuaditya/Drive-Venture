@@ -88,4 +88,15 @@ class AuthorizationHardeningTest extends TestCase
         $this->actingAs($user)->delete(route('user.reviews.destroy', $review))->assertForbidden();
         $this->assertDatabaseHas('reviews', ['id' => $review->id]);
     }
+
+    public function test_non_admin_cannot_access_admin_management_pages(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($user)->get(route('admin.products.index'))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.categories.index'))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.users.index'))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.transactions.index'))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.settings.index'))->assertRedirect('/');
+    }
 }
