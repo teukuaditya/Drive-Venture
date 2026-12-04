@@ -741,21 +741,29 @@ body.page-home .section-slide { margin-top: 0 !important; }
 }
 
 .main-menu-m {
-  padding-top: 10px;
-  padding-bottom: 10px;
-  background-color: var(--primary) !important;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background-color: #fff !important;
+  border-top: 1px solid #ECEFF3;
 }
 
 .main-menu-m > li > a {
   font-family: Poppins-Medium;
   font-size: 14px;
-  color: white;
-  line-height: 2.8;
-  padding: 8px 20px 8px 20px;
+  color: #1F2937;
+  line-height: 2.6;
+  padding: 8px 20px;
+  display: block;
+}
+
+.main-menu-m > li > a:hover,
+.main-menu-m > li.active-menu > a {
+  color: #111827;
+  background-color: #F8FAFC;
 }
 
 .main-menu-m > li {
-  color: white;
+  color: #1F2937;
   position: relative;
 }
 
