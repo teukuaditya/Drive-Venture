@@ -5,6 +5,23 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property int $category_id
+ * @property string|null $brand
+ * @property string $title
+ * @property string|null $description
+ * @property int|float $price
+ * @property array|string|null $size
+ * @property int $stock
+ * @property array|string|null $image
+ * @property int|null $weight
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Category|null $category
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Review> $reviews
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TransactionDetail> $transactionDetails
+ */
 class Product extends Model
 {
     use HasFactory;

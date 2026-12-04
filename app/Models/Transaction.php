@@ -5,6 +5,43 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string $order_id
+ * @property int $user_id
+ * @property string|null $customer_name
+ * @property string|null $recipient_name
+ * @property string|null $recipient_phone
+ * @property string|null $shipping_address
+ * @property string|null $shipping_city
+ * @property string|null $shipping_province
+ * @property string|null $shipping_postal_code
+ * @property int|null $gross_amount
+ * @property int|null $subtotal_items
+ * @property int|null $shipping_cost
+ * @property int|null $discount
+ * @property int|null $service_fee
+ * @property int|null $grand_total
+ * @property bool|null $is_cost_estimated
+ * @property string|null $payment_type
+ * @property string|null $payment_gateway_transaction_id
+ * @property string|null $courier
+ * @property string|null $courier_service
+ * @property string|null $transaction_status
+ * @property \Illuminate\Support\Carbon|null $transaction_time
+ * @property \Illuminate\Support\Carbon|null $paid_at
+ * @property array|null $payment_metadata
+ * @property string|null $snap_token
+ * @property string|null $shipping_status
+ * @property string|null $shipping_resi
+ * @property \Illuminate\Support\Carbon|null $shipped_at
+ * @property \Illuminate\Support\Carbon|null $delivered_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\User|null $user
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TransactionDetail> $details
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TransactionStatusLog> $statusLogs
+ */
 class Transaction extends Model
 {
     use HasFactory;

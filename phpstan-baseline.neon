@@ -1,31 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$order_id\\.$#"
-			count: 2
-			path: app/Console/Commands/ExpireStalePendingTransactions.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_gateway_transaction_id\\.$#"
-			count: 2
-			path: app/Console/Commands/ExpireStalePendingTransactions.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_metadata\\.$#"
-			count: 1
-			path: app/Console/Commands/ExpireStalePendingTransactions.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_type\\.$#"
-			count: 2
-			path: app/Console/Commands/ExpireStalePendingTransactions.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_status\\.$#"
-			count: 2
-			path: app/Console/Commands/ExpireStalePendingTransactions.php
-
-		-
 			message: "#^Call to function is_string\\(\\) with array will always evaluate to false\\.$#"
 			count: 1
 			path: app/Console/Commands/ExpireStalePendingTransactions.php
@@ -36,42 +11,12 @@ parameters:
 			path: app/Console/Commands/ExpireStalePendingTransactions.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$delivered_at\\.$#"
-			count: 1
-			path: app/Console/Commands/FixExpiredTransactions.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$order_id\\.$#"
-			count: 1
-			path: app/Console/Commands/FixExpiredTransactions.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$shipping_status\\.$#"
-			count: 2
-			path: app/Console/Commands/FixExpiredTransactions.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_status\\.$#"
-			count: 1
-			path: app/Console/Commands/FixExpiredTransactions.php
-
-		-
 			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
 			count: 2
 			path: app/Console/Commands/FixExpiredTransactions.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Conversation\\:\\:\\$latestMessage\\.$#"
-			count: 1
-			path: app/Http/Controllers/Admin/ChatController.php
-
-		-
 			message: "#^Access to an undefined property App\\\\Models\\\\Conversation\\:\\:\\$unread_count\\.$#"
-			count: 1
-			path: app/Http/Controllers/Admin/ChatController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Message\\:\\:\\$product\\.$#"
 			count: 1
 			path: app/Http/Controllers/Admin/ChatController.php
 
@@ -91,6 +36,11 @@ parameters:
 			path: app/Http/Controllers/Admin/ChatController.php
 
 		-
+			message: "#^Right side of && is always true\\.$#"
+			count: 1
+			path: app/Http/Controllers/Admin/ChatController.php
+
+		-
 			message: "#^Relation 'product' is not found in App\\\\Models\\\\Review model\\.$#"
 			count: 2
 			path: app/Http/Controllers/Admin/ReviewController.php
@@ -99,46 +49,6 @@ parameters:
 			message: "#^Relation 'user' is not found in App\\\\Models\\\\Review model\\.$#"
 			count: 2
 			path: app/Http/Controllers/Admin/ReviewController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$gross_amount\\.$#"
-			count: 3
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_gateway_transaction_id\\.$#"
-			count: 2
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_metadata\\.$#"
-			count: 1
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_type\\.$#"
-			count: 2
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$shipping_status\\.$#"
-			count: 3
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$snap_token\\.$#"
-			count: 1
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_status\\.$#"
-			count: 5
-			path: app/Http/Controllers/Api/MidtransController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$user_id\\.$#"
-			count: 1
-			path: app/Http/Controllers/Api/MidtransController.php
 
 		-
 			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
@@ -191,51 +101,6 @@ parameters:
 			path: app/Http/Controllers/DashboardController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$courier\\.$#"
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$courier_service\\.$#"
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$created_at\\.$#"
-			count: 3
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$customer_name\\.$#"
-			count: 3
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$gross_amount\\.$#"
-			count: 6
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$order_id\\.$#"
-			count: 7
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_type\\.$#"
-			count: 1
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_status\\.$#"
-			count: 5
-			path: app/Http/Controllers/DashboardController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_time\\.$#"
-			count: 2
-			path: app/Http/Controllers/DashboardController.php
-
-		-
 			message: "#^Cannot cast Illuminate\\\\Contracts\\\\Support\\\\Htmlable to string\\.$#"
 			count: 1
 			path: app/Http/Controllers/ProductController.php
@@ -244,46 +109,6 @@ parameters:
 			message: "#^Relation 'category' is not found in App\\\\Models\\\\Product model\\.$#"
 			count: 2
 			path: app/Http/Controllers/ProductController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$details\\.$#"
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$order_id\\.$#"
-			count: 2
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_gateway_transaction_id\\.$#"
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$shipping_resi\\.$#"
-			count: 3
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$shipping_status\\.$#"
-			count: 5
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$statusLogs\\.$#"
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$subtotal_items\\.$#"
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$user_id\\.$#"
-			count: 1
-			path: app/Http/Controllers/TransactionController.php
 
 		-
 			message: "#^Relation 'user' is not found in App\\\\Models\\\\Transaction model\\.$#"
@@ -301,11 +126,6 @@ parameters:
 			path: app/Http/Controllers/TransactionDetailController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Cart\\|Illuminate\\\\Database\\\\Eloquent\\\\Collection\\<int, App\\\\Models\\\\Cart\\>\\:\\:\\$product\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/CartController.php
-
-		-
 			message: "#^Relation 'product' is not found in App\\\\Models\\\\Cart model\\.$#"
 			count: 1
 			path: app/Http/Controllers/User/CartController.php
@@ -316,44 +136,9 @@ parameters:
 			path: app/Http/Controllers/User/CategoryController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Message\\:\\:\\$product\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/ChatController.php
-
-		-
 			message: "#^Parameter \\#2 \\$default of method Illuminate\\\\Http\\\\Request\\:\\:query\\(\\) expects array\\|string\\|null, int given\\.$#"
 			count: 1
 			path: app/Http/Controllers/User/ChatController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Cart\\:\\:\\$product\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/CheckoutController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$order_id\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/CheckoutController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_type\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/CheckoutController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$shipping_status\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/CheckoutController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$snap_token\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/CheckoutController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$user_id\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/CheckoutController.php
 
 		-
 			message: "#^Relation 'product' is not found in App\\\\Models\\\\Cart model\\.$#"
@@ -366,31 +151,6 @@ parameters:
 			path: app/Http/Controllers/User/HomeController.php
 
 		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_gateway_transaction_id\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/OrderController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_metadata\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/OrderController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_type\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/OrderController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$snap_token\\.$#"
-			count: 1
-			path: app/Http/Controllers/User/OrderController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_status\\.$#"
-			count: 2
-			path: app/Http/Controllers/User/OrderController.php
-
-		-
 			message: "#^Call to function is_string\\(\\) with array will always evaluate to false\\.$#"
 			count: 1
 			path: app/Http/Controllers/User/OrderController.php
@@ -399,11 +159,6 @@ parameters:
 			message: "#^Relation 'details' is not found in App\\\\Models\\\\Transaction model\\.$#"
 			count: 2
 			path: app/Http/Controllers/User/OrderController.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Product\\|Illuminate\\\\Database\\\\Eloquent\\\\Collection\\<int, App\\\\Models\\\\Product\\>\\:\\:\\$reviews\\.$#"
-			count: 9
-			path: app/Http/Controllers/User/ProductController.php
 
 		-
 			message: "#^Cannot cast Illuminate\\\\Contracts\\\\Support\\\\Htmlable to string\\.$#"
@@ -439,91 +194,6 @@ parameters:
 			message: "#^Cannot call method getKey\\(\\) on object\\|string\\.$#"
 			count: 1
 			path: app/Http/Requests/AdminUserRequest.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Cart\\:\\:\\$product\\.$#"
-			count: 1
-			path: app/Models/Cart.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$delivered_at\\.$#"
-			count: 3
-			path: app/Models/Transaction.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$details\\.$#"
-			count: 1
-			path: app/Models/Transaction.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$paid_at\\.$#"
-			count: 1
-			path: app/Models/Transaction.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$shipped_at\\.$#"
-			count: 3
-			path: app/Models/Transaction.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$shipping_resi\\.$#"
-			count: 1
-			path: app/Models/Transaction.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$shipping_status\\.$#"
-			count: 7
-			path: app/Models/Transaction.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_status\\.$#"
-			count: 13
-			path: app/Models/Transaction.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$created_at\\.$#"
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$gross_amount\\.$#"
-			count: 1
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$order_id\\.$#"
-			count: 2
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_status\\.$#"
-			count: 3
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$order_id\\.$#"
-			count: 2
-			path: app/Services/MidtransPaymentSync.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_gateway_transaction_id\\.$#"
-			count: 2
-			path: app/Services/MidtransPaymentSync.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_metadata\\.$#"
-			count: 1
-			path: app/Services/MidtransPaymentSync.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$payment_type\\.$#"
-			count: 2
-			path: app/Services/MidtransPaymentSync.php
-
-		-
-			message: "#^Access to an undefined property App\\\\Models\\\\Transaction\\:\\:\\$transaction_status\\.$#"
-			count: 1
-			path: app/Services/MidtransPaymentSync.php
 
 		-
 			message: "#^Call to function is_string\\(\\) with array will always evaluate to false\\.$#"
