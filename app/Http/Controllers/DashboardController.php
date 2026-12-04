@@ -320,18 +320,26 @@ class DashboardController extends Controller
             $isPaid = $nt->transaction_status === 'settlement';
             $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
             $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
+            $refundStatus = (string) ($nt->refund_status ?? 'none');
+            $hasRefund = $refundStatus !== 'none';
             $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
-            $token = 'tx:'.$nt->id.':'.($nt->transaction_status ?? 'pending');
+            $refundLabels = ['requested' => 'Diminta', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'refunded' => 'Dikembalikan'];
+            $token = 'tx:'.$nt->id.':'.($nt->transaction_status ?? 'pending').':'.$refundStatus;
+            $title = $hasRefund
+                ? 'Refund #'.$nt->order_id.' ('.($refundLabels[$refundStatus] ?? ucfirst($refundStatus)).')'
+                : ($isPaid ? 'Pembayaran #'.$nt->order_id : 'Pesanan #'.$nt->order_id.' ('.$statusLabel.')');
+            $icon = $hasRefund ? 'lucide:undo-2' : ($isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'));
+            $iconBg = $hasRefund ? '#EF4444' : ($isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'));
 
             return [
                 'id' => $nt->id,
                 'status' => $nt->transaction_status ?? 'pending',
                 'token' => $token,
-                'title' => $isPaid ? 'Pembayaran #'.$nt->order_id : 'Pesanan #'.$nt->order_id.' ('.$statusLabel.')',
+                'title' => $title,
                 'desc' => 'Rp '.number_format($nt->gross_amount, 0, ',', '.').' • '.($nt->customer_name ?? 'Customer'),
                 'time_ago' => $time ? Carbon::parse($time)->diffForHumans() : 'baru saja',
-                'icon' => $isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'),
-                'icon_bg' => $isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'),
+                'icon' => $icon,
+                'icon_bg' => $iconBg,
                 'url' => route('admin.transactions.index'),
                 'created_at' => $time ? Carbon::parse($time) : now(),
             ];
