@@ -678,13 +678,15 @@ body.page-home .section-slide { margin-top: 0 !important; }
 /*------------------------------------------------------------------
 [ Logo mobile ]*/
 .logo-mobile {
-  display: block;
+  display: flex;
+  align-items: center;
   position: relative;
-  height: 80%;
-  padding-right: 25px;
+  height: 100%;
+  padding-right: 12px;
   -webkit-flex-grow: 1;
   -moz-flex-grow: 1;
   flex-grow: 1;
+  min-width: 0;
 }
 
 .logo-mobile img {
@@ -708,12 +710,17 @@ body.page-home .section-slide { margin-top: 0 !important; }
   display: -ms-flexbox;
   display: flex;
   align-items: center;
+  justify-content: center;
   padding: 0;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   -webkit-transform: scale(0.7);
   -moz-transform: scale(0.7);
   -ms-transform: scale(0.7);
   -o-transform: scale(0.7);
   transform: scale(0.7);
+  transform-origin: center;
 }
 
 .hamburger:hover {
