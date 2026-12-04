@@ -97,6 +97,7 @@ Route::prefix('user')->name('user.')->group(function () {
             Route::get('/', [UserCheckoutController::class, 'index'])->name('index');
             Route::post('/', [UserCheckoutController::class, 'store'])->name('store');
             Route::post('/shipping-cost', [\App\Http\Controllers\Api\RajaOngkirController::class, 'cekOngkir'])->middleware('throttle:20,1')->name('shipping-cost');
+            Route::post('/apply-coupon', [UserCheckoutController::class, 'applyCoupon'])->middleware('throttle:20,1')->name('apply-coupon');
             Route::post('/snap-token', [\App\Http\Controllers\Api\MidtransController::class, 'getSnapToken'])->middleware('throttle:10,1')->name('snap-token');
             Route::post('/createTransaction', [UserCheckoutController::class, 'createTransaction'])->middleware('throttle:20,1');
         });
@@ -169,6 +170,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
        create/show/edit tidak dipakai (tidak ada view-nya) */
     Route::resource('categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::resource('products', ProductController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('coupons', \App\Http\Controllers\Admin\CouponController::class)->only(['index', 'store', 'update', 'destroy']);
 
     /* Transaksi, Detail Transaksi, Cart — read-only (index).
        CartController/Sub-controller lain tidak punya method/grid aksi. */

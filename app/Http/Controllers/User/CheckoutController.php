@@ -202,10 +202,22 @@ class CheckoutController extends Controller
                 }
                 $shippingCost = max(0, (int) ($quote['services'][$courierService]['cost_raw'] ?? 0));
             }
-            $storedGross = $grossAmount + $shippingCost;
+            $couponCode = strtoupper(trim((string) $request->input('coupon_code', '')));
+            $discount = 0;
+            if ($couponCode !== '') {
+                $coupon = \App\Models\Coupon::where('code', $couponCode)->lockForUpdate()->first();
+                if (! $coupon || ! $coupon->isUsableFor($grossAmount)) {
+                    DB::rollBack();
+
+                    return response()->json(['success' => false, 'message' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
+                }
+                $discount = $coupon->discountFor($grossAmount);
+            }
+
+            $storedGross = max(0, $grossAmount + $shippingCost - $discount);
 
             $minOrder = (int) Setting::getValue('min_order_amount', 0);
-            if ($minOrder > 0 && $storedGross < $minOrder) {
+            if ($minOrder > 0 && ($grossAmount + $shippingCost - $discount) < $minOrder) {
                 DB::rollBack();
 
                 return response()->json([
@@ -220,7 +232,8 @@ class CheckoutController extends Controller
                 'gross_amount' => $storedGross,
                 'subtotal_items' => $grossAmount,
                 'shipping_cost' => $shippingCost,
-                'discount' => 0,
+                'discount' => $discount,
+                'coupon_code' => $couponCode !== '' ? $couponCode : null,
                 'service_fee' => 0,
                 'grand_total' => $storedGross,
                 'is_cost_estimated' => false,
@@ -245,6 +258,12 @@ class CheckoutController extends Controller
             Cart::where('user_id', Auth::id())
                 ->whereIn('product_id', $productIds)
                 ->delete();
+
+            if ($couponCode !== '' && $discount > 0) {
+                \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
+                    $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
+                })->increment('used_count');
+            }
 
             // Simpan detail transaksi + update stok produk
             foreach ($lines as $line) {
@@ -327,6 +346,27 @@ class CheckoutController extends Controller
         }
 
         return 'ewallet';
+    }
+
+    public function applyCoupon(Request $request)
+    {
+        $code = strtoupper(trim((string) $request->input('coupon_code', '')));
+        $subtotal = max(0, (int) $request->input('subtotal', 0));
+        if ($code === '') {
+            return response()->json(['success' => false, 'message' => 'Kode kupon wajib diisi.'], 422);
+        }
+        $coupon = \App\Models\Coupon::where('code', $code)->first();
+        if (! $coupon || ! $coupon->isUsableFor($subtotal)) {
+            return response()->json(['success' => false, 'message' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
+        }
+        $discount = $coupon->discountFor($subtotal);
+
+        return response()->json([
+            'success' => true,
+            'coupon_code' => $coupon->code,
+            'discount' => $discount,
+            'message' => 'Kupon berhasil diterapkan.',
+        ]);
     }
 
     /** Midtrans/kurir bebas — hanya JNE/POS/SICEPAT yang valid di enum kolom. */

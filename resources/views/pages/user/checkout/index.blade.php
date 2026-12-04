@@ -167,6 +167,22 @@
                                 <span id="shipping-fee" class="mtext-107 cl2">Rp 0</span>
                             </div>
 
+                            <div class="bor12 p-b-13 mb-3">
+                                <div class="d-flex justify-content-between align-items-center" style="gap:8px;">
+                                    <span class="stext-110 cl2">Kupon:</span>
+                                    <div style="display:flex;gap:6px;flex:1;max-width:220px;">
+                                        <input type="text" id="coupon-code" class="form-control" placeholder="Kode kupon" style="height:34px;font-size:13px;">
+                                        <button type="button" id="apply-coupon-btn" class="flex-c-m stext-102 cl0 bg1 bor14 hov-btn5 p-lr-10 trans-04" style="height:34px;font-size:12px;white-space:nowrap;">Apply</button>
+                                    </div>
+                                </div>
+                                <div id="coupon-feedback" class="stext-102" style="margin-top:6px;font-size:12px;color:#6B7280;"></div>
+                            </div>
+
+                            <div class="d-flex justify-content-between bor12 p-b-13 mb-3" id="discount-row" style="display:none!important;">
+                                <span class="stext-110 cl2">Discount:</span>
+                                <span id="discount-amount" class="mtext-107 cl2" style="color:#16A34A;">- Rp 0</span>
+                            </div>
+
                             <div class="d-flex justify-content-between p-t-27 p-b-33">
                                 <span class="mtext-101 cl2"><strong>Total:</strong></span>
                                 <span class="mtext-110 cl2"><strong id="total-amount">Rp 0</strong></span>
@@ -590,55 +606,80 @@
         });
 
         $(document).ready(function() {
-            // Mengambil nilai subtotal dari backend
             let cartTotal = parseFloat("{{ $cartTotal }}".replace(/\./g, '').replace(',', '.'));
-
-            // Inisialisasi Subtotal
+            window.checkoutState = window.checkoutState || { shipping: 0, discount: 0, coupon: '' };
             $('#cart-subtotal').text(formatCurrency(cartTotal));
 
-            // Fungsi untuk menghitung dan memperbarui total
-            function updateTotal(shippingCost) {
-                let total = cartTotal; // Mulai dengan subtotal
-
-                // Jika ada biaya pengiriman yang lebih dari 0, tambahkan ke total
-                if (shippingCost > 0) {
-                    total += shippingCost;
-                }
-
-                // Menampilkan total dengan format yang benar
-                $('#total-amount').text(formatCurrency(total));
-            }
-
-            // Fungsi untuk format mata uang
             function formatCurrency(amount) {
-                return "Rp " + amount.toLocaleString('id-ID');
+                return "Rp " + Number(amount).toLocaleString('id-ID');
             }
 
-            // Ketika memilih layanan pengiriman
+            function updateTotal() {
+                let total = cartTotal + (window.checkoutState.shipping || 0) - (window.checkoutState.discount || 0);
+                if (total < 0) total = 0;
+                $('#total-amount').text(formatCurrency(total));
+                if ((window.checkoutState.discount || 0) > 0) {
+                    $('#discount-row').attr('style', 'display:flex!important;justify-content:space-between;padding-bottom:13px;margin-bottom:12px;border-bottom:1px solid #e6e6e6;');
+                    $('#discount-amount').text('- ' + formatCurrency(window.checkoutState.discount));
+                } else {
+                    $('#discount-row').attr('style', 'display:none!important;');
+                }
+            }
+            window.updateCheckoutTotal = updateTotal;
+
             $('#shipping-service').on('change', function() {
                 const selectedOption = $(this).find('option:selected');
-                let shippingCost = selectedOption.data('cost'); // Ambil data-cost
-
-                // Jika ada biaya pengiriman
+                let shippingCost = selectedOption.data('cost');
                 if (shippingCost) {
-                    shippingCost = parseFloat(shippingCost.replace(/\./g, '').replace(',',
-                        '.'));
+                    shippingCost = parseFloat(String(shippingCost).replace(/\./g, '').replace(',', '.'));
+                    window.checkoutState.shipping = shippingCost;
                     $('#shipping-fee').text(formatCurrency(shippingCost));
-
-                    // Update total dengan biaya pengiriman
-                    updateTotal(shippingCost);
                 } else {
-                    // Jika biaya pengiriman adalah Rp 0
+                    window.checkoutState.shipping = 0;
                     $('#shipping-fee').text("Rp 0");
-                    // Update total hanya dengan subtotal (tanpa biaya pengiriman)
-                    updateTotal(0); // Pengiriman Rp 0, total tetap dari subtotal
                 }
+                // Reset coupon when shipping/items context changes? keep coupon, recalc on server
+                updateTotal();
             });
 
-            // Jika pengiriman sudah di-set ke Rp 0, pastikan total tetap sesuai subtotal
-            if ($('#shipping-fee').text() === 'Rp 0') {
-                updateTotal(0); // Pengiriman Rp 0, hanya subtotal yang dihitung
-            }
+            $('#apply-coupon-btn').on('click', function() {
+                const code = ($('#coupon-code').val() || '').trim().toUpperCase();
+                if (!code) {
+                    window.checkoutState.coupon = '';
+                    window.checkoutState.discount = 0;
+                    $('#coupon-feedback').text('Masukkan kode kupon.').css('color', '#B45309');
+                    updateTotal();
+                    return;
+                }
+                $('#apply-coupon-btn').prop('disabled', true).text('...');
+                $.ajax({
+                    url: '{{ route("user.checkout.apply-coupon") }}',
+                    type: 'POST',
+                    data: { _token: '{{ csrf_token() }}', coupon_code: code, subtotal: cartTotal },
+                    success: function(res) {
+                        if (res.success) {
+                            window.checkoutState.coupon = res.coupon_code;
+                            window.checkoutState.discount = parseInt(res.discount || 0, 10);
+                            $('#coupon-feedback').text(res.message + ' (-' + formatCurrency(window.checkoutState.discount) + ')').css('color', '#16A34A');
+                        } else {
+                            window.checkoutState.coupon = '';
+                            window.checkoutState.discount = 0;
+                            $('#coupon-feedback').text(res.message || 'Kupon tidak valid.').css('color', '#DC2626');
+                        }
+                        updateTotal();
+                    },
+                    error: function(xhr) {
+                        window.checkoutState.coupon = '';
+                        window.checkoutState.discount = 0;
+                        var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Kupon tidak valid.';
+                        $('#coupon-feedback').text(msg).css('color', '#DC2626');
+                        updateTotal();
+                    },
+                    complete: function() { $('#apply-coupon-btn').prop('disabled', false).text('Apply'); }
+                });
+            });
+
+            updateTotal();
         });
         $(document).ready(function() {
             // Cek jika user sudah menambahkan alamat
@@ -713,6 +754,7 @@
                 courier: courier, // Kirimkan kurir
                 service: service, // Kirimkan layanan pengiriman
                 etd: etd, // Kirimkan estimasi waktu
+                coupon_code: (window.checkoutState && window.checkoutState.coupon) ? window.checkoutState.coupon : '',
                 items: items, // Menambahkan items ke dalam request
                 _token: '{{ csrf_token() }}'
             };
@@ -756,6 +798,7 @@
                                                 '#shipping-service option:selected')
                                             .val(), // Kirimkan layanan pengiriman (contoh: REG)
                                         snap_token: response.token,
+                                        coupon_code: (window.checkoutState && window.checkoutState.coupon) ? window.checkoutState.coupon : '',
                                         items: items,
                                         _token: '{{ csrf_token() }}' // CSRF token untuk keamanan
                                     },
@@ -795,6 +838,7 @@
                                                 '#shipping-service option:selected')
                                             .val(), // Kirimkan layanan pengiriman (contoh: REG)
                                         snap_token: response.token,
+                                        coupon_code: (window.checkoutState && window.checkoutState.coupon) ? window.checkoutState.coupon : '',
                                         items: items,
                                         _token: '{{ csrf_token() }}' // CSRF token untuk keamanan
                                     },

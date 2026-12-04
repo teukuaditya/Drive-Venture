@@ -37,6 +37,11 @@
             <span>Product</span>
         </a>
 
+        <a href="{{ route('admin.coupons.index') }}" class="adm-nav-link {{ Request::is('admin/coupons*') ? 'active' : '' }}">
+            <iconify-icon icon="lucide:ticket-percent"></iconify-icon>
+            <span>Coupon</span>
+        </a>
+
         <!-- Section: Transaksi -->
         <div class="adm-nav-heading mt-2">TRANSAKSI</div>
 

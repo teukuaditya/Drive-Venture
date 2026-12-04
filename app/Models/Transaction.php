@@ -264,6 +264,9 @@ class Transaction extends Model
         } elseif (in_array($newStatus, self::TERMINAL_PAYMENT_FAILURES, true)) {
             if (! in_array($oldStatus, array_merge(self::TERMINAL_PAYMENT_FAILURES, [self::PAYMENT_SETTLEMENT]), true)) {
                 $this->restoreDetailStock();
+                if ($this->coupon_code) {
+                    \App\Models\Coupon::where('code', $this->coupon_code)->where('used_count', '>', 0)->decrement('used_count');
+                }
             }
             $this->transaction_status = $newStatus;
             $this->shipping_status = self::SHIPPING_DIBATALKAN;

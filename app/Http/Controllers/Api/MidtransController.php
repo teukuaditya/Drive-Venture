@@ -107,9 +107,28 @@ class MidtransController extends Controller
             $itemDetails[] = $shipping['item'];
         }
 
-        $verifiedGrossAmount = $calculatedItemsTotal + $shippingCost;
+        $couponCode = strtoupper(trim((string) $request->input('coupon_code', '')));
+        $discount = 0;
+        $coupon = null;
+        if ($couponCode !== '') {
+            $coupon = \App\Models\Coupon::where('code', $couponCode)->first();
+            if (! $coupon || ! $coupon->isUsableFor($calculatedItemsTotal)) {
+                return response()->json(['error' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
+            }
+            $discount = $coupon->discountFor($calculatedItemsTotal);
+            if ($discount > 0) {
+                $itemDetails[] = [
+                    'id' => 'DISCOUNT',
+                    'quantity' => 1,
+                    'name' => 'Discount '.$couponCode,
+                    'price' => -$discount,
+                ];
+            }
+        }
+
+        $verifiedGrossAmount = max(0, $calculatedItemsTotal + $shippingCost - $discount);
         $minOrder = (int) Setting::getValue('min_order_amount', 0);
-        if ($minOrder > 0 && $verifiedGrossAmount < $minOrder) {
+        if ($minOrder > 0 && ($calculatedItemsTotal + $shippingCost - $discount) < $minOrder) {
             return response()->json(['error' => 'Minimum pembelian adalah Rp '.number_format($minOrder, 0, ',', '.').'.'], 422);
         }
 
@@ -120,7 +139,7 @@ class MidtransController extends Controller
         $customerName = $user->name ?? ($customer['first_name'] ?? null);
 
         // Reserve stock + create pending transaction atomically (idempotent by order_id).
-        $reservation = DB::transaction(function () use ($orderId, $user, $productIds, $lines, $calculatedItemsTotal, $shippingCost, $verifiedGrossAmount, $courier, $service, $address, $paymentType, $customerName) {
+        $reservation = DB::transaction(function () use ($orderId, $user, $productIds, $lines, $calculatedItemsTotal, $shippingCost, $discount, $couponCode, $verifiedGrossAmount, $courier, $service, $address, $paymentType, $customerName) {
             $existing = Transaction::with('details')->where('order_id', $orderId)->lockForUpdate()->first();
             if ($existing) {
                 if ((int) $existing->user_id !== (int) $user->id) {
@@ -161,7 +180,8 @@ class MidtransController extends Controller
                 'gross_amount' => $verifiedGrossAmount,
                 'subtotal_items' => $calculatedItemsTotal,
                 'shipping_cost' => $shippingCost,
-                'discount' => 0,
+                'discount' => $discount,
+                'coupon_code' => $couponCode !== '' ? $couponCode : null,
                 'service_fee' => 0,
                 'grand_total' => $verifiedGrossAmount,
                 'is_cost_estimated' => false,
@@ -178,6 +198,12 @@ class MidtransController extends Controller
                 'courier' => $this->normalizeCourier($courier),
                 'courier_service' => $service !== '' ? strtoupper($service) : null,
             ]);
+
+            if ($couponCode !== '' && $discount > 0) {
+                \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
+                    $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
+                })->increment('used_count');
+            }
 
             foreach ($detailRows as $row) {
                 $product = $row['product'];
@@ -240,6 +266,9 @@ class MidtransController extends Controller
                     $tx = Transaction::with(['details.product'])->where('order_id', $orderId)->lockForUpdate()->first();
                     if ($tx && $tx->transaction_status === Transaction::PAYMENT_PENDING && ! $tx->isPaid()) {
                         $tx->restoreDetailStock();
+                        if ($tx->coupon_code) {
+                            \App\Models\Coupon::where('code', $tx->coupon_code)->where('used_count', '>', 0)->decrement('used_count');
+                        }
                         $tx->transaction_status = Transaction::PAYMENT_FAILURE;
                         $tx->shipping_status = Transaction::SHIPPING_DIBATALKAN;
                         $tx->save();
