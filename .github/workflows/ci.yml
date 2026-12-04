@@ -30,3 +30,6 @@ jobs:
 
       - name: Pint style check
         run: ./vendor/bin/pint --test
+
+      - name: PHPStan static analysis
+        run: php vendor/bin/phpstan analyse --memory-limit=512M --no-progress

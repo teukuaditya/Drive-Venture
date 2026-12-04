@@ -27,3 +27,6 @@ symlink.php
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# PHPStan
+/storage/framework/phpstan
