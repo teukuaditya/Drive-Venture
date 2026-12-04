@@ -107,7 +107,7 @@
 @push('styles')
 <style>
     .home-prod-pic { background:#f3f4f6; overflow:hidden; position:relative; aspect-ratio:1/1; border-radius:14px; }
-    .home-prod-pic > a { display:block; width:100%; height:100%; }
+    .home-prod-pic > a:first-child { display:block; width:100%; height:100%; }
     .home-prod-pic .home-prod-img { width:100%; height:100%; object-fit:cover; display:block; transition: transform .35s ease; }
     .home-prod-pic:hover .home-prod-img { transform: scale(1.05); }
     .home-prod-actions { position:absolute; top:12px; right:12px; display:flex; flex-direction:column; gap:8px; opacity:1; transform:none; transition:opacity .3s ease, transform .3s ease; z-index:5; }
