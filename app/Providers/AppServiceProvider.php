@@ -66,32 +66,25 @@ class AppServiceProvider extends ServiceProvider
          */
         view()->composer('layouts.partials.admin-topbar', function ($view) {
             if (! $view->offsetExists('notifications')) {
-                $txNotifs = Transaction::latest('updated_at')->latest('id')->limit(6)->get()->map(function ($nt) {
-                    $isPaid = $nt->transaction_status === 'settlement';
-                    $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
-                    $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
-                    $refundStatus = (string) ($nt->refund_status ?? 'none');
-                    $hasRefund = $refundStatus !== 'none';
-                    $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
-                    $refundLabels = ['requested' => 'Diminta', 'approved' => 'Disetujui', 'rejected' => 'Ditolak', 'refunded' => 'Dikembalikan'];
+                $txNotifs = Transaction::latest('updated_at')->latest('id')->limit(6)->get()
+                    ->filter(fn ($nt) => (string) ($nt->refund_status ?? 'none') === 'none')
+                    ->map(function ($nt) {
+                        $isPaid = $nt->transaction_status === 'settlement';
+                        $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
+                        $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
+                        $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
 
-                    $title = $hasRefund
-                        ? 'Refund #'.$nt->order_id.' ('.($refundLabels[$refundStatus] ?? ucfirst($refundStatus)).')'
-                        : ($isPaid ? 'Pembayaran #'.$nt->order_id : 'Pesanan #'.$nt->order_id.' ('.$statusLabel.')');
-                    $icon = $hasRefund ? 'lucide:undo-2' : ($isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'));
-                    $iconBg = $hasRefund ? '#EF4444' : ($isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'));
-
-                    return [
-                        'token' => 'tx:'.$nt->id.':'.($nt->transaction_status ?? 'pending').':'.$refundStatus,
-                        'title' => $title,
-                        'desc' => 'Rp '.number_format($nt->gross_amount, 0, ',', '.').' • '.($nt->customer_name ?? 'Customer'),
-                        'time_ago' => $time ? \Carbon\Carbon::parse($time)->diffForHumans() : 'baru saja',
-                        'icon' => $icon,
-                        'icon_bg' => $iconBg,
-                        'url' => route('admin.transactions.index'),
-                        'created_at' => $time ? \Carbon\Carbon::parse($time) : now(),
-                    ];
-                });
+                        return [
+                            'token' => 'tx:'.$nt->id.':'.($nt->transaction_status ?? 'pending'),
+                            'title' => $isPaid ? 'Pembayaran #'.$nt->order_id : 'Pesanan #'.$nt->order_id.' ('.$statusLabel.')',
+                            'desc' => 'Rp '.number_format($nt->gross_amount, 0, ',', '.').' • '.($nt->customer_name ?? 'Customer'),
+                            'time_ago' => $time ? \Carbon\Carbon::parse($time)->diffForHumans() : 'baru saja',
+                            'icon' => $isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'),
+                            'icon_bg' => $isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'),
+                            'url' => route('admin.transactions.index'),
+                            'created_at' => $time ? \Carbon\Carbon::parse($time) : now(),
+                        ];
+                    });
 
                 $appNotifs = collect();
                 if (Schema::hasTable('app_notifications')) {
