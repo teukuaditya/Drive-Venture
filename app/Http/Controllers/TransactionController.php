@@ -102,6 +102,7 @@ class TransactionController extends Controller
 
     public function updateShipping(UpdateTransactionShippingRequest $request, Transaction $transaction)
     {
+        $this->authorize('view', $transaction);
         $data = $request->validated();
 
         if (! $transaction->isPaid() && $data['shipping_status'] !== Transaction::SHIPPING_DIBATALKAN) {
@@ -158,6 +159,7 @@ class TransactionController extends Controller
 
     public function updateRefund(Request $request, Transaction $transaction)
     {
+        $this->authorize('view', $transaction);
         $data = $request->validate([
             'refund_status' => 'required|in:none,requested,approved,rejected,refunded',
         ]);
@@ -189,15 +191,26 @@ class TransactionController extends Controller
                 'rejected' => 'Ditolak',
                 'refunded' => 'Dana dikembalikan',
             ];
+            $statusLabel = $labels[$to] ?? $to;
             AppNotification::create([
                 'user_id' => $transaction->user_id,
                 'target_role' => 'user',
                 'type' => 'refund_status',
                 'title' => 'Update Refund',
-                'message' => 'Pesanan '.$transaction->order_id.' status refund: '.($labels[$to] ?? $to).'.',
+                'message' => 'Pesanan '.$transaction->order_id.' status refund: '.$statusLabel.'.',
                 'url' => route('user.order.index'),
                 'data' => ['transaction_id' => $transaction->id, 'refund_status' => $to],
             ]);
+
+            try {
+                $transaction->loadMissing('user');
+                $email = $transaction->user?->email;
+                if ($email) {
+                    \Illuminate\Support\Facades\Mail::to($email)->send(new \App\Mail\OrderStatusMail($transaction, 'Status refund: '.$statusLabel.'.'));
+                }
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Refund status email failed', ['order_id' => $transaction->order_id, 'error' => $e->getMessage()]);
+            }
         }
 
         return back()->with('success', 'Status refund berhasil diperbarui.');

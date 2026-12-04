@@ -259,5 +259,9 @@ class CouponRefundTest extends TestCase
             ->assertRedirect();
         $tx2->refresh();
         $this->assertSame('approved', $tx2->refund_status);
+        $this->assertDatabaseHas('app_notifications', [
+            'user_id' => $user->id,
+            'type' => 'refund_status',
+        ]);
     }
 }
