@@ -89,10 +89,12 @@ Set `.env` untuk container DB/redis sesuai `docker-compose.yml`.
 - `GET /up` mengembalikan JSON status sederhana.
 
 ## Catatan operasional
+- Lihat `docs/RUNBOOK.md` untuk runbook Midtrans/RajaOngkir/stok/backup.
 - **Midtrans 401**: cek Server/Client key sandbox/production yang sesuai, jalankan `config:clear`, pastikan IP whitelist Midtrans tidak memblokir server.
 - **RajaOngkir 429/quota**: tunggu reset quota atau upgrade plan.
 - **Stok/reservasi**: snap token membuat transaksi pending dan mereservasi stok. Jika Snap gagal dibuat, reservasi dilepas. Status terminal Midtrans akan merestore stok melalui callback/sync.
 - **Upload**: gambar produk dibatasi ke jpeg/png/jpg/gif/webp; chat/review memiliki validasi mime/size. Jangan izinkan SVG publik tanpa sanitasi.
+- **Static analysis**: `phpstan.neon.dist` disiapkan untuk Larastan (install package terpisah bila diperlukan).
 
 ## Struktur penting
 - `app/Http/Controllers/Api/MidtransController.php` - Snap token, callback, reservasi stok.
