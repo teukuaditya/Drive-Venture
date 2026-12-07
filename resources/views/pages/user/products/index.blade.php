@@ -550,22 +550,24 @@
     margin-bottom: 8px;
   }
   .product-page-eyebrow {
-    display: inline-block;
-    font-family: Poppins-Medium, Poppins, sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.28em;
+    display: block;
+    margin: 0 0 10px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: #6b7280;
-    margin-bottom: 10px;
+    color: #6B7280;
   }
   .product-page-title {
     margin: 0;
-    font-family: Poppins-SemiBold, Poppins, sans-serif;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
     font-size: clamp(1.5rem, 3vw, 2.25rem);
     line-height: 1.1;
     letter-spacing: 0.02em;
     text-transform: uppercase;
-    color: #111827;
+    color: #0A0A0A;
   }
   .product-page-accent {
     display: block;
