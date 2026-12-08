@@ -143,6 +143,21 @@
             document.querySelectorAll('.menu-mobile.show-menu-mobile, .js-panel-cart.show-header-cart').forEach(function (el) {
                 el.classList.remove('show-menu-mobile', 'show-header-cart');
             });
+            // tutup chat widget jika terbuka
+            document.querySelectorAll('.drvn-cw__panel.is-open').forEach(function (el) {
+                el.classList.remove('is-open');
+                el.setAttribute('aria-hidden', 'true');
+            });
+            document.querySelectorAll('.drvn-cw__fab[aria-expanded="true"]').forEach(function (el) {
+                el.setAttribute('aria-expanded', 'false');
+            });
+            document.querySelectorAll('.drvn-acw__panel.is-open').forEach(function (el) {
+                el.classList.remove('is-open');
+                el.setAttribute('aria-hidden', 'true');
+            });
+            document.querySelectorAll('.drvn-acw__fab[aria-expanded="true"]').forEach(function (el) {
+                el.setAttribute('aria-expanded', 'false');
+            });
         }
         window.closeOpenMenus = closeOpenMenus;
         document.addEventListener('DOMContentLoaded', function () {
