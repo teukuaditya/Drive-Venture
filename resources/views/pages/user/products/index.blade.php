@@ -21,13 +21,13 @@
             <div class="flex-w flex-l-m filter-tope-group m-tb-10 flex-grow-1" id="categoryFilterGroup" role="tablist" aria-label="Filter produk" style="min-width:0;">
                 <button class="stext-106 cl6 trans-04 m-r-32 m-tb-5 home-filter-btn {{ $activeCategory === '' ? 'how-active1' : '' }}"
                         data-filter="*" data-category="" role="tab" aria-selected="{{ $activeCategory === '' ? 'true' : 'false' }}">
-                    All Products
+                    All Products <span class="filter-count">{{ $allProductsCount ?? 0 }}</span>
                 </button>
                 @foreach ($categories as $category)
                 <button class="stext-106 cl6 trans-04 m-r-32 m-tb-5 home-filter-btn {{ ($activeCategory !== '' && strcasecmp($activeCategory, $category->category_name) === 0) ? 'how-active1' : '' }}"
                         data-filter=".{{ strtolower($category->category_name) }}"
                         data-category="{{ $category->category_name }}" role="tab" aria-selected="{{ ($activeCategory !== '' && strcasecmp($activeCategory, $category->category_name) === 0) ? 'true' : 'false' }}">
-                    {{ $category->category_name }}
+                    {{ $category->category_name }} <span class="filter-count">{{ $category->products_count ?? 0 }}</span>
                 </button>
                 @endforeach
             </div>
@@ -543,6 +543,26 @@
   .home-filter-btn:focus-visible {
     outline: 2px solid #4F46E5;
     outline-offset: 2px;
+  }
+  .filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    padding: 1px 7px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: #F3F4F6;
+    color: #6B7280;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+  .home-filter-btn:hover .filter-count,
+  .home-filter-btn.how-active1 .filter-count {
+    background: rgba(255,255,255,0.18);
+    color: inherit;
   }
 
   /* ============ MODERN PAGE POLISH ================================= */

@@ -45,7 +45,10 @@ class ProductController extends Controller
 
         // 16 products per page (4 rows x 4 products per row)
         $products = $productsQuery->paginate(16)->withQueryString();
-        $categories = Category::all();
+        $categories = Category::withCount(['products as products_count' => function ($q) use ($showOos) {
+            $q->when(! $showOos, fn ($qq) => $qq->where('stock', '>', 0));
+        }])->orderBy('category_name')->get();
+        $allProductsCount = $categories->sum('products_count');
 
         $wishlistedIds = [];
         if (Auth::check()) {
