@@ -25,7 +25,9 @@ class ProductController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
                     ->orWhere('brand', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhereHas('category', function ($cq) use ($search) {
+                        $cq->where('category_name', 'like', "%{$search}%");
+                    });
             });
         }
         $category = $request->input('category', '');

@@ -33,7 +33,7 @@
                     <div class="form-row align-items-end">
                         <div class="col-md-5 mb-2">
                             <label class="small text-muted mb-1" for="productsFilterQ">Cari</label>
-                            <input type="text" id="productsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Judul / brand / deskripsi">
+                            <input type="text" id="productsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Judul / brand / kategori">
                         </div>
                         <div class="col-md-4 mb-2">
                             <label class="small text-muted mb-1" for="productsFilterCategory">Kategori</label>
