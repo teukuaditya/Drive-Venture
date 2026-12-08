@@ -219,7 +219,7 @@
                     el.classList.remove('show-menu-mobile', 'show-header-cart');
                 });
                 // tutup chat widget jika terbuka
-                document.querySelectorAll('.drvn-cw.is-open .drvn-cw__close, .drvn-acw.is-open .drvn-acw__close').forEach(function (btn) {
+                document.querySelectorAll('.drvn-cw.is-open #drvnCwClose, .drvn-acw.is-open #drvnAcwClose').forEach(function (btn) {
                     btn.click();
                 });
             }
