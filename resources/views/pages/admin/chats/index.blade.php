@@ -192,7 +192,7 @@
 .chat-list__preview { font-size:12px; color:#64748B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:flex; align-items:center; gap:4px; }
 .chat-list__tick{display:inline-flex;flex:0 0 auto;color:#8696a0;}
 .chat-list__tick.is-read{color:#53bdeb;}
-.chat-list__badge { background:#EF4444; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; padding:0 6px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; }
+.chat-list__badge { background:#4F46E5; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; padding:0 6px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; }
 .chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .chat-theme-toggle:hover{background:#F3F4F6;}
 .chat-messages { flex:1 1 0; min-height:0; overflow-y:auto; padding:24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
@@ -228,7 +228,7 @@
 #chatLayout[data-chat-theme="dark"] .chat-list__name{color:#F9FAFB;}
 #chatLayout[data-chat-theme="dark"] .chat-list__preview{color:#CBD5E1 !important;}
 #chatLayout[data-chat-theme="dark"] .chat-list__time{color:#E2E8F0 !important;}
-#chatLayout[data-chat-theme="dark"] .chat-list__badge{background:#EF4444;color:#fff !important;}
+#chatLayout[data-chat-theme="dark"] .chat-list__badge{background:#6366F1;color:#fff !important;}
 #chatLayout[data-chat-theme="dark"] .chat-list__avatar{background:#334155;color:#F9FAFB;}
 #chatLayout[data-chat-theme="dark"] .chat-list .text-muted{color:#94A3B8 !important;}
 #chatLayout[data-chat-theme="dark"] .adm-table-card__title-icon{background:#1f2937 !important;color:#E2E8F0 !important;}
