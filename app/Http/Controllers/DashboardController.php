@@ -75,7 +75,7 @@ class DashboardController extends Controller
                     'id' => $t->id,
                     'order_id' => $t->order_id,
                     'customer_name' => $t->customer_name,
-                    'status' => $t->transaction_status ?? 'pending',
+                    'status' => $t->paymentStatusLabel(),
                     'amount_formatted' => 'Rp '.number_format($t->gross_amount, 0, ',', '.'),
                     'url' => route('admin.transactions.show', $t),
                 ];
