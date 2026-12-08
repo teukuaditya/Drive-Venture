@@ -43,19 +43,23 @@
                                             data-stock="{{ $item->product->stock }}"
                                             {{ $isOutOfStock ? 'disabled' : '' }}
                                             style="cursor:pointer;accent-color:#4F46E5;transform:scale(1.2);">
-                                        @if ($isOutOfStock)
-                                            <span class="badge bg-danger ms-2" style="font-size:11px;padding:4px 8px;">Out of Stock</span>
-                                        @endif
                                     </div>
 
                                     <div class="cart-item-img">
                                         <img src="{{ asset('storage/products/' . $item->product->image[0]) }}"
-                                            alt="{{ $item->product->title }}" class="rounded">
+                                            alt="{{ $item->product->title }}" class="rounded cart-item-thumb">
                                     </div>
 
                                     <div class="cart-item-info">
-                                        <h6 class="stext-102 cl2 cart-item-brand">{{ $item->product->brand }}</h6>
-                                        <p class="stext-102 cl2 mb-1 cart-item-title">{{ $item->product->title }}</p>
+                                        <div class="d-flex align-items-start justify-content-between gap-2">
+                                            <div style="min-width:0;">
+                                                <h6 class="stext-102 cl2 cart-item-brand">{{ $item->product->brand }}</h6>
+                                                <p class="stext-102 cl2 mb-1 cart-item-title">{{ $item->product->title }}</p>
+                                            </div>
+                                            @if ($isOutOfStock)
+                                                <span class="badge bg-danger flex-shrink-0" style="font-size:11px;padding:4px 8px;">Out of Stock</span>
+                                            @endif
+                                        </div>
                                         <span class="mtext-107 cl2 cart-item-price">Rp {{ number_format($item->product->price, 0, ',', '.') }}</span>
                                         <p class="stext-102 cl2 mb-0 cart-item-variant">Variant: {{ $item->size ?? 'No Size' }}</p>
                                     </div>
@@ -375,11 +379,11 @@
     align-items: center;
   }
   .cart-item-checkbox { grid-area: check; display:flex; align-items:center; gap:8px; }
-  .cart-item-img { grid-area: img; width:96px; height:96px; flex-shrink:0; overflow:hidden; border-radius:10px; background:#F3F4F6; }
-  .cart-item-img img { width:100% !important; height:100% !important; object-fit:cover; display:block; border-radius:10px; }
+  .cart-item-img { grid-area: img; width:96px; aspect-ratio: 1 / 1; flex-shrink:0; overflow:hidden; border-radius:10px; background:#F3F4F6; }
+  .cart-item-img img, .cart-item-img .cart-item-thumb { width:100% !important; height:100% !important; max-width:none !important; object-fit:cover !important; object-position:center; display:block; border-radius:10px; }
   .cart-item-info { grid-area: info; min-width:0; }
   .cart-item-brand { font-weight:700; font-size:15px; margin:0 0 2px; }
-  .cart-item-title { line-height:1.4; }
+  .cart-item-title { line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .cart-item-price { font-size:15px; font-weight:700; }
   .cart-item-variant { font-size:12px; color:#6B7280; margin-top:4px; }
   .cart-item-actions { grid-area: actions; display:flex; align-items:center; gap:12px; }
