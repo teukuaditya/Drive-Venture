@@ -144,19 +144,8 @@
                 el.classList.remove('show-menu-mobile', 'show-header-cart');
             });
             // tutup chat widget jika terbuka
-            document.querySelectorAll('.drvn-cw__panel.is-open').forEach(function (el) {
-                el.classList.remove('is-open');
-                el.setAttribute('aria-hidden', 'true');
-            });
-            document.querySelectorAll('.drvn-cw__fab[aria-expanded="true"]').forEach(function (el) {
-                el.setAttribute('aria-expanded', 'false');
-            });
-            document.querySelectorAll('.drvn-acw__panel.is-open').forEach(function (el) {
-                el.classList.remove('is-open');
-                el.setAttribute('aria-hidden', 'true');
-            });
-            document.querySelectorAll('.drvn-acw__fab[aria-expanded="true"]').forEach(function (el) {
-                el.setAttribute('aria-expanded', 'false');
+            document.querySelectorAll('.drvn-cw.is-open .drvn-cw__close, .drvn-acw.is-open .drvn-acw__close').forEach(function (btn) {
+                btn.click();
             });
         }
         window.closeOpenMenus = closeOpenMenus;
