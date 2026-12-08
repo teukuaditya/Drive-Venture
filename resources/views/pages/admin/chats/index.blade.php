@@ -15,7 +15,7 @@
     <div class="row" id="chatLayout" data-chat-theme="dark">
         <div class="col-lg-4 mb-4">
             <div class="adm-table-card chat-list-card" style="height:100%;">
-                <div class="adm-table-card__header">
+                <div class="adm-table-card__header" style="border-bottom:none;padding-bottom:8px;">
                     <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-inbox"></i></span>Percakapan</h2>
                     <span class="adm-table-card__meta">{{ $conversations->count() }}</span>
                 </div>
@@ -169,11 +169,11 @@
 @push('styles')
 <style>
 .chat-panel { overflow:hidden; }
-.chat-list-search{position:relative;padding:12px 14px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;}
+.chat-list-search{position:relative;padding:12px 14px 10px;background:#FCFDFF;}
 .chat-list-search__icon{position:absolute;left:28px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:12px;pointer-events:none;}
 .chat-list-search__input{width:100%;height:38px;border:1px solid #DDE3EE;border-radius:999px;padding:0 14px 0 34px;font-size:12px;color:#334155;background:#F8FAFC;outline:none;transition:border-color .18s,box-shadow .18s;}
 .chat-list-search__input:focus{border-color:#818CF8;box-shadow:0 0 0 3px rgba(99,102,241,.12);background:#fff;}
-#chatLayout[data-chat-theme="dark"] .chat-list-search{background:#111827;border-bottom-color:#1F2937;}
+#chatLayout[data-chat-theme="dark"] .chat-list-search{background:#111827;}
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input{background:#0B1220;border-color:#334155;color:#E5E7EB;}
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input::placeholder{color:#94A3B8;}
 .chat-list__item.is-hidden{display:none !important;}
