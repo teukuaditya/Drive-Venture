@@ -14,7 +14,7 @@
 
     <div class="row" id="chatLayout" data-chat-theme="dark">
         <div class="col-lg-4 mb-4">
-            <div class="adm-table-card chat-list-card" style="height:100%;">
+            <div class="adm-table-card chat-list-card">
                 <div class="adm-table-card__header" style="border-bottom:none;padding-bottom:8px;">
                     <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-inbox"></i></span>Percakapan</h2>
                     <span class="adm-table-card__meta">{{ $conversations->count() }}</span>
@@ -177,7 +177,7 @@
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input{background:#0B1220;border-color:#334155;color:#E5E7EB;}
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input::placeholder{color:#94A3B8;}
 .chat-list__item.is-hidden{display:none !important;}
-.chat-list { max-height: 68vh; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-list { height: 52vh; min-height: 360px; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-list::-webkit-scrollbar { display:none; }
 .chat-list__item { display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid #EEF2F7; text-decoration:none !important; color:inherit; }
 .chat-list__item:hover { background:#F8FAFC; }
