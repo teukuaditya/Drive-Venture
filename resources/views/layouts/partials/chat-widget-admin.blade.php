@@ -100,7 +100,7 @@
 .drvn-acw__item-tick.is-read{color:#53bdeb;}
 .drvn-acw__item-badge{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#00a884;color:#111b21;font-size:10px;font-weight:700;line-height:18px;text-align:center;}
 .drvn-acw__chat{flex:1;display:flex;flex-direction:column;min-height:0;}
-.drvn-acw__messages{flex:1;overflow-y:auto;padding:14px;background-color:#0b141a;background-image:url("{{ asset('images/chat-bg-dark.svg') }}?v={{ file_exists(public_path('images/chat-bg-dark.svg')) ? filemtime(public_path('images/chat-bg-dark.svg')) : time() }}");background-size:360px 360px;scrollbar-width:none;}
+.drvn-acw__messages{flex:1;overflow-y:auto;padding:14px;background-color:#0b141a;background-image:url("{{ asset('images/chat-bg-dark.svg') }}?v={{ file_exists(public_path('images/chat-bg-dark.svg')) ? filemtime(public_path('images/chat-bg-dark.svg')) : time() }}");background-size:220px 220px;scrollbar-width:none;}
 .drvn-acw__messages::-webkit-scrollbar{display:none;}
 .drvn-acw__msg{display:flex;margin-bottom:10px;}
 .drvn-acw__msg.is-me{justify-content:flex-end;}

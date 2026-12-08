@@ -99,7 +99,7 @@
 .drvn-cw__icon-btn{width:32px;height:32px;border:none;border-radius:8px;background:#1f2937;color:#e5e7eb;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
 .drvn-cw__icon-btn:hover{background:#374151;}
 .drvn-cw__body{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--cw-bg);}
-.drvn-cw__messages{flex:1;overflow-y:auto;padding:14px;background-color:#0b141a;background-image:url("{{ asset('images/chat-bg-dark.svg') }}?v={{ file_exists(public_path('images/chat-bg-dark.svg')) ? filemtime(public_path('images/chat-bg-dark.svg')) : time() }}");background-size:360px 360px;scrollbar-width:none;-ms-overflow-style:none;}
+.drvn-cw__messages{flex:1;overflow-y:auto;padding:14px;background-color:#0b141a;background-image:url("{{ asset('images/chat-bg-dark.svg') }}?v={{ file_exists(public_path('images/chat-bg-dark.svg')) ? filemtime(public_path('images/chat-bg-dark.svg')) : time() }}");background-size:220px 220px;scrollbar-width:none;-ms-overflow-style:none;}
 .drvn-cw__messages::-webkit-scrollbar{display:none;}
 .drvn-cw__empty,.drvn-cw__guest{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#8696a0;background:#0b141a;}
 .drvn-cw__empty-icon{font-size:34px;margin-bottom:10px;line-height:1;}
