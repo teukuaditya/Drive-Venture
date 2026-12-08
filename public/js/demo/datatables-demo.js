@@ -8,11 +8,15 @@ $(document).ready(function () {
     if ($.fn.DataTable.isDataTable($t)) return;
     if ($t.data('server') === true || $t.data('server') === 'true') return;
 
+    var showInfo = $t.data('dtInfo') !== false && $t.data('dtInfo') !== 'false';
+    var showLength = $t.data('dtLength') !== false && $t.data('dtLength') !== 'false';
     $t.DataTable({
       order: [[0, 'desc']],
       pageLength: 10,
       lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, 'All']],
       autoWidth: false,
+      info: showInfo,
+      lengthChange: showLength,
       language: {
         search: 'Search',
         searchPlaceholder: 'Search records...',
