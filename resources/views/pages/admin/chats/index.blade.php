@@ -193,7 +193,7 @@
 .chat-list__badge { background:#EF4444; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; padding:0 6px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; }
 .chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .chat-theme-toggle:hover{background:#F3F4F6;}
-.chat-messages { height: 52vh; min-height: 360px; overflow-y:auto; padding:24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-messages { height: calc(52vh + 92px); min-height: 452px; overflow-y:auto; padding:24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-messages::-webkit-scrollbar { display:none; }
 .chat-date { display:flex; justify-content:center; margin:10px 0 16px; position:relative; }
 .chat-date span { background:rgba(255,255,255,.92); color:#54656f; font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
