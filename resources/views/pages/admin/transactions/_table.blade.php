@@ -56,9 +56,9 @@
                             <div class="adm-text-sm" style="margin-top:4px;">Resi: <span class="adm-num">{{ $transaction->shipping_resi }}</span></div>
                         @endif
                     </td>
-                    <td class="adm-nowrap">
-                        <div class="d-flex align-items-center" style="gap:6px;">
-                            <a href="{{ route('admin.transactions.show', $transaction) }}" class="btn btn-sm btn-outline-primary" title="Lihat detail transaksi">
+                    <td class="adm-nowrap" style="min-width:190px;">
+                        <div class="d-flex align-items-center flex-wrap" style="gap:6px;">
+                            <a href="{{ route('admin.transactions.show', $transaction) }}" class="btn btn-sm btn-outline-primary" title="Lihat detail transaksi" style="white-space:nowrap;">
                                 <i class="fas fa-eye"></i> Lihat
                             </a>
                             @php
@@ -77,7 +77,7 @@
                                     data-paid="{{ $transaction->isPaid() ? '1' : '0' }}"
                                     data-update-url="{{ route('admin.transactions.shipping.update', $transaction) }}"
                                     {{ !$canUpdateShipping ? 'disabled style=pointer-events:none;' : '' }}
-                                    @if($canUpdateShipping) title="{{ $updateReason }}" @endif>
+                                    @if($canUpdateShipping) title="{{ $updateReason }}" @endif style="white-space:nowrap;">
                                     <i class="fas fa-shipping-fast"></i> Update
                                 </button>
                             </span>
