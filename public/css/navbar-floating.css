@@ -154,6 +154,21 @@ body.page-home header.header-v4.scrolled .main-menu > li.active-menu > a {
     text-shadow: none !important;
 }
 
+/* Pastikan underline hover/active di home sama tebalnya dengan halaman lain */
+body.page-home header.header-v4 .main-menu > li > a::after {
+    height: 2px !important;
+    bottom: -4px !important;
+    background: var(--tu-accent) !important;
+    border-radius: 2px !important;
+}
+body.page-home header.header-v4 .main-menu > li:hover > a::after,
+body.page-home header.header-v4 .main-menu > li.active-menu > a::after,
+body.page-home header.header-v4.scrolled .main-menu > li:hover > a::after,
+body.page-home header.header-v4.scrolled .main-menu > li.active-menu > a::after {
+    width: 24px !important;
+    left: calc(50% - 12px) !important;
+}
+
 body.page-home header.header-v4 .icon-header-item:hover,
 body.page-home header.header-v4.scrolled .icon-header-item:hover,
 body.page-home header.header-v4 a:hover .icon-header-item,
