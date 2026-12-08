@@ -81,7 +81,7 @@ class AppServiceProvider extends ServiceProvider
                             'time_ago' => $time ? \Carbon\Carbon::parse($time)->diffForHumans() : 'baru saja',
                             'icon' => $isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'),
                             'icon_bg' => $isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'),
-                            'url' => route('admin.transactions.index'),
+                            'url' => route('admin.transactions.show', $nt),
                             'created_at' => $time ? \Carbon\Carbon::parse($time) : now(),
                         ];
                     });
