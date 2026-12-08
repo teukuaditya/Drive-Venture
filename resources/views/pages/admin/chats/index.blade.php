@@ -12,18 +12,19 @@
         </div>
     </div>
 
-    <div class="row" id="chatLayout" data-chat-theme="dark">
-        <div class="col-lg-4 mb-4">
-            <div class="adm-table-card chat-list-card chat-card-fixed">
-                <div class="adm-table-card__header" style="border-bottom:none;padding-bottom:8px;">
-                    <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-inbox"></i></span>Percakapan</h2>
-                    <span class="adm-table-card__meta">{{ $conversations->count() }}</span>
-                </div>
-                <div class="chat-list-search">
-                    <i class="fas fa-search chat-list-search__icon"></i>
-                    <input type="text" id="chatUserSearch" class="chat-list-search__input" placeholder="Cari nama user..." autocomplete="off">
-                </div>
-                <div class="chat-list" id="chatList">
+    <div id="chatLayout" data-chat-theme="dark">
+        <div class="adm-table-card chat-shell chat-card-fixed" id="chatCard" data-chat-theme="dark">
+            <div class="chat-split">
+                <aside class="chat-split__left">
+                    <div class="adm-table-card__header" style="border-bottom:none;padding-bottom:8px;">
+                        <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-inbox"></i></span>Percakapan</h2>
+                        <span class="adm-table-card__meta">{{ $conversations->count() }}</span>
+                    </div>
+                    <div class="chat-list-search">
+                        <i class="fas fa-search chat-list-search__icon"></i>
+                        <input type="text" id="chatUserSearch" class="chat-list-search__input" placeholder="Cari nama user..." autocomplete="off">
+                    </div>
+                    <div class="chat-list" id="chatList">
                     @forelse($conversations as $c)
                         <a href="{{ route('admin.chats.index', ['conversation' => $c->id]) }}"
                            data-conv-id="{{ $c->id }}"
@@ -57,21 +58,19 @@
                     @empty
                         <div class="p-4 text-center text-muted">Belum ada percakapan.</div>
                     @endforelse
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-8 mb-4">
-            <div class="adm-table-card chat-panel chat-card-fixed" id="chatCard" data-chat-theme="dark">
-                <div class="adm-table-card__header">
-                    <h2 class="adm-table-card__title">
-                        <span class="adm-table-card__title-icon"><i class="fas fa-user"></i></span>
-                        <span id="chatHeaderName">{{ $selected?->user?->name ?? 'Pilih percakapan' }}</span>
-                    </h2>
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <span class="adm-table-card__meta" id="chatHeaderEmail" @if(!$selected) style="display:none;" @endif>{{ $selected->user->email ?? '' }}</span>
                     </div>
-                </div>
+                </aside>
+
+                <section class="chat-split__right">
+                    <div class="adm-table-card__header chat-split__right-header">
+                        <h2 class="adm-table-card__title">
+                            <span class="adm-table-card__title-icon"><i class="fas fa-user"></i></span>
+                            <span id="chatHeaderName">{{ $selected?->user?->name ?? 'Pilih percakapan' }}</span>
+                        </h2>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="adm-table-card__meta" id="chatHeaderEmail" @if(!$selected) style="display:none;" @endif>{{ $selected->user->email ?? '' }}</span>
+                        </div>
+                    </div>
 
                 <div class="chat-messages" id="chatMessages">
                     @if($selected)
@@ -158,8 +157,8 @@
                             </div>
                         </div>
                     </div>
-                </div>
                 @endif
+                </section>
             </div>
         </div>
     </div>
@@ -177,6 +176,13 @@
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input{background:#0B1220;border-color:#334155;color:#E5E7EB;}
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input::placeholder{color:#94A3B8;}
 .chat-list__item.is-hidden{display:none !important;}
+.chat-shell{overflow:hidden;}
+.chat-split{display:flex;min-height:0;flex:1 1 auto;}
+.chat-split__left{width:320px;min-width:280px;border-right:1px solid #EEF2F7;display:flex;flex-direction:column;min-height:0;background:#fff;}
+.chat-split__right{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0;}
+.chat-split__right-header{border-bottom:1px solid #EEF2F7;}
+#chatLayout[data-chat-theme="dark"] .chat-split__left{background:#111827;border-right-color:#1F2937;}
+#chatLayout[data-chat-theme="dark"] .chat-split__right-header{border-bottom-color:#1F2937;}
 .chat-card-fixed{height: calc(52vh + 170px); min-height: 560px; display:flex; flex-direction:column;}
 .chat-card-fixed .chat-form{margin-top:auto;}
 .chat-list { flex:1 1 0; min-height:0; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
@@ -279,7 +285,7 @@
 .chat-preview { position:relative; display:inline-block; margin-bottom:12px; }
 .chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
 .chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
-@media (max-width: 991.98px) { .chat-card-fixed{height:auto; min-height:0;} .chat-list,.chat-messages { max-height: 45vh; height:45vh; min-height:280px; flex:none; } }
+@media (max-width: 991.98px) { .chat-card-fixed{height:auto; min-height:0;} .chat-split{flex-direction:column;height:auto;} .chat-split__left{width:100%;min-width:0;border-right:none;border-bottom:1px solid #EEF2F7;} .chat-list,.chat-messages { max-height: 45vh; height:45vh; min-height:280px; flex:none; } }
 </style>
 @endpush
 
