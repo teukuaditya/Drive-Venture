@@ -117,10 +117,12 @@
 .drvn-cw__bubble.is-image-only .drvn-cw__meta{padding:2px 4px 0;}
 .drvn-cw__bubble.has-image{background:transparent !important;box-shadow:none !important;padding:0;overflow:hidden;border-radius:14px;}
 .drvn-cw__bubble.has-image .drvn-cw__img{width:100%;max-height:260px;border-radius:14px 14px 0 0;display:block;margin-bottom:0;}
-.drvn-cw__bubble.has-image .drvn-cw__text{padding:10px 12px 0;margin:0;}
-.drvn-cw__bubble.has-image .drvn-cw__meta{padding:6px 12px 10px;margin-top:0;}
+.drvn-cw__bubble.has-image .drvn-cw__text{padding:7px 10px 0;margin:0;font-size:13px;line-height:1.45;}
+.drvn-cw__bubble.has-image .drvn-cw__meta{padding:2px 10px 6px;margin-top:0;font-size:10px;}
 .drvn-cw__msg.is-me .drvn-cw__bubble.has-image .drvn-cw__text,.drvn-cw__msg.is-me .drvn-cw__bubble.has-image .drvn-cw__meta{background:#005c4b;color:#e9edef;}
+.drvn-cw__msg.is-me .drvn-cw__bubble.has-image .drvn-cw__meta{color:#86bbaf;}
 .drvn-cw__msg.is-admin .drvn-cw__bubble.has-image .drvn-cw__text,.drvn-cw__msg.is-admin .drvn-cw__bubble.has-image .drvn-cw__meta{background:#202c33;color:#e9edef;}
+.drvn-cw__msg.is-admin .drvn-cw__bubble.has-image .drvn-cw__meta{color:#8696a0;}
 .drvn-cw__text{white-space:pre-wrap;}
 .drvn-cw__img{display:block;max-width:220px;width:100%;border-radius:10px;margin-bottom:6px;}
 .drvn-cw__product{display:flex;gap:8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:inherit;margin-bottom:6px;}
