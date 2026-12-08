@@ -14,11 +14,11 @@
         </div>
 
         <!-- Top Header & Filters Bar -->
-        <div class="flex-w flex-sb-m p-b-40 flex-column flex-md-row gap-3 m-b-10">
+        <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-md-between gap-3 p-b-40 m-b-10 product-filter-bar">
 
             <!-- Tombol Filter Kategori -->
             @php($activeCategory = is_string(request('category')) ? trim(request('category')) : '')
-            <div class="flex-w flex-l-m filter-tope-group m-tb-10" id="categoryFilterGroup" role="tablist" aria-label="Filter produk">
+            <div class="flex-w flex-l-m filter-tope-group m-tb-10 flex-grow-1" id="categoryFilterGroup" role="tablist" aria-label="Filter produk" style="min-width:0;">
                 <button class="stext-106 cl6 trans-04 m-r-32 m-tb-5 home-filter-btn {{ $activeCategory === '' ? 'how-active1' : '' }}"
                         data-filter="*" data-category="" role="tab" aria-selected="{{ $activeCategory === '' ? 'true' : 'false' }}">
                     All Products
@@ -33,7 +33,7 @@
             </div>
 
             <!-- In-Place Search Box -->
-            <div class="flex-w flex-c-m m-tb-10 position-relative">
+            <div class="flex-w flex-c-m m-tb-10 position-relative flex-shrink-0 ms-md-auto product-search-wrap">
                 <form action="{{ route('user.products.index') }}" method="GET" class="flex-w m-tb-4 position-relative" id="productSearchForm">
                     <div class="position-relative d-flex align-items-center">
                         <input
@@ -44,7 +44,7 @@
                             placeholder="Cari produk..."
                             value="{{ $query ?? '' }}"
                             autocomplete="off"
-                            style="border-radius: 999px; height: 44px; width: 280px; transition: all 0.25s ease;">
+                            style="border-radius: 999px; height: 44px; width: min(280px, calc(100vw - 170px)); transition: all 0.25s ease;">
 
                         <button type="button"
                                 id="btnClearSearch"
