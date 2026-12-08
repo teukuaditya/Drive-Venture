@@ -578,7 +578,7 @@
                     var titleColor = isSettlement ? '#059669' : '#4F46E5';
                     var iconName = isSettlement ? 'lucide:badge-check' : 'lucide:shopping-bag';
                     var iconBg = isSettlement ? 'rgba(16,185,129,0.12)' : 'rgba(99,102,241,0.12)';
-                    var badgeText = isSettlement ? 'Settlement' : 'Pending Payment';
+                    var badgeText = isSettlement ? 'Berhasil' : 'Pending Payment';
                     var badgeBg = isSettlement ? '#DCFCE7' : '#FEF3C7';
                     var badgeColor = isSettlement ? '#15803D' : '#B45309';
 
@@ -608,7 +608,7 @@
                         '</div>' +
                         '<div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top border-slate-100">' +
                             '<span class="text-slate-400 font-mono-code" style="font-size: 0.68rem;">Real-time Telemetry</span>' +
-                            '<a href="{{ route("admin.transactions.index") }}" class="btn btn-sm py-1 px-3 rounded-lg font-jakarta font-weight-bold text-decoration-none smooth-all" style="background: ' + (isSettlement ? '#10B981' : '#6366F1') + '; color: #fff; font-size: 0.75rem; border-radius: 8px;">' +
+                            '<a href="' + (tx.url || '{{ route("admin.transactions.index") }}') + '" class="btn btn-sm py-1 px-3 rounded-lg font-jakarta font-weight-bold text-decoration-none smooth-all" style="background: ' + (isSettlement ? '#10B981' : '#6366F1') + '; color: #fff; font-size: 0.75rem; border-radius: 8px;">' +
                                 'Lihat Transaksi &rarr;' +
                             '</a>' +
                         '</div>';

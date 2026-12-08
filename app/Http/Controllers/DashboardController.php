@@ -77,7 +77,7 @@ class DashboardController extends Controller
                     'customer_name' => $t->customer_name,
                     'status' => $t->transaction_status ?? 'pending',
                     'amount_formatted' => 'Rp '.number_format($t->gross_amount, 0, ',', '.'),
-                    'url' => route('admin.transactions.index'),
+                    'url' => route('admin.transactions.show', $t),
                 ];
             });
 
@@ -261,7 +261,7 @@ class DashboardController extends Controller
                 'title' => $isPaid ? 'Pembayaran Terverifikasi #'.$rt->order_id : 'Pesanan Baru Masuk #'.$rt->order_id,
                 'details' => 'Rp '.number_format($rt->gross_amount, 0, ',', '.').' • Pelanggan: '.$rt->customer_name.' • '.($rt->courier ?? 'JNE').' '.($rt->courier_service ?? 'REG'),
                 'time_ago' => $ts ? $ts->diffForHumans() : 'baru saja',
-                'badge' => $isPaid ? 'Settlement' : 'New Order',
+                'badge' => $isPaid ? 'Berhasil' : 'New Order',
                 'badge_color' => $isPaid ? '#059669' : '#4F46E5',
                 'badge_bg' => $isPaid ? 'rgba(16, 185, 129, 0.12)' : 'rgba(99, 102, 241, 0.12)',
                 'icon' => $isPaid ? 'lucide:check' : 'lucide:shopping-bag',
@@ -322,7 +322,7 @@ class DashboardController extends Controller
                 $isPaid = $nt->transaction_status === 'settlement';
                 $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
                 $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
-                $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
+                $statusLabel = $isPaid ? 'Berhasil' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
 
                 return [
                     'id' => $nt->id,
@@ -333,7 +333,7 @@ class DashboardController extends Controller
                     'time_ago' => $time ? Carbon::parse($time)->diffForHumans() : 'baru saja',
                     'icon' => $isPaid ? 'lucide:check-circle-2' : ($isPending ? 'lucide:clock-3' : 'lucide:shopping-bag'),
                     'icon_bg' => $isPaid ? '#6366F1' : ($isPending ? '#F59E0B' : '#10B981'),
-                    'url' => route('admin.transactions.index'),
+                    'url' => route('admin.transactions.show', $nt),
                     'created_at' => $time ? Carbon::parse($time) : now(),
                 ];
             });
@@ -388,6 +388,7 @@ class DashboardController extends Controller
             'payment_type' => $latestTx->payment_type ?? 'online',
             'courier' => trim(($latestTx->courier ?? '').' '.($latestTx->courier_service ?? '')),
             'created_at' => $latestTx->created_at ? $latestTx->created_at->diffForHumans() : 'baru saja',
+            'url' => route('admin.transactions.show', $latestTx),
         ] : null;
         $totalTransactionsCount = Transaction::count();
 

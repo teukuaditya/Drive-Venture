@@ -72,7 +72,7 @@ class AppServiceProvider extends ServiceProvider
                         $isPaid = $nt->transaction_status === 'settlement';
                         $isPending = $nt->transaction_status === 'pending' || $nt->transaction_status === null;
                         $time = $nt->updated_at ?? $nt->transaction_time ?? $nt->created_at;
-                        $statusLabel = $isPaid ? 'Settlement' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
+                        $statusLabel = $isPaid ? 'Berhasil' : ($isPending ? 'Pending' : ucfirst((string) $nt->transaction_status));
 
                         return [
                             'token' => 'tx:'.$nt->id.':'.($nt->transaction_status ?? 'pending'),
