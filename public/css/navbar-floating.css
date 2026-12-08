@@ -156,7 +156,7 @@ body.page-home header.header-v4.scrolled .main-menu > li.active-menu > a {
 
 /* Pastikan underline hover/active di home sama tebalnya dengan halaman lain */
 body.page-home header.header-v4 .main-menu > li > a::after {
-    height: 1px !important;
+    height: 2px !important;
     bottom: -4px !important;
     background: var(--tu-accent) !important;
     border-radius: 2px !important;

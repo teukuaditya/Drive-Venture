@@ -458,7 +458,7 @@ body.page-home .section-slide {
     left: 50%;
     bottom: -4px;
     width: 0;
-    height: 1px;
+    height: 2px;
     border-radius: 2px;
     background: var(--tu-accent);
     transition: width .25s ease, left .25s ease;
