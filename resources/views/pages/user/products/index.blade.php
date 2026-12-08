@@ -34,8 +34,8 @@
 
             <!-- In-Place Search Box -->
             <div class="flex-w flex-c-m m-tb-10 position-relative flex-shrink-0 ms-md-auto product-search-wrap">
-                <form action="{{ route('user.products.index') }}" method="GET" class="flex-w m-tb-4 position-relative" id="productSearchForm">
-                    <div class="position-relative d-flex align-items-center">
+                <form action="{{ route('user.products.index') }}" method="GET" class="d-flex align-items-center flex-nowrap m-tb-4 position-relative" id="productSearchForm">
+                    <div class="position-relative d-flex align-items-center" style="min-width:0;">
                         <input
                             class="plh3 stext-106 cl6 size-105 bor4 p-l-20 p-r-40"
                             type="text"
@@ -44,7 +44,7 @@
                             placeholder="Cari produk..."
                             value="{{ $query ?? '' }}"
                             autocomplete="off"
-                            style="border-radius: 999px; height: 44px; width: min(280px, calc(100vw - 170px)); transition: all 0.25s ease;">
+                            style="border-radius: 999px; height: 44px; width: min(280px, calc(100vw - 170px)); min-width: 0; transition: all 0.25s ease;">
 
                         <button type="button"
                                 id="btnClearSearch"
@@ -55,10 +55,10 @@
                         </button>
                     </div>
 
-                    <button class="flex-c-m stext-106 cl0 size-105 bor4 trans-04 m-l-8"
+                    <button class="flex-c-m stext-106 cl0 size-105 bor4 trans-04 m-l-8 flex-shrink-0"
                             type="submit"
                             id="btnSearchSubmit"
-                            style="border-radius: 999px; height: 44px; padding: 0 20px; background-color: #111827; color: #FFFFFF; font-weight: 600; border: none; box-shadow: 0 4px 14px rgba(17,24,39,0.18);">
+                            style="border-radius: 999px; height: 44px; padding: 0 20px; background-color: #111827; color: #FFFFFF; font-weight: 600; border: none; box-shadow: 0 4px 14px rgba(17,24,39,0.18); white-space: nowrap;">
                         <i class="icon-search cl0 m-r-6 fs-15 zmdi zmdi-search"></i>
                         Cari
                     </button>
