@@ -44,7 +44,6 @@
                             </select>
                         </div>
                         <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
-                            <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
                             <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="usersFilterReset">Reset</a>
                         </div>
                     </div>
@@ -127,9 +126,20 @@
         if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadUsers(a.href,true); });
         var filterForm = document.getElementById('usersFilterForm');
         if (filterForm) {
-            filterForm.addEventListener('submit', function(e){ e.preventDefault(); loadUsers(filterForm.action + '?' + new URLSearchParams(new FormData(filterForm)).toString(), true); });
+            var filterTimer;
+            var triggerFilter = function(push){
+                clearTimeout(filterTimer);
+                filterTimer = setTimeout(function(){
+                    loadUsers(filterForm.action + '?' + new URLSearchParams(new FormData(filterForm)).toString(), push !== false);
+                }, 350);
+            };
+            filterForm.addEventListener('submit', function(e){ e.preventDefault(); triggerFilter(true); });
+            filterForm.querySelectorAll('input, select, textarea').forEach(function(el){
+                el.addEventListener('input', function(){ triggerFilter(true); });
+                el.addEventListener('change', function(){ triggerFilter(true); });
+            });
             var reset = document.getElementById('usersFilterReset');
-            if (reset) reset.addEventListener('click', function(e){ e.preventDefault(); filterForm.reset(); loadUsers(filterForm.action, true); });
+            if (reset) reset.addEventListener('click', function(e){ e.preventDefault(); filterForm.reset(); clearTimeout(filterTimer); loadUsers(filterForm.action, true); });
         }
         window.addEventListener('popstate', function(e){ if (e.state && e.state.usersUrl) loadUsers(e.state.usersUrl, false); });
 

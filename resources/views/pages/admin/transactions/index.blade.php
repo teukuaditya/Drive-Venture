@@ -57,7 +57,6 @@
                             </select>
                         </div>
                         <div class="col-md-2 mb-2 d-flex" style="gap:6px;">
-                            <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
                             <a href="{{ route('admin.transactions.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="txFilterReset">Reset</a>
                         </div>
                     </div>
@@ -209,17 +208,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var filterForm = document.getElementById('transactionsFilterForm');
     if (filterForm) {
-        filterForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var params = new URLSearchParams(new FormData(filterForm));
-            var url = filterForm.action + '?' + params.toString();
-            loadTransactionsPage(url, true);
+        var filterTimer;
+        var triggerFilter = function (push) {
+            clearTimeout(filterTimer);
+            filterTimer = setTimeout(function () {
+                var params = new URLSearchParams(new FormData(filterForm));
+                loadTransactionsPage(filterForm.action + '?' + params.toString(), push !== false);
+            }, 350);
+        };
+        filterForm.addEventListener('submit', function (e) { e.preventDefault(); triggerFilter(true); });
+        filterForm.querySelectorAll('input, select, textarea').forEach(function (el) {
+            el.addEventListener('input', function () { triggerFilter(true); });
+            el.addEventListener('change', function () { triggerFilter(true); });
         });
         var resetBtn = document.getElementById('txFilterReset');
         if (resetBtn) {
             resetBtn.addEventListener('click', function (e) {
                 e.preventDefault();
                 filterForm.reset();
+                clearTimeout(filterTimer);
                 loadTransactionsPage(filterForm.action, true);
             });
         }
