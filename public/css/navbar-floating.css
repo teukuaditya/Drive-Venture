@@ -143,6 +143,9 @@ body.page-home header.header-v4 .nav-greeting {
 
 /* Hover/active harus tetap sama seperti halaman lain.
    Rule ini perlu specificity >= base home (0,3,3) dan scrolled home (0,4,3). */
+body.page-home header.header-v4 .main-menu > li > a {
+    transition: color .18s ease !important;
+}
 body.page-home header.header-v4 .main-menu > li > a:hover,
 body.page-home header.header-v4 .main-menu > li.active-menu > a,
 body.page-home header.header-v4.scrolled .main-menu > li > a:hover,
