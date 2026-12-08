@@ -29,7 +29,7 @@
                             <input type="text" id="cartsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Nama user / email / produk">
                         </div>
                         <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
-                            <button type="submit" class="btn btn-sm btn-dark flex-fill">Filter</button>
+                            <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
                             <a href="{{ route('admin.carts.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="cartsFilterReset">Reset</a>
                         </div>
                     </div>

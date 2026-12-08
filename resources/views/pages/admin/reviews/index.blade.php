@@ -56,7 +56,7 @@
                     </select>
                 </div>
                 <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
-                    <button type="submit" class="btn btn-sm btn-dark flex-fill">Filter</button>
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill">Filter</button>
                     <a href="{{ route('admin.reviews.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="reviewsFilterReset">Reset</a>
                 </div>
             </div>
