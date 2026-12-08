@@ -112,6 +112,9 @@
 .drvn-cw__bubble{max-width:82%;padding:9px 11px;border-radius:14px;font-size:13px;line-height:1.45;box-shadow:0 1px 2px rgba(0,0,0,.2);word-wrap:break-word;}
 .drvn-cw__msg.is-me .drvn-cw__bubble{background:#005c4b;color:#e9edef;border-bottom-right-radius:4px;}
 .drvn-cw__msg.is-admin .drvn-cw__bubble{background:#202c33;color:#e9edef;border-bottom-left-radius:4px;}
+.drvn-cw__bubble.is-image-only{background:transparent !important;box-shadow:none !important;padding:0;}
+.drvn-cw__bubble.is-image-only .drvn-cw__img{border-radius:14px;}
+.drvn-cw__bubble.is-image-only .drvn-cw__meta{padding:2px 4px 0;}
 .drvn-cw__text{white-space:pre-wrap;}
 .drvn-cw__img{display:block;max-width:220px;width:100%;border-radius:10px;margin-bottom:6px;}
 .drvn-cw__product{display:flex;gap:8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:inherit;margin-bottom:6px;}
@@ -241,7 +244,8 @@
     var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank"><img src="'+esc(m.image_url)+'" alt="Image" class="drvn-cw__img"></a>' : '';
     var body = m.body ? '<div class="drvn-cw__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
     var ticks = m.is_mine ? '<span class="drvn-cw__ticks '+(m.is_read?'is-read':'')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
-    wrap.innerHTML = '<div class="drvn-cw__bubble">'+product+img+body+'<div class="drvn-cw__meta">'+esc(m.created_at || '')+' '+ticks+'</div></div>';
+    var imageOnly = !!(m.image_url && !m.body && !m.product);
+    wrap.innerHTML = '<div class="drvn-cw__bubble'+(imageOnly?' is-image-only':'')+'">'+product+img+body+'<div class="drvn-cw__meta">'+esc(m.created_at || '')+' '+ticks+'</div></div>';
     messagesEl.appendChild(wrap);
     lastId = Math.max(lastId, parseInt(m.id,10)||0);
   }
