@@ -177,7 +177,7 @@
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input{background:#0B1220;border-color:#334155;color:#E5E7EB;}
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input::placeholder{color:#94A3B8;}
 .chat-list__item.is-hidden{display:none !important;}
-.chat-list { flex:1 1 0; min-height:0; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-list { flex:1 1 auto; min-height:52vh; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-list::-webkit-scrollbar { display:none; }
 .chat-list__item { display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid #EEF2F7; text-decoration:none !important; color:inherit; }
 .chat-list__item:hover { background:#F8FAFC; }
@@ -193,7 +193,7 @@
 .chat-list__badge { background:#EF4444; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; padding:0 6px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; }
 .chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .chat-theme-toggle:hover{background:#F3F4F6;}
-.chat-messages { flex:1 1 0; min-height:0; overflow-y:auto; padding:24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-messages { flex:1 1 auto; min-height:52vh; overflow-y:auto; padding:24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-messages::-webkit-scrollbar { display:none; }
 .chat-date { display:flex; justify-content:center; margin:10px 0 16px; position:relative; }
 .chat-date span { background:rgba(255,255,255,.92); color:#54656f; font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
