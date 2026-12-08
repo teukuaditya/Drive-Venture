@@ -14,7 +14,7 @@
 
     <div class="row" id="chatLayout" data-chat-theme="dark">
         <div class="col-lg-4 mb-4">
-            <div class="adm-table-card chat-list-card">
+            <div class="adm-table-card chat-list-card chat-card-fixed">
                 <div class="adm-table-card__header" style="border-bottom:none;padding-bottom:8px;">
                     <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-inbox"></i></span>Percakapan</h2>
                     <span class="adm-table-card__meta">{{ $conversations->count() }}</span>
@@ -62,7 +62,7 @@
         </div>
 
         <div class="col-lg-8 mb-4">
-            <div class="adm-table-card chat-panel" id="chatCard" data-chat-theme="dark">
+            <div class="adm-table-card chat-panel chat-card-fixed" id="chatCard" data-chat-theme="dark">
                 <div class="adm-table-card__header">
                     <h2 class="adm-table-card__title">
                         <span class="adm-table-card__title-icon"><i class="fas fa-user"></i></span>
@@ -177,7 +177,9 @@
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input{background:#0B1220;border-color:#334155;color:#E5E7EB;}
 #chatLayout[data-chat-theme="dark"] .chat-list-search__input::placeholder{color:#94A3B8;}
 .chat-list__item.is-hidden{display:none !important;}
-.chat-list { height: calc(52vh + 92px); min-height: 452px; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-card-fixed{height: calc(52vh + 170px); min-height: 560px; display:flex; flex-direction:column;}
+.chat-card-fixed .chat-form{margin-top:auto;}
+.chat-list { flex:1 1 0; min-height:0; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-list::-webkit-scrollbar { display:none; }
 .chat-list__item { display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid #EEF2F7; text-decoration:none !important; color:inherit; }
 .chat-list__item:hover { background:#F8FAFC; }
@@ -193,7 +195,7 @@
 .chat-list__badge { background:#EF4444; color:#fff; font-size:11px; font-weight:700; min-width:20px; height:20px; padding:0 6px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; }
 .chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .chat-theme-toggle:hover{background:#F3F4F6;}
-.chat-messages { height: calc(52vh + 92px); min-height: 452px; overflow-y:auto; padding:24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-messages { flex:1 1 0; min-height:0; overflow-y:auto; padding:24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-messages::-webkit-scrollbar { display:none; }
 .chat-date { display:flex; justify-content:center; margin:10px 0 16px; position:relative; }
 .chat-date span { background:rgba(255,255,255,.92); color:#54656f; font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
@@ -277,7 +279,7 @@
 .chat-preview { position:relative; display:inline-block; margin-bottom:12px; }
 .chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
 .chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
-@media (max-width: 991.98px) { .chat-list,.chat-messages { max-height: 45vh; height:45vh; } }
+@media (max-width: 991.98px) { .chat-card-fixed{height:auto; min-height:0;} .chat-list,.chat-messages { max-height: 45vh; height:45vh; min-height:280px; flex:none; } }
 </style>
 @endpush
 
