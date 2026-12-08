@@ -70,8 +70,11 @@
         </tbody>
     </table>
 </div>
-@if($carts->hasPages())
-    <div class="p-3 border-top d-flex justify-content-end">
-        {{ $carts->links() }}
+<div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap:10px;">
+    <div class="small text-muted">
+        Showing {{ $carts->firstItem() ?? 0 }} to {{ $carts->lastItem() ?? 0 }} of {{ $carts->total() }} entries
     </div>
-@endif
+    @if($carts->hasPages())
+        <div>{{ $carts->links() }}</div>
+    @endif
+</div>

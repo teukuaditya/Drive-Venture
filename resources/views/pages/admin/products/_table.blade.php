@@ -97,8 +97,11 @@
         </tbody>
     </table>
 </div>
-@if($products->hasPages())
-    <div class="p-3 border-top d-flex justify-content-end">
-        {{ $products->links() }}
+<div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap:10px;">
+    <div class="small text-muted">
+        Showing {{ $products->firstItem() ?? 0 }} to {{ $products->lastItem() ?? 0 }} of {{ $products->total() }} entries
     </div>
-@endif
+    @if($products->hasPages())
+        <div>{{ $products->links() }}</div>
+    @endif
+</div>

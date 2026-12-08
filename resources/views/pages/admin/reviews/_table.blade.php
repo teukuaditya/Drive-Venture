@@ -78,8 +78,11 @@
         </tbody>
     </table>
 </div>
-@if($reviews->hasPages())
-    <div class="p-3 border-top d-flex justify-content-end">
-        {{ $reviews->links() }}
+<div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap:10px;">
+    <div class="small text-muted">
+        Showing {{ $reviews->firstItem() ?? 0 }} to {{ $reviews->lastItem() ?? 0 }} of {{ $reviews->total() }} entries
     </div>
-@endif
+    @if($reviews->hasPages())
+        <div>{{ $reviews->links() }}</div>
+    @endif
+</div>

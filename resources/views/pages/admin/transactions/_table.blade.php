@@ -98,8 +98,11 @@
         </tbody>
     </table>
 </div>
-@if($transactions->hasPages())
-    <div class="p-3 border-top d-flex justify-content-end">
-        {{ $transactions->links() }}
+<div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap:10px;">
+    <div class="small text-muted">
+        Showing {{ $transactions->firstItem() ?? 0 }} to {{ $transactions->lastItem() ?? 0 }} of {{ $transactions->total() }} entries
     </div>
-@endif
+    @if($transactions->hasPages())
+        <div>{{ $transactions->links() }}</div>
+    @endif
+</div>

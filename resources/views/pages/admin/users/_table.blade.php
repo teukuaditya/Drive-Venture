@@ -82,8 +82,11 @@
         </tbody>
     </table>
 </div>
-@if($users->hasPages())
-    <div class="p-3 border-top d-flex justify-content-end">
-        {{ $users->links() }}
+<div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap:10px;">
+    <div class="small text-muted">
+        Showing {{ $users->firstItem() ?? 0 }} to {{ $users->lastItem() ?? 0 }} of {{ $users->total() }} entries
     </div>
-@endif
+    @if($users->hasPages())
+        <div>{{ $users->links() }}</div>
+    @endif
+</div>
