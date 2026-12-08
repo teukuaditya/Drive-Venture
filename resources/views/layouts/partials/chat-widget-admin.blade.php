@@ -111,6 +111,12 @@
 .drvn-acw__bubble.is-image-only{background:transparent !important;box-shadow:none !important;padding:0;}
 .drvn-acw__bubble.is-image-only .drvn-acw__img{border-radius:14px;}
 .drvn-acw__bubble.is-image-only .drvn-acw__meta{padding:2px 4px 0;}
+.drvn-acw__bubble.has-image{background:transparent !important;box-shadow:none !important;padding:0;overflow:hidden;border-radius:14px;}
+.drvn-acw__bubble.has-image .drvn-acw__img{width:100%;max-height:260px;border-radius:14px 14px 0 0;display:block;margin-bottom:0;}
+.drvn-acw__bubble.has-image .drvn-acw__text{padding:10px 12px 0;margin:0;}
+.drvn-acw__bubble.has-image .drvn-acw__meta{padding:6px 12px 10px;margin-top:0;}
+.drvn-acw__msg.is-me .drvn-acw__bubble.has-image .drvn-acw__text,.drvn-acw__msg.is-me .drvn-acw__bubble.has-image .drvn-acw__meta{background:#005c4b;color:#e9edef;}
+.drvn-acw__msg.is-user .drvn-acw__bubble.has-image .drvn-acw__text,.drvn-acw__msg.is-user .drvn-acw__bubble.has-image .drvn-acw__meta{background:#202c33;color:#e9edef;}
 .drvn-acw__text{white-space:pre-wrap;}
 .drvn-acw__img{display:block;max-width:220px;width:100%;border-radius:10px;margin-bottom:6px;}
 .drvn-acw__product{display:flex;gap:8px;padding:8px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:inherit;margin-bottom:6px;}
@@ -202,7 +208,8 @@
     var body=m.body?'<div class="drvn-acw__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>':'';
     var ticks=m.is_mine?'<span class="drvn-acw__ticks '+(m.is_read?'is-read':'')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'';
     var imageOnly = !!(m.image_url && !m.body && !m.product);
-    wrap.innerHTML='<div class="drvn-acw__bubble'+(imageOnly?' is-image-only':'')+'">'+product+img+body+'<div class="drvn-acw__meta">'+esc(m.sender_name)+' · '+esc(m.created_at||'')+' '+ticks+'</div></div>';
+    var hasImage = !!(m.image_url && !imageOnly);
+    wrap.innerHTML='<div class="drvn-acw__bubble'+(imageOnly?' is-image-only':(hasImage?' has-image':''))+'">'+product+img+body+'<div class="drvn-acw__meta">'+esc(m.sender_name)+' · '+esc(m.created_at||'')+' '+ticks+'</div></div>';
     msgsEl.appendChild(wrap); lastId=Math.max(lastId, parseInt(m.id,10)||0);
   }
   function showList(){chatEl.style.display='none';listEl.style.display='';backBtn.style.display='none';titleEl.textContent='Chat Pelanggan';subEl.textContent='Admin inbox';currentId=null;clearInterval(pollTimer);}

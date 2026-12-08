@@ -93,7 +93,7 @@
                                 <div class="chat-date" data-date="{{ $dateKey }}"><span>{{ $dateLabel }}</span></div>
                             @endif
                             <div class="chat-msg {{ $m->is_admin ? 'is-me' : 'is-user' }}" data-id="{{ $m->id }}" data-date="{{ $dateKey }}" data-created-at="{{ $m->created_at?->toIso8601String() }}">
-                                <div class="chat-msg__bubble {{ $m->image_path && !$m->body && !$m->product ? 'is-image-only' : '' }}">
+                                <div class="chat-msg__bubble {{ $m->image_path && !$m->body && !$m->product ? 'is-image-only' : ($m->image_path ? 'has-image' : '') }}">
                                     @if($m->product)
                                         <x-chat.product-card :product="$m->product" />
                                     @endif
@@ -255,6 +255,24 @@
 .chat-msg__bubble.is-image-only .chat-msg__image{max-height:320px;border-radius:14px;}
 .chat-msg__bubble.is-image-only .chat-msg__meta{padding:2px 4px 0;}
 #chatLayout[data-chat-theme="dark"] .chat-msg__bubble.is-image-only .chat-msg__meta{color:#d1d7db;}
+/* image + text: background only under text/meta */
+.chat-msg__bubble.has-image{background:transparent !important;border:none !important;box-shadow:none !important;padding:0;overflow:hidden;border-radius:14px;}
+.chat-msg__bubble.has-image .chat-msg__image-link{margin-bottom:0;display:block;}
+.chat-msg__bubble.has-image .chat-msg__image{width:100%;max-height:320px;border-radius:14px 14px 0 0;display:block;}
+.chat-msg__bubble.has-image .chat-msg__text{padding:10px 12px 0;margin:0;}
+.chat-msg__bubble.has-image .chat-msg__meta{padding:6px 12px 10px;margin-top:0;}
+.chat-msg.is-user .chat-msg__bubble.has-image .chat-msg__text,
+.chat-msg.is-user .chat-msg__bubble.has-image .chat-msg__meta{background:#fff;color:#111827;}
+.chat-msg.is-user .chat-msg__bubble.has-image .chat-msg__text{border-left:1px solid #E5E7EB;border-right:1px solid #E5E7EB;}
+.chat-msg.is-user .chat-msg__bubble.has-image .chat-msg__meta{border-left:1px solid #E5E7EB;border-right:1px solid #E5E7EB;border-bottom:1px solid #E5E7EB;border-radius:0 0 14px 14px;}
+.chat-msg.is-me .chat-msg__bubble.has-image .chat-msg__text,
+.chat-msg.is-me .chat-msg__bubble.has-image .chat-msg__meta{background:#111827;color:#fff;}
+.chat-msg.is-me .chat-msg__bubble.has-image .chat-msg__meta{border-radius:0 0 14px 14px;color:rgba(255,255,255,.72);}
+#chatLayout[data-chat-theme="dark"] .chat-msg.is-me .chat-msg__bubble.has-image .chat-msg__text,
+#chatLayout[data-chat-theme="dark"] .chat-msg.is-me .chat-msg__bubble.has-image .chat-msg__meta{background:#005c4b;color:#e9edef;}
+#chatLayout[data-chat-theme="dark"] .chat-msg.is-user .chat-msg__bubble.has-image .chat-msg__text,
+#chatLayout[data-chat-theme="dark"] .chat-msg.is-user .chat-msg__bubble.has-image .chat-msg__meta{background:#202c33;color:#e9edef;border-color:#202c33;}
+#chatLayout[data-chat-theme="dark"] .chat-msg.is-me .chat-msg__bubble.has-image .chat-msg__meta{color:#86bbaf;}
 .chat-product{display:flex;gap:10px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #e5e7eb;text-decoration:none;color:#111827;margin-bottom:8px;}
 .chat-msg.is-me .chat-product{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12);color:#e9edef;}
 .chat-product__img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#e5e7eb;flex:0 0 64px;}
@@ -350,7 +368,8 @@
         var body = m.body ? '<div class="chat-msg__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
         var ticks = m.is_mine ? '<span class="chat-ticks '+(m.is_read?'is-read':'')+'" aria-label="'+(m.is_read?'Dibaca':'Terkirim')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '';
         var imageOnly = !!(m.image_url && !m.body && !m.product);
-        wrap.innerHTML = '<div class="chat-msg__bubble'+(imageOnly?' is-image-only':'')+'">'+product+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+' '+ticks+'</div></div>';
+        var hasImage = !!(m.image_url && !imageOnly);
+        wrap.innerHTML = '<div class="chat-msg__bubble'+(imageOnly?' is-image-only':(hasImage?' has-image':''))+'">'+product+img+body+'<div class="chat-msg__meta">'+esc(m.sender_name)+' · '+esc(m.created_at || '')+' '+ticks+'</div></div>';
         messagesEl.appendChild(wrap);
         lastId = Math.max(lastId, parseInt(m.id, 10) || 0);
     }
