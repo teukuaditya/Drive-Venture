@@ -186,7 +186,11 @@
 .chat-ticks.is-read{color:#53bdeb;opacity:1;}
 .chat-msg__image-link { display:block; margin-bottom:8px; }
 .chat-msg__image { max-width:100%; max-height:260px; border-radius:12px; display:block; object-fit:cover; }
-.chat-msg__bubble.is-image-only{background:transparent !important;border:none !important;box-shadow:none !important;padding:0;}
+.chat-msg__bubble.is-image-only,
+.chat-msg.is-me .chat-msg__bubble.is-image-only,
+.chat-msg.is-admin .chat-msg__bubble.is-image-only,
+.chat-card[data-chat-theme="dark"] .chat-msg.is-me .chat-msg__bubble.is-image-only,
+.chat-card[data-chat-theme="dark"] .chat-msg.is-admin .chat-msg__bubble.is-image-only{background:transparent !important;border:none !important;box-shadow:none !important;padding:4px 0;}
 .chat-msg__bubble.is-image-only .chat-msg__image-link{margin-bottom:4px;}
 .chat-msg__bubble.is-image-only .chat-msg__image{max-height:320px;border-radius:14px;}
 .chat-msg__bubble.is-image-only .chat-msg__meta{padding:2px 4px 0;}
