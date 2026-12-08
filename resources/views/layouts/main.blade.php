@@ -132,8 +132,34 @@
             }
         };
 
+        function closeOpenMenus() {
+            document.querySelectorAll('.tu-dd .dropdown-menu.show, .dropdown-menu.show').forEach(function (el) {
+                el.classList.remove('show');
+            });
+            document.querySelectorAll('[data-tu-dropdown][aria-expanded="true"]').forEach(function (el) {
+                el.setAttribute('aria-expanded', 'false');
+            });
+            // tutup panel mobile menu jika terbuka
+            document.querySelectorAll('.menu-mobile.show-menu-mobile, .js-panel-cart.show-header-cart').forEach(function (el) {
+                el.classList.remove('show-menu-mobile', 'show-header-cart');
+            });
+        }
+        window.closeOpenMenus = closeOpenMenus;
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.Swal && typeof window.Swal.fire === 'function') {
+                var _swalFire = window.Swal.fire.bind(window.Swal);
+                window.Swal.fire = function () {
+                    var opts = arguments[0];
+                    var isToast = opts && typeof opts === 'object' && opts.toast;
+                    if (!isToast) closeOpenMenus();
+                    return _swalFire.apply(this, arguments);
+                };
+            }
+        });
+
         window.swalConfirm = function (opts) {
             opts = opts || {};
+            closeOpenMenus();
             if (!window.Swal) return Promise.resolve(confirm(opts.text || 'Yakin?'));
             return Swal.fire({
                 title: opts.title || 'Konfirmasi',
