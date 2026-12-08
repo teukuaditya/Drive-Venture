@@ -10,15 +10,12 @@
 
             <div class="col-lg-8 col-md-8">
                 <div class="account-card chat-card" id="chatCard" data-chat-theme="dark">
-                    <div class="account-card__header chat-card__header">
-                        <div>
-                            <span class="account-card__eyebrow">Support</span>
-                            <h2 class="account-card__title">Chat Penjual</h2>
-                            <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Tanya produk, pesanan, atau kirim gambar ke admin.</p>
-                        </div>
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <span class="chat-status"><span class="chat-status__dot"></span>Online</span>
-                        </div>
+                    <div class="chat-panel__header">
+                        <h2 class="chat-panel__title">
+                            <span class="chat-panel__title-icon"><i class="fas fa-headset"></i></span>
+                            <span>Chat Penjual</span>
+                        </h2>
+                        <span class="chat-panel__meta">Drive Venture</span>
                     </div>
 
                     <div class="chat-messages" id="chatMessages">
@@ -145,24 +142,23 @@
 
 @push('styles')
 <style>
-.chat-card { overflow: hidden; }
-.chat-card__header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.chat-card { overflow: hidden; border-radius:16px; border:1px solid #E5E7EB; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.chat-panel__header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;border-bottom:1px solid #EEF2F7;background:#fff;}
+.chat-panel__title{margin:0;font-size:15px;font-weight:700;color:#111827;display:flex;align-items:center;gap:10px;}
+.chat-panel__title-icon{width:34px;height:34px;border-radius:10px;background:#EEF2FF;color:#4F46E5;display:inline-flex;align-items:center;justify-content:center;font-size:14px;}
+.chat-panel__meta{font-size:12px;color:#6B7280;font-weight:500;}
 .chat-status { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:#166534; background:#DCFCE7; padding:7px 12px; border-radius:999px; white-space:nowrap; }
 .chat-status__dot { width:8px; height:8px; border-radius:50%; background:#22C55E; box-shadow:0 0 0 4px rgba(34,197,94,.15); }
-.chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
-.chat-theme-toggle:hover{background:#F3F4F6;}
-.chat-messages { height: 52vh; min-height: 360px; overflow-y: auto; padding: 24px 32px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-messages { height: 52vh; min-height: 360px; overflow-y: auto; padding: 24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-messages::-webkit-scrollbar { display:none; }
-.chat-date { display:flex; justify-content:center; margin:10px 0 16px; position:relative; }
-.chat-date span { background:rgba(255,255,255,.92); color:#54656f; font-size:12px; font-weight:600; padding:6px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.chat-date { display:flex; justify-content:center; margin:8px 0 14px; position:relative; }
+.chat-date span { background:rgba(255,255,255,.9); color:#54656f; font-size:11px; font-weight:600; padding:5px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
  .chat-card[data-chat-theme="dark"] .chat-messages{background-color:#0b141a;background-image:url("{{ asset('images/chat-doodle.svg') }}?v={{ file_exists(public_path('images/chat-doodle.svg')) ? filemtime(public_path('images/chat-doodle.svg')) : time() }}");background-repeat:repeat;background-size:600px 600px;}
-.chat-card[data-chat-theme="dark"] .chat-card__header{background:#111827;border-bottom-color:#1f2937;}
-.chat-card[data-chat-theme="dark"] .account-card__eyebrow{color:#9CA3AF;}
-.chat-card[data-chat-theme="dark"] .account-card__title{color:#F9FAFB;}
-.chat-card[data-chat-theme="dark"] .chat-card__header p{color:#9CA3AF !important;}
+.chat-card[data-chat-theme="dark"] .chat-panel__header{background:#111827;border-bottom-color:#1f2937;}
+.chat-card[data-chat-theme="dark"] .chat-panel__title{color:#F9FAFB;}
+.chat-card[data-chat-theme="dark"] .chat-panel__title-icon{background:#1e1b4b;color:#a5b4fc;}
+.chat-card[data-chat-theme="dark"] .chat-panel__meta{color:#9CA3AF;}
 .chat-card[data-chat-theme="dark"] .chat-status{background:rgba(34,197,94,.15);color:#86efac;}
-.chat-card[data-chat-theme="dark"] .chat-theme-toggle{background:#1f2937;color:#F9FAFB;border-color:#374151;}
-.chat-card[data-chat-theme="dark"] .chat-theme-toggle:hover{background:#374151;}
 .chat-card[data-chat-theme="dark"] .chat-msg.is-admin .chat-msg__bubble{background:#202c33;color:#e9edef;border-color:#202c33;}
 .chat-card[data-chat-theme="dark"] .chat-msg.is-me .chat-msg__bubble{background:#005c4b;color:#e9edef;}
 .chat-card[data-chat-theme="dark"] .chat-date span{background:rgba(32,44,51,.92);color:#d1d7db;}
@@ -173,15 +169,17 @@
 .chat-card[data-chat-theme="dark"] .chat-compose__send{background:#00a884;color:#111b21;}
 .chat-card[data-chat-theme="dark"] .chat-empty{color:#8696a0;}
 .chat-card[data-chat-theme="dark"] .chat-empty i{color:#374151;}
+.chat-card[data-chat-theme="dark"] .chat-msg__meta{color:#8696a0;}
+.chat-card[data-chat-theme="dark"] .chat-msg.is-me .chat-msg__meta{color:#86bbaf;}
 .chat-msg { display:flex; margin-bottom:14px; }
 .chat-msg.is-me { justify-content:flex-end; }
 .chat-msg.is-admin { justify-content:flex-start; }
 .chat-msg__bubble { max-width: min(78%, 560px); padding:12px 14px; border-radius:18px; box-shadow:0 2px 8px rgba(15,23,42,.04); }
 .chat-msg.is-me .chat-msg__bubble { background:#111827; color:#fff; border-bottom-right-radius:6px; }
 .chat-msg.is-admin .chat-msg__bubble { background:#fff; color:#111827; border:1px solid #E5E7EB; border-bottom-left-radius:6px; }
-.chat-msg__text { font-size:14px; line-height:1.6; word-break:break-word; }
-.chat-msg__meta { margin-top:8px; font-size:11px; opacity:.72; }
-.chat-msg.is-me .chat-msg__meta { text-align:right; }
+.chat-msg__text { font-size:13px; line-height:1.55; word-break:break-word; white-space:pre-wrap; }
+.chat-msg__meta { margin-top:6px; font-size:10px; color:#667781; display:flex; align-items:center; gap:4px; justify-content:flex-start; }
+.chat-msg.is-me .chat-msg__meta { justify-content:flex-end; }
 .chat-ticks{display:inline-flex;vertical-align:middle;margin-left:4px;color:#8696a0;opacity:.9;}
 .chat-ticks.is-read{color:#53bdeb;opacity:1;}
 .chat-msg__image-link { display:block; margin-bottom:8px; }
@@ -226,7 +224,7 @@
 .chat-empty { height:100%; min-height:240px; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#9CA3AF; text-align:center; }
 .chat-empty i { font-size:38px; margin-bottom:12px; color:#CBD5E1; }
 .chat-empty p { margin:0; font-size:14px; }
-.chat-compose { padding:18px 24px; border-top:1px solid #EEF2F7; background:#fff; position:relative; }
+.chat-compose { padding:20px 24px; border-top:1px solid #EEF2F7; background:#fff; position:relative; }
 .chat-compose__row { display:flex; align-items:flex-end; gap:10px; position:relative; }
 .chat-compose__attach { width:44px; height:44px; border-radius:12px; background:#F3F4F6; color:#374151; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin:0; flex:0 0 44px; border:none; }
 .chat-compose__attach:hover { background:#E5E7EB; }
