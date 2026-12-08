@@ -72,7 +72,7 @@ class ProductController extends Controller
             ]);
         }
 
-        return view('pages.user.products.index', compact('products', 'categories', 'query', 'wishlistedIds'));
+        return view('pages.user.products.index', compact('products', 'categories', 'query', 'wishlistedIds', 'allProductsCount'));
     }
 
     public function show($id)
