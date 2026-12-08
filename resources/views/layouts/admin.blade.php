@@ -237,6 +237,12 @@
                 var id = formId || 'logout-form';
                 var form = document.getElementById(id);
                 if (!form) return;
+                document.querySelectorAll('.tu-dd .dropdown-menu.show, .dropdown-menu.show').forEach(function (el) {
+                    el.classList.remove('show');
+                });
+                document.querySelectorAll('[data-tu-dropdown][aria-expanded="true"]').forEach(function (el) {
+                    el.setAttribute('aria-expanded', 'false');
+                });
                 window.admin.confirm({
                     title: 'Sign Out',
                     text: 'Apakah kamu yakin ingin keluar dari akun ini?',
