@@ -19,6 +19,10 @@
                     <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-inbox"></i></span>Percakapan</h2>
                     <span class="adm-table-card__meta">{{ $conversations->count() }}</span>
                 </div>
+                <div class="chat-list-search">
+                    <i class="fas fa-search chat-list-search__icon"></i>
+                    <input type="text" id="chatUserSearch" class="chat-list-search__input" placeholder="Cari nama user..." autocomplete="off">
+                </div>
                 <div class="chat-list" id="chatList">
                     @forelse($conversations as $c)
                         <a href="{{ route('admin.chats.index', ['conversation' => $c->id]) }}"
@@ -59,17 +63,13 @@
 
         <div class="col-lg-8 mb-4">
             <div class="adm-table-card chat-panel" id="chatCard" data-chat-theme="dark">
-                <div class="adm-table-card__header chat-panel__header">
+                <div class="adm-table-card__header">
                     <h2 class="adm-table-card__title">
                         <span class="adm-table-card__title-icon"><i class="fas fa-user"></i></span>
                         <span id="chatHeaderName">{{ $selected?->user?->name ?? 'Pilih percakapan' }}</span>
                     </h2>
-                    <div class="chat-panel__header-right">
+                    <div style="display:flex;align-items:center;gap:10px;">
                         <span class="adm-table-card__meta" id="chatHeaderEmail" @if(!$selected) style="display:none;" @endif>{{ $selected->user->email ?? '' }}</span>
-                        <div class="chat-msg-search" id="chatMsgSearchWrap" @if(!$selected) style="display:none;" @endif>
-                            <i class="fas fa-search chat-msg-search__icon"></i>
-                            <input type="text" id="chatMessageSearch" class="chat-msg-search__input" placeholder="Cari pesan..." autocomplete="off">
-                        </div>
                     </div>
                 </div>
 
@@ -169,6 +169,14 @@
 @push('styles')
 <style>
 .chat-panel { overflow:hidden; }
+.chat-list-search{position:relative;padding:12px 14px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;}
+.chat-list-search__icon{position:absolute;left:28px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:12px;pointer-events:none;}
+.chat-list-search__input{width:100%;height:38px;border:1px solid #DDE3EE;border-radius:999px;padding:0 14px 0 34px;font-size:12px;color:#334155;background:#F8FAFC;outline:none;transition:border-color .18s,box-shadow .18s;}
+.chat-list-search__input:focus{border-color:#818CF8;box-shadow:0 0 0 3px rgba(99,102,241,.12);background:#fff;}
+#chatLayout[data-chat-theme="dark"] .chat-list-search{background:#111827;border-bottom-color:#1F2937;}
+#chatLayout[data-chat-theme="dark"] .chat-list-search__input{background:#0B1220;border-color:#334155;color:#E5E7EB;}
+#chatLayout[data-chat-theme="dark"] .chat-list-search__input::placeholder{color:#94A3B8;}
+.chat-list__item.is-hidden{display:none !important;}
 .chat-list { max-height: 68vh; overflow-y:auto; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-list::-webkit-scrollbar { display:none; }
 .chat-list__item { display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid #EEF2F7; text-decoration:none !important; color:inherit; }
@@ -269,16 +277,7 @@
 .chat-preview { position:relative; display:inline-block; margin-bottom:12px; }
 .chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
 .chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
-.chat-panel__header{gap:12px;flex-wrap:wrap;}
-.chat-panel__header-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap;}
-.chat-msg-search{position:relative;min-width:220px;max-width:280px;width:100%;}
-.chat-msg-search__icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:12px;pointer-events:none;}
-.chat-msg-search__input{width:100%;height:36px;border:1px solid #DDE3EE;border-radius:999px;padding:0 14px 0 34px;font-size:12px;color:#334155;background:#F8FAFC;outline:none;transition:border-color .18s,box-shadow .18s;}
-.chat-msg-search__input:focus{border-color:#818CF8;box-shadow:0 0 0 3px rgba(99,102,241,.12);background:#fff;}
-#chatLayout[data-chat-theme="dark"] .chat-msg-search__input{background:#111827;border-color:#334155;color:#E5E7EB;}
-#chatLayout[data-chat-theme="dark"] .chat-msg-search__input::placeholder{color:#94A3B8;}
-.chat-msg--hidden{display:none !important;}
-@media (max-width: 991.98px) { .chat-list,.chat-messages { max-height: 45vh; height:45vh; } .chat-msg-search{min-width:0;max-width:none;flex:1 1 100%;} .chat-panel__header-right{width:100%;} }
+@media (max-width: 991.98px) { .chat-list,.chat-messages { max-height: 45vh; height:45vh; } }
 </style>
 @endpush
 
@@ -557,45 +556,25 @@
 @push('scripts')
 <script>
 (function(){
-  var input = document.getElementById('chatMessageSearch');
-  var wrap = document.getElementById('chatMsgSearchWrap');
-  var box = document.getElementById('chatMessages');
-  if(!input || !box) return;
-  function applyFilter(){
+  var input = document.getElementById('chatUserSearch');
+  var list = document.getElementById('chatList');
+  if(!input || !list) return;
+  function apply(){
     var q = (input.value || '').trim().toLowerCase();
-    var msgs = box.querySelectorAll('.chat-msg');
-    msgs.forEach(function(m){
-      var text = (m.textContent || '').toLowerCase();
-      var match = !q || text.indexOf(q) !== -1;
-      m.classList.toggle('chat-msg--hidden', !match);
+    list.querySelectorAll('.chat-list__item').forEach(function(item){
+      var nameEl = item.querySelector('.chat-list__name');
+      var name = ((nameEl ? nameEl.textContent : item.textContent) || '').toLowerCase();
+      item.classList.toggle('is-hidden', !!q && name.indexOf(q) === -1);
     });
-    var dates = box.querySelectorAll('.chat-date');
-    dates.forEach(function(d){
-      var next = d.nextElementSibling;
-      var hasVisible = false;
-      while(next && !next.classList.contains('chat-date')){
-        if(next.classList.contains('chat-msg') && !next.classList.contains('chat-msg--hidden')) { hasVisible = true; break; }
-        next = next.nextElementSibling;
-      }
-      d.style.display = hasVisible ? '' : 'none';
-    });
-    var empty = box.querySelector('.chat-search-empty');
-    var anyVisible = !!box.querySelector('.chat-msg:not(.chat-msg--hidden)');
+    var empty = list.querySelector('.chat-list-search-empty');
+    var anyVisible = !!list.querySelector('.chat-list__item:not(.is-hidden)');
     if(q && !anyVisible){
-      if(!empty){ empty = document.createElement('div'); empty.className='chat-empty chat-search-empty'; empty.innerHTML='<i class="fas fa-search"></i><p>Pesan tidak ditemukan.</p>'; box.appendChild(empty); }
+      if(!empty){ empty = document.createElement('div'); empty.className='p-4 text-center text-muted chat-list-search-empty'; empty.textContent='User tidak ditemukan.'; list.appendChild(empty); }
       empty.style.display='';
     } else if(empty){ empty.style.display='none'; }
   }
-  input.addEventListener('input', applyFilter);
-  var obs = new MutationObserver(function(){ if((input.value||'').trim()) applyFilter(); });
-  obs.observe(box, {childList:true});
-  var headerEmail = document.getElementById('chatHeaderEmail');
-  if(headerEmail && wrap){
-    var sync = function(){ wrap.style.display = headerEmail.style.display === 'none' ? 'none' : ''; if(wrap.style.display==='none'){ input.value=''; applyFilter(); } };
-    new MutationObserver(sync).observe(headerEmail, {attributes:true, attributeFilter:['style']});
-  }
-  var list = document.getElementById('chatList');
-  if(list){ list.addEventListener('click', function(e){ if(e.target.closest('.chat-list__item')){ input.value=''; applyFilter(); } }); }
+  input.addEventListener('input', apply);
+  new MutationObserver(function(){ if((input.value||'').trim()) apply(); }).observe(list,{childList:true});
 })();
 </script>
 @endpush
