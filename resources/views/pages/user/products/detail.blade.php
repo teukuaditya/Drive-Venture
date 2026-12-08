@@ -810,17 +810,23 @@
 @push('styles')
 <style>
   .sec-product-detail .wrap-pic-w {
+    position: relative;
     aspect-ratio: 1 / 1;
     overflow: hidden;
     background: #F7F7F7;
     border-radius: 4px;
   }
   .sec-product-detail .wrap-pic-w > img {
+    position: absolute !important;
+    inset: 0;
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
     object-position: center;
     display: block;
+  }
+  .sec-product-detail .wrap-pic-w > a.how-pos1 {
+    z-index: 2;
   }
   .sec-product-detail .item-slick3,
   .sec-product-detail .slick3 .slick-slide,
@@ -830,6 +836,21 @@
   .sec-product-detail .wrap-slick3-dots .slick3-dot-overlay {
     background-size: cover !important;
     background-position: center !important;
+  }
+  .sec-product-detail .slick3-dots li {
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #F7F7F7;
+  }
+  .sec-product-detail .slick3-dots li img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block;
+  }
+  .sec-product-detail .slick3-dots .slick3-dot-overlay {
+    width: 100%;
+    height: 100%;
   }
   @media (max-width: 991.98px) {
     .sec-product-detail .p-l-25.p-r-30.p-lr-0-lg,
