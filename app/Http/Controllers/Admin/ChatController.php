@@ -155,7 +155,7 @@ class ChatController extends Controller
                     'email' => $c->user->email ?? '',
                     'initial' => strtoupper(substr($c->user->name ?? 'U', 0, 1)),
                     'preview' => \Illuminate\Support\Str::limit($c->last_message_preview ?? 'Belum ada pesan', 45),
-                    'time' => $c->last_message_at?->format('d/m H:i'),
+                    'time' => $this->formatConversationTime($c->last_message_at),
                     'unread_count' => (int) ($c->unread_count ?? 0),
                     'last_is_mine' => $lastIsMine,
                     'last_is_read' => (bool) $lastIsRead,
@@ -164,5 +164,20 @@ class ChatController extends Controller
             });
 
         return response()->json(['conversations' => $conversations]);
+    }
+
+    private function formatConversationTime($date): string
+    {
+        if (! $date) {
+            return '';
+        }
+        $date = $date->copy()->timezone(config('app.timezone'));
+        if ($date->isToday()) {
+            return 'Today';
+        }
+        if ($date->isYesterday()) {
+            return 'Yesterday';
+        }
+        return $date->format('d/m/Y');
     }
 }
