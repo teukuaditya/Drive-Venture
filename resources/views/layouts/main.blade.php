@@ -241,7 +241,7 @@
     {{-- JS/CSS per-halaman dimuat lewat slot ini --}}
     @stack('scripts')
 
-    @unless(request()->routeIs('user.chat.*'))
+    @unless(request()->routeIs('user.chat.*', 'login', 'register', 'password.*'))
         @if(auth()->check() && auth()->user()->role === 'admin')
             @include('layouts.partials.chat-widget-admin')
         @else
