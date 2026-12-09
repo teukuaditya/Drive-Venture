@@ -1,6 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Login | DRVN')
+@section('hide-header', true)
 @section('hide-footer', true)
 
 @push('styles')
@@ -273,6 +274,9 @@
 
         {{-- Panel form (kanan) --}}
         <div class="app-auth__form">
+            <a href="{{ route('user.home') }}" class="app-auth__back" style="margin-bottom: 18px;">
+                <i class="fa fa-arrow-left"></i> Kembali ke beranda
+            </a>
             <div class="app-auth__head">
                 <h2>Masuk ke akun Anda</h2>
                 <p>Silakan isi detail akun untuk melanjutkan.</p>
@@ -365,10 +369,6 @@
                     <a href="{{ route('register') }}">Daftar sekarang</a>
                 </div>
             @endif
-
-            <a href="{{ route('user.home') }}" class="app-auth__back" style="margin-top: 26px;">
-                <i class="fa fa-arrow-left"></i> Kembali ke beranda
-            </a>
         </div>
 
     </div>

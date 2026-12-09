@@ -51,8 +51,10 @@
     <!-- Main Content -->
     <div id="content">
         {{-- Header --}}
+        @unless(View::hasSection('hide-header'))
         @include('layouts.partials.navbar')
         @include('layouts.partials.mobile-nav')
+        @endunless
 
         <main>
             @yield('content')

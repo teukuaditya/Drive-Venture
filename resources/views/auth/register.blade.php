@@ -1,6 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Daftar | DRVN')
+@section('hide-header', true)
 @section('hide-footer', true)
 
 @push('styles')
@@ -88,6 +89,9 @@
 
         {{-- Panel form (kanan) --}}
         <div class="app-auth__form">
+            <a href="{{ route('user.home') }}" class="app-auth__back" style="margin-bottom: 18px;">
+                <i class="fa fa-arrow-left"></i> Kembali ke beranda
+            </a>
             <div class="app-auth__head">
                 <h2>Daftar akun baru</h2>
                 <p>Lengkapi data berikut — semuanya cepat.</p>
@@ -186,10 +190,6 @@
                 Sudah punya akun?
                 <a href="{{ route('login') }}">Login di sini</a>
             </div>
-
-            <a href="{{ route('user.home') }}" class="app-auth__back" style="margin-top: 22px;">
-                <i class="fa fa-arrow-left"></i> Kembali ke beranda
-            </a>
         </div>
 
     </div>
