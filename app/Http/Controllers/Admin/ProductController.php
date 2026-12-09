@@ -7,11 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
-use App\Models\Setting;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -152,15 +150,4 @@ class ProductController extends Controller
         return $titleSlug.'-'.$random.'-'.$index.'.'.$image->getClientOriginalExtension();
     }
 
-    /**
-     * Cek kolom tabel dengan aman (schema panjang padat).
-     */
-    private function schemaHasColumn(string $table, string $column): bool
-    {
-        try {
-            return Schema::hasColumn($table, $column);
-        } catch (\Throwable $e) {
-            return false;
-        }
-    }
 }
