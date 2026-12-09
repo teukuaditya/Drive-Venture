@@ -87,8 +87,11 @@ class DashboardController extends Controller
                 ];
             });
 
-        $users = User::where('name', 'like', "%{$q}%")
-            ->orWhere('email', 'like', "%{$q}%")
+        $users = User::query()
+            ->where(function ($query) use ($q) {
+                $query->where('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%");
+            })
             ->limit(4)
             ->get()
             ->map(function ($u) {
