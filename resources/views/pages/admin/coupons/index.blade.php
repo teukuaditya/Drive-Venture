@@ -58,12 +58,12 @@
 
 <div class="modal fade" id="couponModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border:0;border-radius:16px;overflow:hidden;">
+        <div class="modal-content" style="border:0;border-radius:16px;overflow:visible;">
             <form id="couponForm" method="POST" action="{{ route('admin.coupons.store') }}">
                 @csrf
                 <input type="hidden" name="_method" id="couponMethod" value="POST">
                 <input type="hidden" name="coupon_id" id="coupon_id" value="">
-                <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;">
+                <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;border-radius:16px 16px 0 0;">
                     <div>
                         <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">Coupon</p>
                         <h5 class="modal-title" id="couponModalTitle" style="margin-top:4px;font-weight:700;">Add Coupon</h5>
@@ -126,8 +126,9 @@
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_starts_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Mulai Berlaku <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <div class="adm-date-field">
+                                    <input class="form-control adm-date-input" type="text" name="starts_at" id="coupon_starts_at" placeholder="Pilih tanggal & waktu mulai" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
+                                    <button type="button" class="adm-date-clear" data-clear-picker="starts" aria-label="Hapus tanggal mulai" title="Hapus"><i class="fas fa-times"></i></button>
                                     <span class="adm-date-field__icon"><i class="far fa-calendar-alt"></i></span>
-                                    <input class="form-control adm-date-input" type="text" name="starts_at" id="coupon_starts_at" placeholder="Pilih tanggal & waktu mulai" autocomplete="off" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 42px 10px 14px;box-shadow:none;background:#fff;">
                                 </div>
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika langsung aktif.</div>
                             </div>
@@ -136,8 +137,9 @@
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_ends_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Berakhir <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <div class="adm-date-field">
+                                    <input class="form-control adm-date-input" type="text" name="ends_at" id="coupon_ends_at" placeholder="Pilih tanggal & waktu berakhir" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
+                                    <button type="button" class="adm-date-clear" data-clear-picker="ends" aria-label="Hapus tanggal berakhir" title="Hapus"><i class="fas fa-times"></i></button>
                                     <span class="adm-date-field__icon"><i class="far fa-calendar-alt"></i></span>
-                                    <input class="form-control adm-date-input" type="text" name="ends_at" id="coupon_ends_at" placeholder="Pilih tanggal & waktu berakhir" autocomplete="off" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 42px 10px 14px;box-shadow:none;background:#fff;">
                                 </div>
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika tidak ada batas waktu.</div>
                             </div>
@@ -153,7 +155,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer" style="padding:18px 28px 24px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:10px;">
+                <div class="modal-footer" style="padding:18px 28px 24px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:10px;border-radius:0 0 16px 16px;">
                     <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn adm-modal-btn-save">Save Coupon</button>
                 </div>
@@ -163,49 +165,91 @@
 </div>
 @endsection
 @push('styles')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/themes/airbnb.css">
 <style>
   .adm-date-field{position:relative;}
-  .adm-date-field__icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#64748B;pointer-events:none;z-index:2;}
-  .adm-date-input{cursor:pointer;}
-  .flatpickr-calendar{border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.12);font-family:inherit;overflow:hidden;}
-  .flatpickr-months .flatpickr-month,.flatpickr-current-month .flatpickr-monthDropdown-months,.flatpickr-current-month input.cur-year{font-weight:700;color:#0F172A;}
-  .flatpickr-weekday{color:#64748B;font-weight:700;}
-  .flatpickr-day{border-radius:10px;color:#334155;}
-  .flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange,.flatpickr-day.selected:hover{background:#0F172A;border-color:#0F172A;color:#fff;}
-  .flatpickr-day.today{border-color:#94A3B8;}
-  .flatpickr-day:hover{background:#EEF2FF;border-color:#EEF2FF;}
-  .flatpickr-time{border-top:1px solid #EEF2F7;}
-  .flatpickr-time input,.flatpickr-time .flatpickr-am-pm{font-weight:600;color:#0F172A;}
+  .adm-date-field__icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#64748B;pointer-events:none;z-index:3;font-size:14px;}
+  .adm-date-clear{position:absolute;right:40px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:8px;background:transparent;color:#94A3B8;display:none;align-items:center;justify-content:center;z-index:4;padding:0;}
+  .adm-date-clear:hover{background:#F1F5F9;color:#334155;}
+  .adm-date-field.has-value .adm-date-clear{display:inline-flex;}
+  .adm-date-input{cursor:pointer;background:#fff !important;}
+  .adm-date-input:focus{border-color:#94A3B8 !important;box-shadow:0 0 0 3px rgba(148,163,184,.15) !important;}
+  .flatpickr-calendar{border:0;border-radius:18px;box-shadow:0 20px 45px rgba(15,23,42,.16);font-family:inherit;overflow:hidden;padding:6px;}
+  .flatpickr-calendar{z-index:1065;}
+  .flatpickr-calendar.open{z-index:1065;}
+  .flatpickr-months{padding:8px 4px 0;}
+  .flatpickr-months .flatpickr-month,.flatpickr-current-month .flatpickr-monthDropdown-months,.flatpickr-current-month input.cur-year{font-weight:700;color:#0F172A;font-size:14px;}
+  .flatpickr-current-month .flatpickr-monthDropdown-months{border-radius:8px;padding:2px 4px;}
+  .flatpickr-weekdays{padding:8px 0 4px;}
+  span.flatpickr-weekday{color:#64748B;font-weight:700;font-size:12px;}
+  .flatpickr-day{border-radius:10px;color:#334155;max-width:38px;height:38px;line-height:38px;margin:2px 0;}
+  .flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange,.flatpickr-day.selected:hover,.flatpickr-day.startRange:hover,.flatpickr-day.endRange:hover{background:#2563EB;border-color:#2563EB;color:#fff;box-shadow:none;}
+  .flatpickr-day.today{border-color:#93C5FD;color:#2563EB;}
+  .flatpickr-day.today:hover,.flatpickr-day:hover{background:#EFF6FF;border-color:#EFF6FF;color:#1D4ED8;}
+  .flatpickr-day.prevMonthDay,.flatpickr-day.nextMonthDay{color:#94A3B8;}
+  .flatpickr-months .flatpickr-prev-month,.flatpickr-months .flatpickr-next-month{padding:10px;border-radius:10px;fill:#334155;color:#334155;}
+  .flatpickr-months .flatpickr-prev-month:hover,.flatpickr-months .flatpickr-next-month:hover{background:#F1F5F9;}
+  .flatpickr-time{border-top:1px solid #EEF2F7;margin-top:8px;padding-top:10px;max-height:52px;}
+  .flatpickr-time input,.flatpickr-time .flatpickr-am-pm{font-weight:700;color:#0F172A;font-size:14px;border-radius:8px;}
+  .flatpickr-time input:hover,.flatpickr-time .flatpickr-am-pm:hover,.flatpickr-time input:focus,.flatpickr-time .flatpickr-am-pm:focus{background:#F8FAFC;}
+  .flatpickr-time .numInputWrapper span.arrowUp:after{border-bottom-color:#64748B;}
+  .flatpickr-time .numInputWrapper span.arrowDown:after{border-top-color:#64748B;}
 </style>
 @endpush
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/id.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var form=document.getElementById('couponForm'), method=document.getElementById('couponMethod'), title=document.getElementById('couponModalTitle');
   var typeEl=document.getElementById('coupon_type'), valueEl=document.getElementById('coupon_value');
   var fpOptions = {
+    locale: 'id',
     enableTime: true,
     time_24hr: true,
     minuteIncrement: 5,
     dateFormat: 'Y-m-dTH:i',
     altInput: true,
-    altFormat: 'd M Y, H:i',
-    allowInput: true,
-    disableMobile: true
+    altFormat: 'j F Y, H:i',
+    allowInput: false,
+    disableMobile: true,
+    monthSelectorType: 'dropdown',
+    prevArrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+    nextArrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"></polyline></svg>'
   };
+  function syncDateFieldState(picker){
+    var wrap = picker && (picker.altInput || picker.input);
+    if(!wrap) return;
+    var field = wrap.closest('.adm-date-field');
+    if(field){ field.classList.toggle('has-value', !!picker.input.value); }
+  }
   var startsPicker = flatpickr('#coupon_starts_at', Object.assign({}, fpOptions, {
-    onChange: function(selectedDates){ if(selectedDates[0]) { endsPicker.set('minDate', selectedDates[0]); } }
+    onChange: function(selectedDates){
+      if(selectedDates[0]) { endsPicker.set('minDate', selectedDates[0]); } else { endsPicker.set('minDate', null); }
+      syncDateFieldState(startsPicker);
+    }
   }));
   var endsPicker = flatpickr('#coupon_ends_at', Object.assign({}, fpOptions, {
-    onChange: function(selectedDates){ if(selectedDates[0]) { startsPicker.set('maxDate', selectedDates[0]); } }
+    onChange: function(selectedDates){
+      if(selectedDates[0]) { startsPicker.set('maxDate', selectedDates[0]); } else { startsPicker.set('maxDate', null); }
+      syncDateFieldState(endsPicker);
+    }
   }));
   function setDateValue(picker, value){
-    if(!value){ picker.clear(); return; }
+    if(!value){ picker.clear(); syncDateFieldState(picker); return; }
     picker.setDate(value, true, 'Y-m-dTH:i');
+    syncDateFieldState(picker);
   }
   function clearDateLimits(){ startsPicker.set('maxDate', null); endsPicker.set('minDate', null); }
+  document.querySelectorAll('[data-clear-picker]').forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      if(btn.dataset.clearPicker === 'starts'){ startsPicker.clear(); endsPicker.set('minDate', null); syncDateFieldState(startsPicker); startsPicker.open(); }
+      if(btn.dataset.clearPicker === 'ends'){ endsPicker.clear(); startsPicker.set('maxDate', null); syncDateFieldState(endsPicker); endsPicker.open(); }
+    });
+  });
+  [startsPicker, endsPicker].forEach(function(p){ if(p && p.altInput){ p.altInput.classList.add('adm-date-input'); } syncDateFieldState(p); });
   function syncCouponValueUi(){
     if(typeEl.value==='percent'){ valueEl.max=100; valueEl.placeholder='Contoh: 10'; }
     else { valueEl.removeAttribute('max'); valueEl.placeholder='Contoh: 10000'; }
