@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 class GoogleLoginController extends Controller
 {
@@ -26,8 +27,13 @@ class GoogleLoginController extends Controller
     public function handleGoogleCallback(Request $request)
     {
         try {
-            /** @var \Laravel\Socialite\Two\User $googleUser */
-            $googleUser = Socialite::driver('google')->user();
+            try {
+                /** @var \Laravel\Socialite\Two\User $googleUser */
+                $googleUser = Socialite::driver('google')->user();
+            } catch (InvalidStateException $e) {
+                // Fallback for session-state mismatch (e.g. local host/port mismatch).
+                $googleUser = Socialite::driver('google')->stateless()->user();
+            }
 
             // Cek apakah user sudah ada berdasarkan google_id
             $user = User::where('google_id', $googleUser->getId())->first();
@@ -84,8 +90,9 @@ class GoogleLoginController extends Controller
 
             return redirect()->route('user.home')->with('success', 'Login dengan Google berhasil!');
         } catch (\Exception $e) {
-            \Log::error('Google login error: '.$e->getMessage(), [
-                'trace' => $e->getTraceAsString(),
+            \Log::error('Google login error', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
             ]);
 
             return redirect()->route('login')->with('error', 'Gagal login dengan Google. Silakan coba lagi.');
