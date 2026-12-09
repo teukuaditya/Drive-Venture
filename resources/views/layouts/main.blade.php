@@ -59,7 +59,9 @@
         </main>
 
         {{-- Footer --}}
+        @unless(View::hasSection('hide-footer'))
         @include('layouts.partials.footer')
+        @endunless
     </div>
     <!-- End of Main Content -->
 

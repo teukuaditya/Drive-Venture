@@ -1,6 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Login | DRVN')
+@section('hide-footer', true)
 
 @push('styles')
 <style>

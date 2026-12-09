@@ -1,6 +1,7 @@
 @extends('layouts.main')
 
 @section('title', 'Daftar | DRVN')
+@section('hide-footer', true)
 
 @push('styles')
 <style>
