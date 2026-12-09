@@ -27,7 +27,7 @@
 
     <!-- Kotak Live Search in-place -->
     <div class="flex-c-m flex-w p-b-35">
-        <form action="{{ route('products.search') }}" method="GET" class="flex-w position-relative" id="searchResultForm">
+        <form action="{{ route('user.products.search') }}" method="GET" class="flex-w position-relative" id="searchResultForm">
             <input
                 class="plh3 stext-106 cl6 size-106 bor4 p-l-20 p-r-20"
                 type="text"
