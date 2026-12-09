@@ -207,11 +207,5 @@ Route::get('auth/google/callback', [\App\Http\Controllers\Auth\GoogleLoginContro
  */
 Auth::routes();
 
-// Hardening: throttle endpoint auth yang rawan abuse/spam.
-Route::post('login', [\App\Http\Controllers\Auth\LoginController::class, 'login'])->middleware('throttle:10,1');
-Route::post('register', [\App\Http\Controllers\Auth\RegisterController::class, 'register'])->middleware('throttle:10,1');
-Route::post('password/email', [\App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->middleware('throttle:5,1')->name('password.email.throttled');
-Route::post('password/reset', [\App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.update.throttled');
-
 // (Opsional) fallback 404 untuk route tak dikenal
 // Route::fallback(fn() => abort(404));

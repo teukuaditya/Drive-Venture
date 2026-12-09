@@ -26,4 +26,9 @@ class ResetPasswordController extends Controller
      * @var string
      */
     protected $redirectTo = '/';
+
+    public function __construct()
+    {
+        $this->middleware('throttle:10,1')->only('reset');
+    }
 }
