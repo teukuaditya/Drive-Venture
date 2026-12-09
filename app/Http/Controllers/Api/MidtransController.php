@@ -10,6 +10,7 @@ use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Support\AddressFormatter;
 use App\Support\CheckoutNormalizer;
+use App\Support\CheckoutShippingQuote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -409,29 +410,16 @@ class MidtransController extends Controller
             return ['cost' => 0, 'item' => null];
         }
 
-        $quote = session('checkout_shipping_quote');
-        $quoteOk = is_array($quote)
-            && ($quote['courier'] ?? '') === $courier
-            && isset($quote['services'][$service])
-            && (int) ($quote['created_at'] ?? 0) >= now()->subHours(2)->timestamp;
-
-        $cartSignature = sha1(collect($items)->map(function ($item) {
-            $pid = $item['id'] ?? null;
-            $qty = max(1, (int) ($item['quantity'] ?? 1));
-
-            return $pid.':'.$qty;
-        })->sort()->implode('|'));
-        if ($quoteOk && ! empty($quote['cart_signature']) && $quote['cart_signature'] !== $cartSignature) {
-            $quoteOk = false;
+        $quote = CheckoutShippingQuote::resolve(
+            $courier,
+            $service,
+            collect($items)->map(fn ($item) => ['id' => $item['id'] ?? null, 'qty' => $item['quantity'] ?? 1])
+        );
+        if (! $quote['ok']) {
+            return ['error' => response()->json(['error' => $quote['message']], 422)];
         }
 
-        if (! $quoteOk) {
-            return ['error' => response()->json([
-                'error' => 'Quote ongkir tidak valid/kadaluarsa. Silakan pilih layanan pengiriman lagi.',
-            ], 422)];
-        }
-
-        $shippingCost = max(0, (int) ($quote['services'][$service]['cost_raw'] ?? 0));
+        $shippingCost = $quote['cost'];
 
         return [
             'cost' => $shippingCost,

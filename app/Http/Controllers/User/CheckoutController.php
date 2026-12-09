@@ -11,6 +11,7 @@ use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Support\AddressFormatter;
 use App\Support\CheckoutNormalizer;
+use App\Support\CheckoutShippingQuote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -177,24 +178,20 @@ class CheckoutController extends Controller
             $courierService = strtolower(trim((string) $request->input('courier_service', '')));
             $shippingCost = 0;
             if ($courier !== '' || $courierService !== '') {
-                $quote = session('checkout_shipping_quote');
-                $quoteOk = is_array($quote)
-                    && ($quote['courier'] ?? '') === $courier
-                    && isset($quote['services'][$courierService])
-                    && (int) ($quote['created_at'] ?? 0) >= now()->subHours(2)->timestamp;
-                $cartSignature = sha1(collect($lines)->map(fn ($l) => $l['product']->id.':'.$l['qty'])->sort()->implode('|'));
-                if ($quoteOk && ! empty($quote['cart_signature']) && $quote['cart_signature'] !== $cartSignature) {
-                    $quoteOk = false;
-                }
-                if (! $quoteOk) {
+                $quote = CheckoutShippingQuote::resolve(
+                    $courier,
+                    $courierService,
+                    collect($lines)->map(fn ($l) => ['id' => $l['product']->id, 'qty' => $l['qty']])
+                );
+                if (! $quote['ok']) {
                     DB::rollBack();
 
                     return response()->json([
                         'success' => false,
-                        'message' => 'Quote ongkir tidak valid/kadaluarsa. Silakan pilih layanan pengiriman lagi.',
+                        'message' => $quote['message'],
                     ], 422);
                 }
-                $shippingCost = max(0, (int) ($quote['services'][$courierService]['cost_raw'] ?? 0));
+                $shippingCost = $quote['cost'];
             }
             $couponCode = strtoupper(trim((string) $request->input('coupon_code', '')));
             $discount = 0;
