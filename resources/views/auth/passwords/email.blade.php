@@ -1,6 +1,9 @@
 @extends('layouts.main')
 
 @section('title', 'Reset Password | DRVN')
+@section('hide-header', true)
+@section('hide-footer', true)
+@section('body-class', 'auth-page')
 
 @section('content')
 

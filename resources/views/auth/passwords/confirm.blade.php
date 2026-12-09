@@ -1,4 +1,7 @@
-@extends('layouts.home')
+@extends('layouts.main')
+@section('hide-header', true)
+@section('hide-footer', true)
+@section('body-class', 'auth-page')
 
 @section('content')
 <div class="container">
