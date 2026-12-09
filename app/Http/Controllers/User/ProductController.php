@@ -8,8 +8,12 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\Wishlist;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\View\View;
 
 class ProductController extends Controller
 {
@@ -106,5 +110,64 @@ class ProductController extends Controller
             'pages.user.products.detail',
             compact('product', 'rating', 'myReview', 'canReview', 'reviewCounts')
         );
+    }
+
+    /**
+     * Public product search (full page + AJAX live search).
+     */
+    public function search(Request $request): JsonResponse|View|RedirectResponse
+    {
+        $query = trim((string) $request->input('query', ''));
+
+        $showOos = Setting::getValue('show_out_of_stock', '1') === '1';
+        $productsQuery = Product::where(function ($q) use ($query) {
+            $q->where('title', 'LIKE', "%{$query}%")
+                ->orWhere('brand', 'LIKE', "%{$query}%")
+                ->orWhere('description', 'LIKE', "%{$query}%");
+        })
+            ->when(! $showOos, fn ($q) => $q->where('stock', '>', 0))
+            ->when($this->schemaHasColumn('products', 'status'), function ($q) {
+                $q->where('status', 'active');
+            });
+
+        if ($request->ajax()) {
+            $products = $productsQuery
+                ->with('category')
+                ->when($query === '', fn ($q) => $q->orderByDesc('id'), fn ($q) => $q->orderBy('title'))
+                ->paginate(16)
+                ->withQueryString();
+
+            $html = view('pages.user.products._partials.grid-items', compact('products'))->render();
+            $pagination = $products->hasPages() ? $products->links()->toHtml() : '';
+
+            return response()->json([
+                'count' => $products->total(),
+                'query' => $query,
+                'html' => $html,
+                'pagination' => $pagination,
+            ]);
+        }
+
+        if ($query === '') {
+            return redirect()->route('user.home')
+                ->with('error', 'Please enter search keyword.');
+        }
+
+        $products = $productsQuery->paginate(12);
+
+        return view('pages.user.products.search', [
+            'products' => $products,
+            'query' => $query,
+            'total' => $products->total(),
+        ]);
+    }
+
+    private function schemaHasColumn(string $table, string $column): bool
+    {
+        try {
+            return Schema::hasColumn($table, $column);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

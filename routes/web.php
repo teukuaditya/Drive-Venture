@@ -35,8 +35,8 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/user', 302);
 Route::get('/up', fn () => response()->json(['status' => 'ok', 'time' => now()->toIso8601String()]))->name('health.up');
 
-// Search Products (alias root route name products.search to user search)
-Route::get('/products/search', [ProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
+// Public product search (legacy route name kept for compatibility)
+Route::get('/products/search', [UserProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
 
 /**
  * -------------------------------------------------------
@@ -62,7 +62,7 @@ Route::prefix('user')->name('user.')->group(function () {
         ->name('categories.products')->whereNumber('id');
 
     // Search Products
-    Route::get('/products/search', [ProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
+    Route::get('/products/search', [UserProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
 
     /**
      * -----------------------------------------------
