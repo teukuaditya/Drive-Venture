@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
+use App\Services\MidtransSignature;
 use App\Support\AddressFormatter;
 use App\Support\CheckoutNormalizer;
 use App\Support\CheckoutShippingQuote;
@@ -310,7 +311,7 @@ class MidtransController extends Controller
         ]);
 
         // Temuan audit K5: baca lewat config, BUKAN env() (rusak setelah config:cache)
-        if (! $this->isValidSignature($orderId, $statusCode, $grossAmount, $signatureKey)) {
+        if (! MidtransSignature::isValid($orderId, $statusCode, $grossAmount, $signatureKey)) {
             Log::warning('Midtrans callback invalid signature', ['order_id' => $orderId]);
 
             return response()->json(['error' => 'Invalid Signature Key'], 403);
@@ -392,15 +393,6 @@ class MidtransController extends Controller
         return response()->json(['success' => 'Transaction status updated successfully']);
     }
 
-    private function isValidSignature($orderId, $statusCode, $grossAmount, $signatureKey): bool
-    {
-        $serverKey = config('midtrans.server_key');
-        $signatureSecretKey = config('midtrans.signature_key') ?: $serverKey;
-        $expectedSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$signatureSecretKey);
-        $fallbackSignature = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
-
-        return $signatureKey === $expectedSignature || $signatureKey === $fallbackSignature;
-    }
 
     private function resolveShippingQuote(Request $request, array $items): array
     {
