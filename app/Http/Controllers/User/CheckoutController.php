@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CheckoutAddressRequest;
 use App\Models\Cart;
+use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
@@ -193,10 +194,10 @@ class CheckoutController extends Controller
                 }
                 $shippingCost = $quote['cost'];
             }
-            $couponCode = \App\Models\Coupon::normalizeCode($request->input('coupon_code', ''));
+            $couponCode = Coupon::normalizeCode($request->input('coupon_code', ''));
             $discount = 0;
             if ($couponCode !== '') {
-                $coupon = \App\Models\Coupon::findUsableByCode($couponCode, $grossAmount, forUpdate: true);
+                $coupon = Coupon::findUsableByCode($couponCode, $grossAmount, forUpdate: true);
                 if (! $coupon) {
                     DB::rollBack();
 
@@ -251,7 +252,7 @@ class CheckoutController extends Controller
                 ->delete();
 
             if ($couponCode !== '' && $discount > 0) {
-                $affected = \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
+                $affected = Coupon::where('code', $couponCode)->where(function ($q) {
                     $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
                 })->increment('used_count');
                 if ($affected === 0) {
@@ -318,12 +319,12 @@ class CheckoutController extends Controller
 
     public function applyCoupon(Request $request)
     {
-        $code = \App\Models\Coupon::normalizeCode($request->input('coupon_code', ''));
+        $code = Coupon::normalizeCode($request->input('coupon_code', ''));
         $subtotal = max(0, (int) $request->input('subtotal', 0));
         if ($code === '') {
             return response()->json(['success' => false, 'message' => 'Kode kupon wajib diisi.'], 422);
         }
-        $coupon = \App\Models\Coupon::findUsableByCode($code, $subtotal);
+        $coupon = Coupon::findUsableByCode($code, $subtotal);
         if (! $coupon) {
             return response()->json(['success' => false, 'message' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
         }

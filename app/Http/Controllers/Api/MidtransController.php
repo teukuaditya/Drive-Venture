@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cart;
+use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Transaction;
@@ -109,10 +110,10 @@ class MidtransController extends Controller
             $itemDetails[] = $shipping['item'];
         }
 
-        $couponCode = \App\Models\Coupon::normalizeCode($request->input('coupon_code', ''));
+        $couponCode = Coupon::normalizeCode($request->input('coupon_code', ''));
         $discount = 0;
         if ($couponCode !== '') {
-            $coupon = \App\Models\Coupon::findUsableByCode($couponCode, $calculatedItemsTotal);
+            $coupon = Coupon::findUsableByCode($couponCode, $calculatedItemsTotal);
             if (! $coupon) {
                 return response()->json(['error' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
             }
@@ -176,7 +177,7 @@ class MidtransController extends Controller
             }
 
             if ($couponCode !== '' && $discount > 0) {
-                $affected = \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
+                $affected = Coupon::where('code', $couponCode)->where(function ($q) {
                     $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
                 })->increment('used_count');
                 if ($affected === 0) {
@@ -271,7 +272,7 @@ class MidtransController extends Controller
                     if ($tx && $tx->transaction_status === Transaction::PAYMENT_PENDING && ! $tx->isPaid()) {
                         $tx->restoreDetailStock();
                         if ($tx->coupon_code) {
-                            \App\Models\Coupon::where('code', $tx->coupon_code)->where('used_count', '>', 0)->decrement('used_count');
+                            Coupon::where('code', $tx->coupon_code)->where('used_count', '>', 0)->decrement('used_count');
                         }
                         $tx->transaction_status = Transaction::PAYMENT_FAILURE;
                         $tx->shipping_status = Transaction::SHIPPING_DIBATALKAN;
