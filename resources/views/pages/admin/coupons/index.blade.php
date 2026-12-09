@@ -178,6 +178,34 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!fp || !fp.calendarContainer || fp.calendarContainer.dataset.drvnEnhanced) return;
     fp.calendarContainer.dataset.drvnEnhanced = '1';
     fp.calendarContainer.classList.add('drvn-fp');
+
+    // Replace year number input with a dropdown for quick jumps (far future/past).
+    var yearWrap = fp.calendarContainer.querySelector('.numInputWrapper');
+    var yearInput = yearWrap ? yearWrap.querySelector('input.cur-year') : null;
+    if(yearWrap && yearInput && !fp.calendarContainer.querySelector('.drvn-year-select')){
+      var yearSelect = document.createElement('select');
+      yearSelect.className = 'drvn-year-select';
+      yearSelect.setAttribute('aria-label', 'Pilih tahun');
+      var currentYear = (fp.currentYear || new Date().getFullYear());
+      var minYear = currentYear - 5;
+      var maxYear = currentYear + 15;
+      for(var y = minYear; y <= maxYear; y++){
+        var opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = String(y);
+        yearSelect.appendChild(opt);
+      }
+      yearSelect.value = String(currentYear);
+      yearSelect.addEventListener('change', function(){
+        fp.changeYear(parseInt(this.value, 10));
+        fp._drvnYearSelect = yearSelect;
+        syncYearSelect(fp);
+      });
+      yearWrap.style.display = 'none';
+      yearWrap.parentNode.insertBefore(yearSelect, yearWrap.nextSibling);
+      fp._drvnYearSelect = yearSelect;
+    }
+
     var footer = document.createElement('div');
     footer.className = 'drvn-fp-footer';
     footer.innerHTML = '<button type="button" class="drvn-fp-btn drvn-fp-btn-clear" data-fp-action="clear">Hapus</button><button type="button" class="drvn-fp-btn drvn-fp-btn-now" data-fp-action="today">Hari ini</button>';
@@ -196,6 +224,23 @@ document.addEventListener('DOMContentLoaded', function(){
       }
     });
     fp.calendarContainer.appendChild(footer);
+  }
+  function syncYearSelect(fp){
+    var sel = fp && fp._drvnYearSelect;
+    if(!sel) return;
+    var year = String(fp.currentYear);
+    var exists = Array.prototype.some.call(sel.options, function(o){ return o.value === year; });
+    if(!exists){
+      var opt = document.createElement('option');
+      opt.value = year;
+      opt.textContent = year;
+      var first = parseInt(sel.options[0].value, 10);
+      var last = parseInt(sel.options[sel.options.length - 1].value, 10);
+      if(parseInt(year,10) < first) sel.insertBefore(opt, sel.firstChild);
+      else if(parseInt(year,10) > last) sel.appendChild(opt);
+      else sel.appendChild(opt);
+    }
+    sel.value = year;
   }
   function syncDateFieldState(picker){
     var wrap = picker && (picker.altInput || picker.input);
@@ -216,7 +261,10 @@ document.addEventListener('DOMContentLoaded', function(){
     monthSelectorType: 'dropdown',
     prevArrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
     nextArrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>',
-    onReady: function(selectedDates, dateStr, fp){ enhancePicker(fp); syncDateFieldState(fp); }
+    onReady: function(selectedDates, dateStr, fp){ enhancePicker(fp); syncDateFieldState(fp); syncYearSelect(fp); },
+    onMonthChange: function(selectedDates, dateStr, fp){ syncYearSelect(fp); },
+    onYearChange: function(selectedDates, dateStr, fp){ syncYearSelect(fp); },
+    onValueUpdate: function(selectedDates, dateStr, fp){ syncYearSelect(fp); }
   };
   var startsPicker = flatpickr('#coupon_starts_at', Object.assign({}, fpOptions, {
     onChange: function(selectedDates, dateStr, fp){

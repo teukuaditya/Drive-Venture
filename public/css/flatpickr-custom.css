@@ -159,6 +159,39 @@
 .flatpickr-current-month .numInputWrapper span.arrowDown:after { border-top-color: #94a3b8 !important; }
 .flatpickr-current-month .numInputWrapper span:hover { background: rgba(148,163,184,.1) !important; }
 
+/* Custom year dropdown (easier jump for far years) */
+.drvn-year-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--fp-surface) !important;
+  color: var(--fp-text) !important;
+  border: 1px solid var(--fp-border) !important;
+  border-radius: 10px;
+  padding: 6px 28px 6px 10px;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.2;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  min-width: 92px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+}
+.drvn-year-select:hover,
+.drvn-year-select:focus {
+  border-color: var(--fp-border-strong) !important;
+  background-color: var(--fp-surface-2) !important;
+}
+.drvn-year-select:focus {
+  box-shadow: 0 0 0 3px rgba(99,102,241,.16);
+}
+.drvn-year-select option {
+  background: #1f2333;
+  color: #e5e7eb;
+}
+
 /* Make calendar feel separated above modal content */
 .flatpickr-calendar.drvn-fp { margin-top: 4px; }
 .flatpickr-months .flatpickr-prev-month,
