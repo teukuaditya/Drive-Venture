@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Support\AddressFormatter;
+use App\Support\CheckoutNormalizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,13 +18,6 @@ use Illuminate\Support\Facades\Log;
 
 class CheckoutController extends Controller
 {
-    /** Nilai yang diperbolehkan kolom enum di tabel transactions (lihat migration). */
-    private const PAYMENT_TYPES = [
-        'credit_card', 'bank_transfer', 'ewallet', 'gopay',
-        'qris', 'cstore', 'kredivo', 'akulaku',
-    ];
-
-    private const COURIERS = ['JNE', 'POS', 'SICEPAT'];
 
     // Menangani GET request untuk menampilkan halaman checkout
     public function index()
@@ -100,7 +94,7 @@ class CheckoutController extends Controller
                 // Idempotent: transaksi sudah dibuat (mis. reservasi saat snap token).
                 // Jangan decrement stok lagi.
                 $existing->snap_token = $request->snap_token ?: $existing->snap_token;
-                $existing->payment_type = $this->normalizePaymentType($request->payment_type ?: $existing->payment_type);
+                $existing->payment_type = CheckoutNormalizer::paymentType($request->payment_type ?: $existing->payment_type);
                 $existing->save();
                 Cart::where('user_id', Auth::id())->whereIn('product_id', $productIds)->delete();
                 DB::commit();
@@ -237,7 +231,7 @@ class CheckoutController extends Controller
                 'service_fee' => 0,
                 'grand_total' => $storedGross,
                 'is_cost_estimated' => false,
-                'payment_type' => $this->normalizePaymentType($request->payment_type),
+                'payment_type' => CheckoutNormalizer::paymentType($request->payment_type),
                 // Status selalu dimulai dari "pending" — PERUBAHAN hanya boleh
                 // dilakukan webhook Midtrans yang tervarifikasi (temuan audit K1)
                 'transaction_status' => 'pending',
@@ -249,7 +243,7 @@ class CheckoutController extends Controller
                 'shipping_city' => $address['destination_name'] ?? null,
                 'shipping_province' => null,
                 'shipping_postal_code' => null,
-                'courier' => $this->normalizeCourier($courier),
+                'courier' => CheckoutNormalizer::courier($courier),
                 'courier_service' => $courierService !== '' ? strtoupper($courierService) : $request->courier_service,
                 'snap_token' => $request->snap_token,
             ]);
@@ -325,34 +319,6 @@ class CheckoutController extends Controller
         }
     }
 
-    /**
-     * Midtrans mengirim payment_type seperti "bca_va", "echannel", "shopeepay"
-     * yang TIDAK ADA di salah satu enum kolom (S4) → insert error.
-     * Gapai mual ke nilai enum terdekat.
-     */
-    private function normalizePaymentType(?string $type): string
-    {
-        $type = strtolower(trim((string) $type));
-
-        if (in_array($type, self::PAYMENT_TYPES, true)) {
-            return $type;
-        }
-
-        if (str_contains($type, 'card')) {
-            return 'credit_card';
-        }
-
-        if (preg_match('/(va|bank|echannel|bca|bni|bri|mandiri|permata)/', $type)) {
-            return 'bank_transfer';
-        }
-
-        if ($type === '') {
-            return 'bank_transfer'; // default enum paling netral
-        }
-
-        return 'ewallet';
-    }
-
     public function applyCoupon(Request $request)
     {
         $code = strtoupper(trim((string) $request->input('coupon_code', '')));
@@ -372,13 +338,5 @@ class CheckoutController extends Controller
             'discount' => $discount,
             'message' => 'Kupon berhasil diterapkan.',
         ]);
-    }
-
-    /** Midtrans/kurir bebas — hanya JNE/POS/SICEPAT yang valid di enum kolom. */
-    private function normalizeCourier(?string $courier): ?string
-    {
-        return in_array(strtoupper((string) $courier), self::COURIERS, true)
-            ? strtoupper($courier)
-            : null;
     }
 }

@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use App\Support\AddressFormatter;
+use App\Support\CheckoutNormalizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -135,7 +136,7 @@ class MidtransController extends Controller
         $courier = strtolower(trim((string) $request->input('courier', '')));
         $service = strtolower(trim((string) $request->input('service', '')));
         $address = AddressFormatter::parse($user->address);
-        $paymentType = $this->normalizePaymentType($request->input('payment_type'));
+        $paymentType = CheckoutNormalizer::paymentType($request->input('payment_type'));
         $customerName = $user->name ?? ($customer['first_name'] ?? null);
 
         // Reserve stock + create pending transaction atomically (idempotent by order_id).
@@ -204,7 +205,7 @@ class MidtransController extends Controller
                 'shipping_city' => $address['destination_name'] ?? null,
                 'shipping_province' => null,
                 'shipping_postal_code' => null,
-                'courier' => $this->normalizeCourier($courier),
+                'courier' => CheckoutNormalizer::courier($courier),
                 'courier_service' => $service !== '' ? strtoupper($service) : null,
             ]);
 
@@ -443,27 +444,4 @@ class MidtransController extends Controller
         ];
     }
 
-    private function normalizePaymentType(?string $type): string
-    {
-        $type = strtolower(trim((string) $type));
-        $allowed = ['credit_card', 'bank_transfer', 'ewallet', 'gopay', 'qris', 'cstore', 'kredivo', 'akulaku'];
-        if (in_array($type, $allowed, true)) {
-            return $type;
-        }
-        if (str_contains($type, 'card')) {
-            return 'credit_card';
-        }
-        if (preg_match('/(va|bank|echannel|bca|bni|bri|mandiri|permata)/', $type)) {
-            return 'bank_transfer';
-        }
-
-        return $type === '' ? 'bank_transfer' : 'ewallet';
-    }
-
-    private function normalizeCourier(?string $courier): ?string
-    {
-        $courier = strtoupper(trim((string) $courier));
-
-        return in_array($courier, ['JNE', 'POS', 'SICEPAT'], true) ? $courier : null;
-    }
 }
