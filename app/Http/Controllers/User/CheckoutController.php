@@ -195,10 +195,9 @@ class CheckoutController extends Controller
             }
             $couponCode = \App\Models\Coupon::normalizeCode($request->input('coupon_code', ''));
             $discount = 0;
-            $coupon = null;
             if ($couponCode !== '') {
-                $coupon = \App\Models\Coupon::where('code', $couponCode)->lockForUpdate()->first();
-                if (! $coupon || ! $coupon->isUsableFor($grossAmount)) {
+                $coupon = \App\Models\Coupon::findUsableByCode($couponCode, $grossAmount, forUpdate: true);
+                if (! $coupon) {
                     DB::rollBack();
 
                     return response()->json(['success' => false, 'message' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
@@ -324,8 +323,8 @@ class CheckoutController extends Controller
         if ($code === '') {
             return response()->json(['success' => false, 'message' => 'Kode kupon wajib diisi.'], 422);
         }
-        $coupon = \App\Models\Coupon::where('code', $code)->first();
-        if (! $coupon || ! $coupon->isUsableFor($subtotal)) {
+        $coupon = \App\Models\Coupon::findUsableByCode($code, $subtotal);
+        if (! $coupon) {
             return response()->json(['success' => false, 'message' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
         }
         $discount = $coupon->discountFor($subtotal);

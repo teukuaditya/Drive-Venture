@@ -40,6 +40,23 @@ class Coupon extends Model
         return strtoupper(trim((string) $code));
     }
 
+    public static function findUsableByCode(?string $code, int $subtotal, bool $forUpdate = false): ?self
+    {
+        $normalized = self::normalizeCode($code);
+        if ($normalized === '') {
+            return null;
+        }
+
+        $query = self::query()->where('code', $normalized);
+        if ($forUpdate) {
+            $query->lockForUpdate();
+        }
+
+        $coupon = $query->first();
+
+        return ($coupon && $coupon->isUsableFor($subtotal)) ? $coupon : null;
+    }
+
     public function isUsableFor(int $subtotal): bool
     {
         if (! $this->is_active) {

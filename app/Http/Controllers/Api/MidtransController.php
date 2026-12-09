@@ -111,10 +111,9 @@ class MidtransController extends Controller
 
         $couponCode = \App\Models\Coupon::normalizeCode($request->input('coupon_code', ''));
         $discount = 0;
-        $coupon = null;
         if ($couponCode !== '') {
-            $coupon = \App\Models\Coupon::where('code', $couponCode)->first();
-            if (! $coupon || ! $coupon->isUsableFor($calculatedItemsTotal)) {
+            $coupon = \App\Models\Coupon::findUsableByCode($couponCode, $calculatedItemsTotal);
+            if (! $coupon) {
                 return response()->json(['error' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
             }
             $discount = $coupon->discountFor($calculatedItemsTotal);
