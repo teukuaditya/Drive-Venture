@@ -35,6 +35,11 @@ class Coupon extends Model
         'is_active' => 'boolean',
     ];
 
+    public static function normalizeCode(?string $code): string
+    {
+        return strtoupper(trim((string) $code));
+    }
+
     public function isUsableFor(int $subtotal): bool
     {
         if (! $this->is_active) {

@@ -193,8 +193,9 @@ class CheckoutController extends Controller
                 }
                 $shippingCost = $quote['cost'];
             }
-            $couponCode = strtoupper(trim((string) $request->input('coupon_code', '')));
+            $couponCode = \App\Models\Coupon::normalizeCode($request->input('coupon_code', ''));
             $discount = 0;
+            $coupon = null;
             if ($couponCode !== '') {
                 $coupon = \App\Models\Coupon::where('code', $couponCode)->lockForUpdate()->first();
                 if (! $coupon || ! $coupon->isUsableFor($grossAmount)) {
@@ -318,7 +319,7 @@ class CheckoutController extends Controller
 
     public function applyCoupon(Request $request)
     {
-        $code = strtoupper(trim((string) $request->input('coupon_code', '')));
+        $code = \App\Models\Coupon::normalizeCode($request->input('coupon_code', ''));
         $subtotal = max(0, (int) $request->input('subtotal', 0));
         if ($code === '') {
             return response()->json(['success' => false, 'message' => 'Kode kupon wajib diisi.'], 422);

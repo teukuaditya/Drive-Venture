@@ -109,7 +109,7 @@ class MidtransController extends Controller
             $itemDetails[] = $shipping['item'];
         }
 
-        $couponCode = strtoupper(trim((string) $request->input('coupon_code', '')));
+        $couponCode = \App\Models\Coupon::normalizeCode($request->input('coupon_code', ''));
         $discount = 0;
         $coupon = null;
         if ($couponCode !== '') {
