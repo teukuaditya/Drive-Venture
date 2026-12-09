@@ -4,7 +4,7 @@ use App\Http\Controllers\Admin\ChatController as AdminChatController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 // USER (Frontend) Controllers
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
-use App\Http\Controllers\CartController;
+use App\Http\Controllers\Admin\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
