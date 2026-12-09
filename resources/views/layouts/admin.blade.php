@@ -71,6 +71,7 @@
     </style>
 
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('css/flatpickr-custom.css') }}?v={{ file_exists(public_path('css/flatpickr-custom.css')) ? filemtime(public_path('css/flatpickr-custom.css')) : time() }}">
 </head>
 
 <body id="page-top" class="font-jakarta">

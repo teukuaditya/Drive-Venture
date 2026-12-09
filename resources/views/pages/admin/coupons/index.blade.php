@@ -165,36 +165,7 @@
 </div>
 @endsection
 @push('styles')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/themes/airbnb.css">
-<style>
-  .adm-date-field{position:relative;}
-  .adm-date-field__icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#64748B;pointer-events:none;z-index:3;font-size:14px;}
-  .adm-date-clear{position:absolute;right:40px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:0;border-radius:8px;background:transparent;color:#94A3B8;display:none;align-items:center;justify-content:center;z-index:4;padding:0;}
-  .adm-date-clear:hover{background:#F1F5F9;color:#334155;}
-  .adm-date-field.has-value .adm-date-clear{display:inline-flex;}
-  .adm-date-input{cursor:pointer;background:#fff !important;}
-  .adm-date-input:focus{border-color:#94A3B8 !important;box-shadow:0 0 0 3px rgba(148,163,184,.15) !important;}
-  .flatpickr-calendar{border:0;border-radius:18px;box-shadow:0 20px 45px rgba(15,23,42,.16);font-family:inherit;overflow:hidden;padding:6px;}
-  .flatpickr-calendar{z-index:1065;}
-  .flatpickr-calendar.open{z-index:1065;}
-  .flatpickr-months{padding:8px 4px 0;}
-  .flatpickr-months .flatpickr-month,.flatpickr-current-month .flatpickr-monthDropdown-months,.flatpickr-current-month input.cur-year{font-weight:700;color:#0F172A;font-size:14px;}
-  .flatpickr-current-month .flatpickr-monthDropdown-months{border-radius:8px;padding:2px 4px;}
-  .flatpickr-weekdays{padding:8px 0 4px;}
-  span.flatpickr-weekday{color:#64748B;font-weight:700;font-size:12px;}
-  .flatpickr-day{border-radius:10px;color:#334155;max-width:38px;height:38px;line-height:38px;margin:2px 0;}
-  .flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange,.flatpickr-day.selected:hover,.flatpickr-day.startRange:hover,.flatpickr-day.endRange:hover{background:#2563EB;border-color:#2563EB;color:#fff;box-shadow:none;}
-  .flatpickr-day.today{border-color:#93C5FD;color:#2563EB;}
-  .flatpickr-day.today:hover,.flatpickr-day:hover{background:#EFF6FF;border-color:#EFF6FF;color:#1D4ED8;}
-  .flatpickr-day.prevMonthDay,.flatpickr-day.nextMonthDay{color:#94A3B8;}
-  .flatpickr-months .flatpickr-prev-month,.flatpickr-months .flatpickr-next-month{padding:10px;border-radius:10px;fill:#334155;color:#334155;}
-  .flatpickr-months .flatpickr-prev-month:hover,.flatpickr-months .flatpickr-next-month:hover{background:#F1F5F9;}
-  .flatpickr-time{border-top:1px solid #EEF2F7;margin-top:8px;padding-top:10px;max-height:52px;}
-  .flatpickr-time input,.flatpickr-time .flatpickr-am-pm{font-weight:700;color:#0F172A;font-size:14px;border-radius:8px;}
-  .flatpickr-time input:hover,.flatpickr-time .flatpickr-am-pm:hover,.flatpickr-time input:focus,.flatpickr-time .flatpickr-am-pm:focus{background:#F8FAFC;}
-  .flatpickr-time .numInputWrapper span.arrowUp:after{border-bottom-color:#64748B;}
-  .flatpickr-time .numInputWrapper span.arrowDown:after{border-top-color:#64748B;}
-</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
 @endpush
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
@@ -203,8 +174,37 @@
 document.addEventListener('DOMContentLoaded', function(){
   var form=document.getElementById('couponForm'), method=document.getElementById('couponMethod'), title=document.getElementById('couponModalTitle');
   var typeEl=document.getElementById('coupon_type'), valueEl=document.getElementById('coupon_value');
+  function enhancePicker(fp){
+    if(!fp || !fp.calendarContainer || fp.calendarContainer.dataset.drvnEnhanced) return;
+    fp.calendarContainer.dataset.drvnEnhanced = '1';
+    fp.calendarContainer.classList.add('drvn-fp');
+    var footer = document.createElement('div');
+    footer.className = 'drvn-fp-footer';
+    footer.innerHTML = '<button type="button" class="drvn-fp-btn drvn-fp-btn-clear" data-fp-action="clear">Hapus</button><button type="button" class="drvn-fp-btn drvn-fp-btn-now" data-fp-action="today">Hari ini</button>';
+    footer.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-fp-action]');
+      if(!btn) return;
+      e.preventDefault(); e.stopPropagation();
+      if(btn.dataset.fpAction === 'clear'){ fp.clear(); fp.close(); }
+      if(btn.dataset.fpAction === 'today'){
+        var now = new Date();
+        now.setSeconds(0,0);
+        var mins = now.getMinutes();
+        var step = 5;
+        now.setMinutes(Math.ceil(mins / step) * step);
+        fp.setDate(now, true);
+      }
+    });
+    fp.calendarContainer.appendChild(footer);
+  }
+  function syncDateFieldState(picker){
+    var wrap = picker && (picker.altInput || picker.input);
+    if(!wrap) return;
+    var field = wrap.closest('.adm-date-field');
+    if(field){ field.classList.toggle('has-value', !!picker.input.value); }
+  }
   var fpOptions = {
-    locale: 'id',
+    locale: (flatpickr.l10ns && flatpickr.l10ns.id) ? flatpickr.l10ns.id : 'default',
     enableTime: true,
     time_24hr: true,
     minuteIncrement: 5,
@@ -214,25 +214,20 @@ document.addEventListener('DOMContentLoaded', function(){
     allowInput: false,
     disableMobile: true,
     monthSelectorType: 'dropdown',
-    prevArrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>',
-    nextArrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 6 15 12 9 18"></polyline></svg>'
+    prevArrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+    nextArrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>',
+    onReady: function(selectedDates, dateStr, fp){ enhancePicker(fp); syncDateFieldState(fp); }
   };
-  function syncDateFieldState(picker){
-    var wrap = picker && (picker.altInput || picker.input);
-    if(!wrap) return;
-    var field = wrap.closest('.adm-date-field');
-    if(field){ field.classList.toggle('has-value', !!picker.input.value); }
-  }
   var startsPicker = flatpickr('#coupon_starts_at', Object.assign({}, fpOptions, {
-    onChange: function(selectedDates){
+    onChange: function(selectedDates, dateStr, fp){
       if(selectedDates[0]) { endsPicker.set('minDate', selectedDates[0]); } else { endsPicker.set('minDate', null); }
-      syncDateFieldState(startsPicker);
+      syncDateFieldState(fp || startsPicker);
     }
   }));
   var endsPicker = flatpickr('#coupon_ends_at', Object.assign({}, fpOptions, {
-    onChange: function(selectedDates){
+    onChange: function(selectedDates, dateStr, fp){
       if(selectedDates[0]) { startsPicker.set('maxDate', selectedDates[0]); } else { startsPicker.set('maxDate', null); }
-      syncDateFieldState(endsPicker);
+      syncDateFieldState(fp || endsPicker);
     }
   }));
   function setDateValue(picker, value){
