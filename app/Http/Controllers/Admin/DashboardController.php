@@ -51,25 +51,29 @@ class DashboardController extends Controller
             ]);
         }
 
-        $products = Product::where('title', 'like', "%{$q}%")
-            ->orWhere('brand', 'like', "%{$q}%")
+        $products = Product::query()
+            ->where(function ($query) use ($q) {
+                $query->where('title', 'like', "%{$q}%")
+                    ->orWhere('brand', 'like', "%{$q}%");
+            })
             ->limit(4)
             ->get()
             ->map(function ($p) {
-                $img = is_array($p->image) ? ($p->image[0] ?? null) : $p->image;
-
                 return [
                     'id' => $p->id,
                     'title' => $p->title,
                     'brand' => $p->brand,
                     'price_formatted' => 'Rp '.number_format($p->price, 0, ',', '.'),
-                    'image_url' => $img ? asset('storage/products/'.$img) : null,
+                    'image_url' => $p->primaryImageUrl(),
                     'url' => route('admin.products.index').'?highlight='.$p->id,
                 ];
             });
 
-        $transactions = Transaction::where('order_id', 'like', "%{$q}%")
-            ->orWhere('customer_name', 'like', "%{$q}%")
+        $transactions = Transaction::query()
+            ->where(function ($query) use ($q) {
+                $query->where('order_id', 'like', "%{$q}%")
+                    ->orWhere('customer_name', 'like', "%{$q}%");
+            })
             ->limit(4)
             ->get()
             ->map(function ($t) {
