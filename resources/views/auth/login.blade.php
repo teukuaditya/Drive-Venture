@@ -3,6 +3,7 @@
 @section('title', 'Login | DRVN')
 @section('hide-header', true)
 @section('hide-footer', true)
+@section('body-class', 'auth-page')
 
 @push('styles')
 <style>
@@ -166,12 +167,14 @@
 
     /* Centered layout for auth container */
     .app-auth {
-        margin: 32px auto 80px;
-        min-height: calc(100vh - 220px);
+        margin: 0 auto;
+        min-height: 100vh;
+        min-height: 100dvh;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 0 16px;
+        padding: 24px 16px;
+        box-sizing: border-box;
         position: relative;
         z-index: 1;
     }
@@ -194,9 +197,9 @@
     /* Responsive adjustments */
     @media (max-width: 991.98px) {
         .app-auth {
-            margin: 20px auto 60px;
-            min-height: auto;
-            padding: 0 14px;
+            margin: 0 auto;
+            min-height: 100dvh;
+            padding: 20px 14px;
         }
 
         .app-auth__card {

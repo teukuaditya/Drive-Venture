@@ -3,6 +3,7 @@
 @section('title', 'Daftar | DRVN')
 @section('hide-header', true)
 @section('hide-footer', true)
+@section('body-class', 'auth-page')
 
 @push('styles')
 <style>

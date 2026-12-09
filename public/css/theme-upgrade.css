@@ -618,17 +618,28 @@ img, video, canvas { max-width: 100%; height: auto; }
    AUTH PAGES (login / register / password) — markup .app-auth
    ========================================================================== */
 html:has(.app-auth),
-body:has(.app-auth) {
+body:has(.app-auth),
+body.auth-page {
     max-width: 100%;
     overflow-x: hidden !important;
     touch-action: pan-y;
+    margin: 0;
+    padding: 0;
 }
 
-body:has(.app-auth) {
+body:has(.app-auth),
+body.auth-page {
     background:
         radial-gradient(100% 80% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(238, 242, 255, 0.5) 45%, rgba(245, 243, 255, 0.95) 100%),
         linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%) !important;
-    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+body.auth-page #content,
+body.auth-page main {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
 }
 
 /* Ambient Background Layer: strictly clipped, zero scroll leakage */
@@ -761,12 +772,14 @@ body:has(.app-auth) {
 .app-auth {
     --auth-ink: #17171d;
     --auth-line: #e9e9ef;
-    margin: 32px auto 80px;
-    min-height: calc(100vh - 220px);
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0 16px;
+    padding: 24px 16px;
+    box-sizing: border-box;
     font-family: inherit;
     position: relative;
     z-index: 1;
@@ -995,7 +1008,7 @@ body:has(.app-auth) {
 
 /* Panel brand mobile: disembunyikan agar form fokus */
 @media (max-width: 991.98px) {
-    .app-auth { margin-top: 90px; }
+    .app-auth { margin: 0 auto; min-height: 100dvh; padding: 20px 14px; }
     .app-auth__card { grid-template-columns: 1fr; }
     .app-auth__brand { display: none; }
     .app-auth__form { padding: 38px 26px 34px; }
