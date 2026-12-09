@@ -115,16 +115,17 @@
   background: var(--fp-surface) !important;
   color: var(--fp-text) !important;
   border: 1px solid var(--fp-border) !important;
-  border-radius: 10px;
-  padding: 6px 28px 6px 10px;
+  border-radius: 999px;
+  padding: 7px 30px 7px 12px;
   font-weight: 600;
   font-size: 13px;
   margin: 0;
   cursor: pointer;
   outline: none;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
-  background-position: right 8px center !important;
+  background-position: right 10px center !important;
 }
 .flatpickr-current-month .flatpickr-monthDropdown-months:hover,
 .flatpickr-current-month .flatpickr-monthDropdown-months:focus {
@@ -166,18 +167,19 @@
   background: var(--fp-surface) !important;
   color: var(--fp-text) !important;
   border: 1px solid var(--fp-border) !important;
-  border-radius: 10px;
-  padding: 6px 28px 6px 10px;
+  border-radius: 999px;
+  padding: 7px 30px 7px 12px;
   font-weight: 700;
   font-size: 13px;
   line-height: 1.2;
   margin: 0;
   cursor: pointer;
   outline: none;
-  min-width: 92px;
+  min-width: 96px;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
-  background-position: right 8px center !important;
+  background-position: right 10px center !important;
 }
 .drvn-year-select:hover,
 .drvn-year-select:focus {
