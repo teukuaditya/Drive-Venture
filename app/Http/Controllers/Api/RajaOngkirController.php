@@ -137,7 +137,11 @@ class RajaOngkirController extends Controller
      */
     public function searchDestinations(Request $request)
     {
-        $term = trim((string) ($request->term ?? ''));
+        $validated = $request->validate([
+            'term' => ['required', 'string', 'min:2', 'max:80', 'regex:/^[\pL\pN\s,.\-]+$/u'],
+        ]);
+
+        $term = trim((string) $validated['term']);
         if ($term === '') {
             return response()->json([]);
         }
@@ -148,8 +152,8 @@ class RajaOngkirController extends Controller
             return response()->json(array_slice($local, 0, 20));
         }
 
-        // 2) Tidak ada di lokal → butuh API. Hindari term 1 huruf menembak API.
-        if (mb_strlen($term) < 2 || empty(config('rajaongkir.api_key'))) {
+        // 2) Tidak ada di lokal → butuh API.
+        if (empty(config('rajaongkir.api_key'))) {
             return response()->json([]);
         }
 
@@ -176,11 +180,11 @@ class RajaOngkirController extends Controller
             // 404 (tidak ada) / 429 (kuota habis): cache kosong sebentar agar tidak
             // menembak API berulang, dan jangan bikin frontend error/spinner.
             Cache::put($cacheKey, [], now()->addMinutes(10));
-            Log::warning('RajaOngkir search non-200', ['status' => $response->status(), 'term' => $term]);
+            Log::warning('RajaOngkir search non-200', ['status' => $response->status()]);
 
             return response()->json([]);
         } catch (\Throwable $e) {
-            Log::error('searchDestinations: '.$e->getMessage());
+            Log::error('searchDestinations failed', ['error' => $e->getMessage()]);
 
             return response()->json([]);
         }

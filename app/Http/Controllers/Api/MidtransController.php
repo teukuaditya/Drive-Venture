@@ -294,15 +294,22 @@ class MidtransController extends Controller
      */
     public function handleMidtransCallback(Request $request)
     {
-        Log::info('Midtrans Callback Received:', ['data' => $request->all()]);
-
         $orderId = $request->input('order_id');
         $statusCode = $request->input('status_code');
         $grossAmount = $request->input('gross_amount');
         $signatureKey = $request->input('signature_key');
+
+        Log::info('Midtrans callback received', [
+            'order_id' => $orderId,
+            'transaction_status' => $request->input('transaction_status'),
+            'status_code' => $statusCode,
+            'payment_type' => $request->input('payment_type'),
+            'fraud_status' => $request->input('fraud_status'),
+        ]);
+
         // Temuan audit K5: baca lewat config, BUKAN env() (rusak setelah config:cache)
         if (! $this->isValidSignature($orderId, $statusCode, $grossAmount, $signatureKey)) {
-            Log::warning('Invalid Signature Key:', ['order_id' => $orderId]);
+            Log::warning('Midtrans callback invalid signature', ['order_id' => $orderId]);
 
             return response()->json(['error' => 'Invalid Signature Key'], 403);
         }

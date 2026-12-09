@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Route untuk menghitung ongkos kirim dengan mengirimkan data ke RajaOngkir
-Route::get('/search-destinations', [RajaOngkirController::class, 'searchDestinations']);
+Route::get('/search-destinations', [RajaOngkirController::class, 'searchDestinations'])->middleware('throttle:30,1');
 
 // Route untuk menangani callback dari Midtrans (setelah pembayaran)
 // Snap token dipindah ke route web auth (throttle + session auth) untuk mencegah abuse publik.
