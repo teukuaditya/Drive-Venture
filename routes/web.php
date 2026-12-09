@@ -7,7 +7,7 @@ use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\CartController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ProductController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\User\AboutController as UserAboutController;
 use App\Http\Controllers\User\CartController as UserCartController;
