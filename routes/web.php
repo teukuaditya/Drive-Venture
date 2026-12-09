@@ -23,7 +23,6 @@ use App\Http\Controllers\User\ReviewController as UserReviewController;
 use App\Http\Controllers\User\UserController as UserUserController;
 use App\Http\Controllers\User\WishlistController as UserWishlistController;
 use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /**
