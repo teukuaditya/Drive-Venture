@@ -125,14 +125,20 @@
                         <div class="col-md-5">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_starts_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Mulai Berlaku <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
-                                <input class="form-control" type="datetime-local" name="starts_at" id="coupon_starts_at" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div class="adm-date-field">
+                                    <span class="adm-date-field__icon"><i class="far fa-calendar-alt"></i></span>
+                                    <input class="form-control adm-date-input" type="text" name="starts_at" id="coupon_starts_at" placeholder="Pilih tanggal & waktu mulai" autocomplete="off" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 42px 10px 14px;box-shadow:none;background:#fff;">
+                                </div>
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika langsung aktif.</div>
                             </div>
                         </div>
                         <div class="col-md-5">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_ends_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Berakhir <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
-                                <input class="form-control" type="datetime-local" name="ends_at" id="coupon_ends_at" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <div class="adm-date-field">
+                                    <span class="adm-date-field__icon"><i class="far fa-calendar-alt"></i></span>
+                                    <input class="form-control adm-date-input" type="text" name="ends_at" id="coupon_ends_at" placeholder="Pilih tanggal & waktu berakhir" autocomplete="off" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 42px 10px 14px;box-shadow:none;background:#fff;">
+                                </div>
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika tidak ada batas waktu.</div>
                             </div>
                         </div>
@@ -156,11 +162,50 @@
     </div>
 </div>
 @endsection
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+  .adm-date-field{position:relative;}
+  .adm-date-field__icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#64748B;pointer-events:none;z-index:2;}
+  .adm-date-input{cursor:pointer;}
+  .flatpickr-calendar{border:1px solid #E2E8F0;border-radius:16px;box-shadow:0 18px 40px rgba(15,23,42,.12);font-family:inherit;overflow:hidden;}
+  .flatpickr-months .flatpickr-month,.flatpickr-current-month .flatpickr-monthDropdown-months,.flatpickr-current-month input.cur-year{font-weight:700;color:#0F172A;}
+  .flatpickr-weekday{color:#64748B;font-weight:700;}
+  .flatpickr-day{border-radius:10px;color:#334155;}
+  .flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange,.flatpickr-day.selected:hover{background:#0F172A;border-color:#0F172A;color:#fff;}
+  .flatpickr-day.today{border-color:#94A3B8;}
+  .flatpickr-day:hover{background:#EEF2FF;border-color:#EEF2FF;}
+  .flatpickr-time{border-top:1px solid #EEF2F7;}
+  .flatpickr-time input,.flatpickr-time .flatpickr-am-pm{font-weight:600;color:#0F172A;}
+</style>
+@endpush
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   var form=document.getElementById('couponForm'), method=document.getElementById('couponMethod'), title=document.getElementById('couponModalTitle');
   var typeEl=document.getElementById('coupon_type'), valueEl=document.getElementById('coupon_value');
+  var fpOptions = {
+    enableTime: true,
+    time_24hr: true,
+    minuteIncrement: 5,
+    dateFormat: 'Y-m-dTH:i',
+    altInput: true,
+    altFormat: 'd M Y, H:i',
+    allowInput: true,
+    disableMobile: true
+  };
+  var startsPicker = flatpickr('#coupon_starts_at', Object.assign({}, fpOptions, {
+    onChange: function(selectedDates){ if(selectedDates[0]) { endsPicker.set('minDate', selectedDates[0]); } }
+  }));
+  var endsPicker = flatpickr('#coupon_ends_at', Object.assign({}, fpOptions, {
+    onChange: function(selectedDates){ if(selectedDates[0]) { startsPicker.set('maxDate', selectedDates[0]); } }
+  }));
+  function setDateValue(picker, value){
+    if(!value){ picker.clear(); return; }
+    picker.setDate(value, true, 'Y-m-dTH:i');
+  }
+  function clearDateLimits(){ startsPicker.set('maxDate', null); endsPicker.set('minDate', null); }
   function syncCouponValueUi(){
     if(typeEl.value==='percent'){ valueEl.max=100; valueEl.placeholder='Contoh: 10'; }
     else { valueEl.removeAttribute('max'); valueEl.placeholder='Contoh: 10000'; }
@@ -168,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function(){
   typeEl.addEventListener('change', syncCouponValueUi);
   syncCouponValueUi();
   document.getElementById('addCouponBtn').addEventListener('click', function(){
-    form.action='{{ route('admin.coupons.store') }}'; method.value='POST'; title.textContent='Add Coupon'; form.reset(); document.getElementById('coupon_id').value=''; document.getElementById('coupon_is_active').value='1'; syncCouponValueUi();
+    form.action='{{ route('admin.coupons.store') }}'; method.value='POST'; title.textContent='Add Coupon'; form.reset(); document.getElementById('coupon_id').value=''; document.getElementById('coupon_is_active').value='1'; clearDateLimits(); startsPicker.clear(); endsPicker.clear(); syncCouponValueUi();
   });
   document.querySelectorAll('.edit-coupon').forEach(function(btn){
     btn.addEventListener('click', function(e){ e.preventDefault();
@@ -180,8 +225,9 @@ document.addEventListener('DOMContentLoaded', function(){
       document.getElementById('coupon_min_order').value=btn.dataset.minOrder||btn.dataset.min_order||0;
       document.getElementById('coupon_max_discount').value=btn.dataset.maxDiscount||btn.dataset.max_discount||'';
       document.getElementById('coupon_max_uses').value=btn.dataset.maxUses||btn.dataset.max_uses||'';
-      document.getElementById('coupon_starts_at').value=btn.dataset.startsAt||btn.dataset.starts_at||'';
-      document.getElementById('coupon_ends_at').value=btn.dataset.endsAt||btn.dataset.ends_at||'';
+      clearDateLimits();
+      setDateValue(startsPicker, btn.dataset.startsAt||btn.dataset.starts_at||'');
+      setDateValue(endsPicker, btn.dataset.endsAt||btn.dataset.ends_at||'');
       document.getElementById('coupon_is_active').value=btn.dataset.active||'1';
       $('#couponModal').modal('show');
     });
@@ -198,8 +244,9 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('coupon_min_order').value=@json(old('min_order', 0));
     document.getElementById('coupon_max_discount').value=@json(old('max_discount'));
     document.getElementById('coupon_max_uses').value=@json(old('max_uses'));
-    document.getElementById('coupon_starts_at').value=@json(old('starts_at'));
-    document.getElementById('coupon_ends_at').value=@json(old('ends_at'));
+    clearDateLimits();
+    setDateValue(startsPicker, @json(old('starts_at')));
+    setDateValue(endsPicker, @json(old('ends_at')));
     document.getElementById('coupon_is_active').value=@json(old('is_active', '1'));
     $('#couponModal').modal('show');
   @endif
