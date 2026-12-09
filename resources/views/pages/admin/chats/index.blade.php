@@ -32,15 +32,7 @@
                             <div class="chat-list__body">
                                 <div class="chat-list__top">
                                     <strong class="chat-list__name">{{ $c->user->name ?? 'User' }}</strong>
-                                    <span class="chat-list__time">@php
-                                        $lastAt = $c->last_message_at?->copy()->timezone(config('app.timezone'));
-                                        $timeLabel = '';
-                                        if ($lastAt) {
-                                            if ($lastAt->isToday()) $timeLabel = 'Today';
-                                            elseif ($lastAt->isYesterday()) $timeLabel = 'Yesterday';
-                                            else $timeLabel = $lastAt->format('d/m/Y');
-                                        }
-                                    @endphp{{ $timeLabel }}</span>
+                                    <span class="chat-list__time">{{ ($t = $c->last_message_at?->copy()->timezone(config('app.timezone'))) ? ($t->isToday() ? 'Today' : ($t->isYesterday() ? 'Yesterday' : $t->format('d/m/Y'))) : '' }}</span>
                                 </div>
                                 <div class="chat-list__bottom">
                                     @php
