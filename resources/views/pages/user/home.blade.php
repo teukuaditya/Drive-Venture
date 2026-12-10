@@ -94,10 +94,11 @@
             @endphp
             <div class="col-6 col-md-3 p-b-35 product-item {{ strtolower($catName) }}" data-reveal style="--rv-delay: {{ ($loop->index % 4) * 70 }}ms">
                 <div class="block2 home-product-card" style="position:relative;">
-                    <div class="block2-pic hov-img0 home-prod-pic">
+                    <div class="block2-pic hov-img0 home-prod-pic img-skel">
                         <span style="position:absolute;top:12px;left:12px;z-index:4;background:{{ $rank === 1 ? 'linear-gradient(135deg,#F59E0B,#F97316)' : ($rank === 2 ? 'linear-gradient(135deg,#64748B,#475569)' : ($rank === 3 ? 'linear-gradient(135deg,#B45309,#92400E)' : '#111827')) }};color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;box-shadow:0 8px 20px rgba(15,23,42,.18);">#{{ $rank }} Best Seller</span>
                         <a href="{{ route('user.products.show', $product->id) }}">
-                            <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" loading="lazy" class="home-prod-img">
+                            <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" loading="lazy" decoding="async" class="home-prod-img"
+                                 onload="this.closest('.img-skel')?.classList.add('is-loaded')" onerror="this.closest('.img-skel')?.classList.add('is-loaded')">
                         </a>
                         <div class="home-prod-actions" aria-label="Aksi cepat">
                             @auth
