@@ -35,13 +35,14 @@
             <div class="col-lg-2 col-md-3 col-6 site-footer__col">
                 <h4 class="site-footer__heading">Kategori</h4>
                 <ul class="site-footer__links">
-                    @forelse ($categories as $category)
+                    @forelse (($footerCategories ?? $categories) as $category)
                         <li><a href="{{ route('user.products.index', ['category' => $category->category_name]) }}">
                             {{ $category->category_name }}
                         </a></li>
                     @empty
                         <li><span class="site-footer__muted">Belum ada kategori</span></li>
                     @endforelse
+                    <li><a href="{{ route('user.categories.index') }}" class="site-footer__more-link">Lihat semua kategori <i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
                 </ul>
             </div>
 

@@ -122,7 +122,7 @@ class AppServiceProvider extends ServiceProvider
          * Dibersihkan otomatis lewat model events di bawah setiap encode/list.
          */
         if (Schema::hasTable('categories')) {
-            view()->share('categories', Cache::rememberForever(
+            $categoryMenuData = Cache::rememberForever(
                 'shares.categories.v3',
                 function () {
                     $categories = Category::query()->orderBy('category_name')->get();
@@ -153,7 +153,20 @@ class AppServiceProvider extends ServiceProvider
                     }
                     return $categories;
                 }
-            ));
+            );
+            view()->share('categories', $categoryMenuData);
+
+            $footerCategories = Cache::rememberForever(
+                'shares.footer_categories.v1',
+                fn () => Category::query()
+                    ->withCount('products')
+                    ->whereHas('products')
+                    ->orderByDesc('products_count')
+                    ->orderBy('category_name')
+                    ->limit(6)
+                    ->get()
+            );
+            view()->share('footerCategories', $footerCategories);
         }
 
         /*
@@ -163,6 +176,7 @@ class AppServiceProvider extends ServiceProvider
         $forgetCategoryMenu = function () {
             Cache::forget('shares.categories.v2');
             Cache::forget('shares.categories.v3');
+            Cache::forget('shares.footer_categories.v1');
         };
         Category::saved($forgetCategoryMenu);
         Category::deleted($forgetCategoryMenu);

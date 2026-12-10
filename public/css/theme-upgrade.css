@@ -542,6 +542,17 @@ body.page-home .section-slide {
     transition: color .18s ease;
 }
 .site-footer__links a:hover { color: #fff; }
+.site-footer__links .site-footer__more-link {
+    color: #c7d2fe;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+.site-footer__links .site-footer__more-link:hover { color: #fff; }
+.site-footer__links .site-footer__more-link i { font-size: 11px; transition: transform .2s ease; }
+.site-footer__links .site-footer__more-link:hover i { transform: translateX(3px); }
 
 .site-footer__muted { opacity: .55; }
 .site-footer__links .site-footer__muted--with-icon,
