@@ -28,7 +28,7 @@
                             <ul class="sub-menu">
                                 @foreach ($categories as $category)
                                 <li><a
-                                        href="{{ route('user.categories.products', $category->id) }}">{{ $category->category_name }}</a>
+                                        href="{{ route('user.products.index', ['category' => $category->category_name]) }}">{{ $category->category_name }}</a>
                                 </li>
                                 @endforeach
                             </ul>

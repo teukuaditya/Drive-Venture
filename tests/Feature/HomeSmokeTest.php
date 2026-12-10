@@ -27,13 +27,14 @@ class HomeSmokeTest extends TestCase
         $this->get('/products/search?query=ref')->assertOk();
     }
 
-    public function test_kategori_manapun_200(): void
+    public function test_kategori_redirect_ke_produk_dengan_filter(): void
     {
-        $ids = \App\Models\Category::pluck('id');
-        $this->assertTrue($ids->isNotEmpty(), 'Seed kategori tidak boleh kosong');
+        $categories = \App\Models\Category::get(['id', 'category_name']);
+        $this->assertTrue($categories->isNotEmpty(), 'Seed kategori tidak boleh kosong');
 
-        foreach ($ids as $id) {
-            $this->get(route('user.categories.products', $id))->assertOk();
+        foreach ($categories as $category) {
+            $this->get(route('user.categories.products', $category->id))
+                ->assertRedirect(route('user.products.index', ['category' => $category->category_name]));
         }
     }
 

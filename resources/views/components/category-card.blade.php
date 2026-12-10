@@ -15,7 +15,7 @@
          alt="{{ $category->category_name }}"
          loading="lazy">
 
-    <a href="{{ route('user.categories.products', $category->id) }}"
+    <a href="{{ route('user.products.index', ['category' => $category->category_name]) }}"
        class="block1-txt ab-t-l s-full flex-col-l-sb p-lr-38 p-tb-34 trans-03 respon3 cat-card__overlay"
        aria-label="Lihat produk kategori {{ $category->category_name }}">
         <div class="block1-txt-child1 flex-col-l cat-card__text">

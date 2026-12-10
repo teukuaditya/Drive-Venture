@@ -36,7 +36,7 @@
                 <h4 class="site-footer__heading">Kategori</h4>
                 <ul class="site-footer__links">
                     @forelse ($categories as $category)
-                        <li><a href="{{ route('user.categories.products', $category->id) }}">
+                        <li><a href="{{ route('user.products.index', ['category' => $category->category_name]) }}">
                             {{ $category->category_name }}
                         </a></li>
                     @empty
