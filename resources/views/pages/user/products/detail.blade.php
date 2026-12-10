@@ -133,17 +133,14 @@
                                         <div class="d-flex align-items-center">
                                             <!-- Quantity input -->
                                             <div class="wrap-num-product flex-w m-r-20 m-tb-10">
-                                                <div class="btn-num-product-down cl8 hov-btn3 trans-04 flex-c-m"
-                                                    onclick="decreaseQuantity()">
+                                                <div class="btn-num-product-down cl8 hov-btn3 trans-04 flex-c-m">
                                                     <i class="fs-16 zmdi zmdi-minus"></i>
                                                 </div>
 
                                                 <input class="mtext-104 cl3 txt-center num-product" type="number"
-                                                    name="quantity" id="quantity" value="1" min="1"
-                                                    onchange="updateQuantity()">
+                                                    name="quantity" id="quantity" value="1" min="1">
 
-                                                <div class="btn-num-product-up cl8 hov-btn3 trans-04 flex-c-m"
-                                                    onclick="increaseQuantity()">
+                                                <div class="btn-num-product-up cl8 hov-btn3 trans-04 flex-c-m">
                                                     <i class="fs-16 zmdi zmdi-plus"></i>
                                                 </div>
                                             </div>
@@ -907,11 +904,22 @@
             });
         }
 
-        // expose for inline handlers
-        window.updateSize = function(){};
-        window.updateQuantity = syncQtyMax;
-        window.increaseQuantity = function(){ if(!qtyInput) return; var max=parseInt(stockEl?stockEl.dataset.stock:selectedStock,10)||0; var v=parseInt(qtyInput.value||'1',10)||1; if(max>0 && v>=max) return; qtyInput.value=v+1; };
-        window.decreaseQuantity = function(){ if(!qtyInput) return; var v=parseInt(qtyInput.value||'1',10)||1; if(v>1) qtyInput.value=v-1; };
+        // Quantity controls (replace theme handlers to respect stock max)
+        var $wrap = $(cartForm).find('.wrap-num-product');
+        $wrap.find('.btn-num-product-up').off('click').on('click', function(){
+            if(!qtyInput) return;
+            var max = parseInt(stockEl ? stockEl.dataset.stock : selectedStock, 10) || 0;
+            var v = parseInt(qtyInput.value || '1', 10) || 1;
+            if (max <= 0) { qtyInput.value = 1; return; }
+            if (v >= max) { qtyInput.value = max; return; }
+            qtyInput.value = v + 1;
+        });
+        $wrap.find('.btn-num-product-down').off('click').on('click', function(){
+            if(!qtyInput) return;
+            var v = parseInt(qtyInput.value || '1', 10) || 1;
+            if (v > 1) qtyInput.value = v - 1;
+        });
+        $(qtyInput).off('change').on('change input', syncQtyMax);
     })();
     </script>
 @endpush
