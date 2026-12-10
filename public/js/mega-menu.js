@@ -9,9 +9,15 @@
   var visuals = Array.prototype.slice.call(nav.querySelectorAll('.mega-menu__visual'));
   var closeTimer = null;
 
+  function positionPanel() {
+    var rect = trigger.getBoundingClientRect();
+    panel.style.top = (rect.bottom + 14) + 'px';
+  }
+
   function openMenu() {
     if (window.innerWidth <= 991) return;
     clearTimeout(closeTimer);
+    positionPanel();
     nav.classList.add('is-open');
     if (trigger) trigger.setAttribute('aria-expanded', 'true');
   }
@@ -45,6 +51,8 @@
   nav.addEventListener('mouseleave', scheduleClose);
   panel.addEventListener('mouseenter', openMenu);
   panel.addEventListener('mouseleave', scheduleClose);
+  window.addEventListener('resize', function(){ if(nav.classList.contains('is-open')) positionPanel(); });
+  window.addEventListener('scroll', function(){ if(nav.classList.contains('is-open')) positionPanel(); }, true);
 
   // Trigger keyboard
   if (trigger) {
