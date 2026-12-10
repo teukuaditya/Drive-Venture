@@ -8,7 +8,9 @@ document.addEventListener('click', function (e) {
     if (!input) return;
     var show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    btn.innerHTML = '<i class="fa ' + (show ? 'fa-eye-slash' : 'fa-eye') + '"></i>';
+    btn.innerHTML = '<i class="fa ' + (show ? 'fa-eye-slash' : 'fa-eye') + '" aria-hidden="true"></i>';
     btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+    btn.setAttribute('title', show ? 'Sembunyikan password' : 'Tampilkan password');
+    btn.setAttribute('aria-pressed', show ? 'true' : 'false');
     input.focus({ preventScroll: true });
 });

@@ -7,23 +7,42 @@
 
 @push('styles')
 <style>
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: hidden !important;
+        touch-action: pan-y;
+    }
+
+    body {
+        background:
+            radial-gradient(100% 80% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(238, 242, 255, 0.5) 45%, rgba(245, 243, 255, 0.95) 100%),
+            linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%) !important;
+        min-height: 100vh;
+    }
+
+    .auth-ambient { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden !important; pointer-events: none; z-index: -1; }
+    .auth-ambient__grid { position: absolute; inset: 0; background-image: radial-gradient(rgba(99, 102, 241, 0.10) 1.2px, transparent 1.2px); background-size: 26px 26px; mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, #000 40%, transparent 100%); -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 50%, #000 40%, transparent 100%); opacity: 0.65; pointer-events: none; }
+    .auth-ambient__blob { position: absolute; border-radius: 50%; opacity: 0.35; filter: blur(80px); -webkit-filter: blur(80px); pointer-events: none; will-change: transform; }
+    .auth-ambient__blob--1 { top: -80px; left: -60px; width: clamp(320px, 42vw, 560px); height: clamp(320px, 42vw, 560px); background: radial-gradient(circle at 40% 40%, #818CF8 0%, rgba(129, 140, 248, 0.75) 45%, rgba(129, 140, 248, 0.2) 75%, transparent 100%); animation: authBlobFloat1 18s ease-in-out infinite alternate; }
+    .auth-ambient__blob--2 { bottom: -100px; right: -80px; width: clamp(340px, 46vw, 620px); height: clamp(340px, 46vw, 620px); background: radial-gradient(circle at 60% 60%, #A78BFA 0%, rgba(167, 139, 250, 0.75) 45%, rgba(167, 139, 250, 0.2) 75%, transparent 100%); animation: authBlobFloat2 20s ease-in-out infinite alternate; }
+    .auth-ambient__blob--3 { top: 48%; right: -40px; transform: translateY(-50%); width: clamp(260px, 32vw, 440px); height: clamp(260px, 32vw, 440px); background: radial-gradient(circle at 50% 50%, #818CF8 0%, rgba(167, 139, 250, 0.7) 50%, rgba(129, 140, 248, 0.15) 80%, transparent 100%); animation: authBlobFloat3 16s ease-in-out infinite alternate; }
+    @keyframes authBlobFloat1 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(24px, 18px) scale(1.06); } 100% { transform: translate(-16px, 12px) scale(0.96); } }
+    @keyframes authBlobFloat2 { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-22px, -20px) scale(1.08); } 100% { transform: translate(14px, -10px) scale(0.95); } }
+    @keyframes authBlobFloat3 { 0% { transform: translateY(-50%) translate(0, 0) scale(1); } 50% { transform: translateY(-50%) translate(-18px, 14px) scale(1.05); } 100% { transform: translateY(-50%) translate(10px, -14px) scale(0.97); } }
+    @media (prefers-reduced-motion: reduce) { .auth-ambient__blob { animation: none !important; } }
+
     /* Divider */
     .app-auth__divider {
         display: flex;
         align-items: center;
         gap: 16px;
-        margin: 24px 0;
+        margin: 16px 0;
         color: #9ca3af;
         font-size: 14px;
     }
-
     .app-auth__divider::before,
-    .app-auth__divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: #e5e7eb;
-    }
+    .app-auth__divider::after { content: ""; flex: 1; height: 1px; background: #e5e7eb; }
 
     /* Google Button */
     .app-auth__google-btn {
@@ -32,7 +51,7 @@
         justify-content: center;
         gap: 10px;
         width: 100%;
-        padding: 14px 20px;
+        padding: 12px 20px;
         background: #fff;
         border: 1.5px solid #e5e7eb;
         border-radius: 12px;
@@ -43,26 +62,26 @@
         transition: all 0.2s ease;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
+    .app-auth__google-btn:hover { background: #f9fafb; border-color: #d1d5db; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); transform: translateY(-1px); }
+    .app-auth__google-btn:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+    .app-auth__google-btn svg { flex-shrink: 0; }
 
-    .app-auth__google-btn:hover {
-        background: #f9fafb;
-        border-color: #d1d5db;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-        transform: translateY(-1px);
-    }
-
-    .app-auth__google-btn:active {
-        transform: translateY(0);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    .app-auth__google-btn svg {
-        flex-shrink: 0;
-    }
+    .app-auth { margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; position: relative; z-index: 1; }
+    .app-auth__card { width: 100%; max-width: 980px; margin: 0 auto; position: relative; z-index: 2; background: #ffffff; border-radius: 24px; box-shadow: 0 24px 64px -12px rgba(99, 102, 241, 0.18), 0 12px 32px -8px rgba(23, 23, 29, 0.08); border: 1px solid rgba(255, 255, 255, 0.9); }
+    @media (max-width: 991.98px) { .app-auth { margin: 0 auto; min-height: 100dvh; padding: 20px 14px; } .app-auth__card { grid-template-columns: 1fr; border-radius: 20px; box-shadow: 0 16px 40px -10px rgba(99, 102, 241, 0.16), 0 8px 20px -6px rgba(23, 23, 29, 0.06); } }
+    @media (max-width: 768px) { .auth-ambient__blob--1 { width: 240px; height: 240px; top: -40px; left: -40px; filter: blur(55px); -webkit-filter: blur(55px); } .auth-ambient__blob--2 { width: 260px; height: 260px; bottom: -50px; right: -50px; filter: blur(55px); -webkit-filter: blur(55px); } .auth-ambient__blob--3 { width: 190px; height: 190px; right: -25px; filter: blur(55px); -webkit-filter: blur(55px); } }
 </style>
 @endpush
 
 @section('content')
+
+{{-- Ambient background glow & blobs (fixed, clipped, zero horizontal overflow) --}}
+<div class="auth-ambient" aria-hidden="true">
+    <div class="auth-ambient__grid"></div>
+    <div class="auth-ambient__blob auth-ambient__blob--1"></div>
+    <div class="auth-ambient__blob auth-ambient__blob--2"></div>
+    <div class="auth-ambient__blob auth-ambient__blob--3"></div>
+</div>
 
 <div class="app-auth">
     <div class="app-auth__card">
@@ -90,7 +109,13 @@
 
         {{-- Panel form (kanan) --}}
         <div class="app-auth__form">
-            <a href="{{ route('user.home') }}" class="app-auth__back" style="margin-bottom: 18px;">
+            <div class="app-auth__mobile-brand">
+                <a href="{{ route('user.home') }}" class="app-auth__mobile-logo">
+                    <img src="{{ asset('images/drvn-logo.png') }}" alt="DRVN">
+                    <span>DRVN STORE</span>
+                </a>
+            </div>
+            <a href="{{ route('user.home') }}" class="app-auth__back">
                 <i class="fa fa-arrow-left"></i> Kembali ke beranda
             </a>
             <div class="app-auth__head">
@@ -100,16 +125,11 @@
 
             {{-- Error Banner Alert --}}
             @if ($errors->any())
-                <div class="app-auth__alert-error" role="alert">
+                <div class="app-auth__alert-error" role="alert" aria-live="assertive">
                     <div class="app-auth__alert-title">
-                        <i class="fa fa-exclamation-triangle"></i>
-                        <span>Pendaftaran Belum Berhasil</span>
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                        <span>Pendaftaran belum berhasil. Periksa kembali data di bawah.</span>
                     </div>
-                    <ul class="app-auth__alert-list">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
                 </div>
             @endif
 
@@ -119,7 +139,9 @@
                 <div class="app-auth__field">
                     <label for="name">Nama Lengkap</label>
                     <input type="text" name="name" id="name" placeholder="Nama lengkap"
-                           value="{{ old('name') }}" required class="@error('name') is-invalid @enderror">
+                           value="{{ old('name') }}" required autocomplete="name" autofocus
+                           aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
+                           class="@error('name') is-invalid @enderror">
                     @error('name')
                         <span class="app-auth__error-msg" role="alert">
                             <i class="fa fa-exclamation-circle"></i> {{ $message }}
@@ -130,7 +152,9 @@
                 <div class="app-auth__field">
                     <label for="email">Email</label>
                     <input type="email" name="email" id="email" placeholder="nama@email.com"
-                           value="{{ old('email') }}" required class="@error('email') is-invalid @enderror">
+                           value="{{ old('email') }}" required autocomplete="email"
+                           aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                           class="@error('email') is-invalid @enderror">
                     @error('email')
                         <span class="app-auth__error-msg" role="alert">
                             <i class="fa fa-exclamation-circle"></i> {{ $message }}
@@ -141,10 +165,12 @@
                 <div class="app-auth__field">
                     <label for="password">Password</label>
                     <div class="pass-wrap">
-                        <input type="password" name="password" id="password" placeholder="Minimal 8 karakter" required class="@error('password') is-invalid @enderror">
+                        <input type="password" name="password" id="password" placeholder="Minimal 8 karakter" required autocomplete="new-password"
+                               aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                               class="@error('password') is-invalid @enderror">
                         <button type="button" class="pass-toggle" data-target="password"
-                                aria-label="Tampilkan password" title="Tampilkan password">
-                            <i class="fa fa-eye"></i>
+                                aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
+                            <i class="fa fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                     @error('password')
@@ -157,10 +183,12 @@
                 <div class="app-auth__field">
                     <label for="password-confirm">Ulangi Password</label>
                     <div class="pass-wrap">
-                        <input type="password" name="password_confirmation" id="password-confirm" placeholder="Ketik ulang password" required class="@error('password_confirmation') is-invalid @enderror">
+                        <input type="password" name="password_confirmation" id="password-confirm" placeholder="Ketik ulang password" required autocomplete="new-password"
+                               aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}"
+                               class="@error('password_confirmation') is-invalid @enderror">
                         <button type="button" class="pass-toggle" data-target="password-confirm"
-                                aria-label="Tampilkan password" title="Tampilkan password">
-                            <i class="fa fa-eye"></i>
+                                aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
+                            <i class="fa fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                     @error('password_confirmation')

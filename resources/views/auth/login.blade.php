@@ -117,7 +117,7 @@
         display: flex;
         align-items: center;
         gap: 16px;
-        margin: 24px 0;
+        margin: 16px 0;
         color: #9ca3af;
         font-size: 14px;
     }
@@ -137,7 +137,7 @@
         justify-content: center;
         gap: 10px;
         width: 100%;
-        padding: 14px 20px;
+        padding: 12px 20px;
         background: #fff;
         border: 1.5px solid #e5e7eb;
         border-radius: 12px;
@@ -277,7 +277,13 @@
 
         {{-- Panel form (kanan) --}}
         <div class="app-auth__form">
-            <a href="{{ route('user.home') }}" class="app-auth__back" style="margin-bottom: 18px;">
+            <div class="app-auth__mobile-brand">
+                <a href="{{ route('user.home') }}" class="app-auth__mobile-logo">
+                    <img src="{{ asset('images/drvn-logo.png') }}" alt="DRVN">
+                    <span>DRVN STORE</span>
+                </a>
+            </div>
+            <a href="{{ route('user.home') }}" class="app-auth__back">
                 <i class="fa fa-arrow-left"></i> Kembali ke beranda
             </a>
             <div class="app-auth__head">
@@ -287,23 +293,18 @@
 
             {{-- Error Banner Alert --}}
             @if ($errors->any())
-                <div class="app-auth__alert-error" role="alert">
+                <div class="app-auth__alert-error" role="alert" aria-live="assertive">
                     <div class="app-auth__alert-title">
-                        <i class="fa fa-exclamation-triangle"></i>
-                        <span>Email atau Password Tidak Sesuai</span>
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                        <span>{{ $errors->first() }}</span>
                     </div>
-                    <ul class="app-auth__alert-list">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
                 </div>
             @endif
 
             @if (session('error'))
-                <div class="app-auth__alert-error" role="alert">
+                <div class="app-auth__alert-error" role="alert" aria-live="assertive">
                     <div class="app-auth__alert-title">
-                        <i class="fa fa-exclamation-triangle"></i>
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
                         <span>{{ session('error') }}</span>
                     </div>
                 </div>
@@ -315,34 +316,29 @@
                 <div class="app-auth__field">
                     <label for="email">Email</label>
                     <input type="email" name="email" id="email" placeholder="nama@email.com"
-                           value="{{ old('email') }}" required class="@error('email') is-invalid @enderror">
-                    @error('email')
-                        <span class="app-auth__error-msg" role="alert">
-                            <i class="fa fa-exclamation-circle"></i> {{ $message }}
-                        </span>
-                    @enderror
+                           value="{{ old('email') }}" required autocomplete="email" autofocus
+                           aria-invalid="{{ $errors->any() ? 'true' : 'false' }}"
+                           class="{{ $errors->any() ? 'is-invalid' : '' }}">
                 </div>
 
                 <div class="app-auth__field">
                     <label for="password">Password</label>
                     <div class="pass-wrap">
-                        <input type="password" name="password" id="password" placeholder="••••••••" required class="@error('password') is-invalid @enderror">
+                        <input type="password" name="password" id="password" placeholder="••••••••" required
+                               autocomplete="current-password"
+                               aria-invalid="{{ $errors->any() ? 'true' : 'false' }}"
+                               class="{{ $errors->any() ? 'is-invalid' : '' }}">
                         <button type="button" class="pass-toggle" data-target="password"
-                                aria-label="Tampilkan password" title="Tampilkan password">
-                            <i class="fa fa-eye"></i>
+                                aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
+                            <i class="fa fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
-                    @error('password')
-                        <span class="app-auth__error-msg" role="alert">
-                            <i class="fa fa-exclamation-circle"></i> {{ $message }}
-                        </span>
-                    @enderror
                 </div>
 
                 <div class="app-auth__row">
-                    <label>
-                        <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
-                        Ingat saya
+                    <label class="app-auth__remember" for="remember">
+                        <input type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+                        <span>Ingat saya</span>
                     </label>
                     @if (Route::has('password.request'))
                         <a href="{{ route('password.request') }}">Lupa password?</a>
