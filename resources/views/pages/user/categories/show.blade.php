@@ -73,6 +73,7 @@
 @endsection
 
 @push('styles')
+@include('pages.user.products._partials.card-styles')
 <style>
   .showCategory-hero {
     margin-top: 24px;
