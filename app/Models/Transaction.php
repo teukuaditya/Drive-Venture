@@ -228,9 +228,18 @@ class Transaction extends Model
     {
         $this->loadMissing('details.product');
         foreach ($this->details as $detail) {
-            if ($detail->product) {
-                $detail->product->increment('stock', $detail->quantity);
+            if (! $detail->product) continue;
+            $variant = $detail->variant ?: null;
+            $q = \App\Models\ProductSizeStock::where('product_id', $detail->product_id);
+            if ($variant === null) $q->whereNull('size'); else $q->where('size', $variant);
+            $row = $q->lockForUpdate()->first();
+            if (! $row && $variant !== null) {
+                $row = \App\Models\ProductSizeStock::where('product_id', $detail->product_id)->whereNull('size')->lockForUpdate()->first();
             }
+            if ($row) {
+                $row->increment('stock', (int) $detail->quantity);
+            }
+            $detail->product->increment('stock', (int) $detail->quantity);
         }
     }
 

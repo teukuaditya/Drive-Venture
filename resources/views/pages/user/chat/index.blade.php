@@ -84,12 +84,13 @@
                         <form id="chatForm" enctype="multipart/form-data" autocomplete="off">
                             @csrf
                             <input type="hidden" name="product_id" id="chatProductId" value="{{ !empty($askProduct) ? $askProduct->id : '' }}">
+                            <input type="hidden" name="size" id="chatProductSize" value="{{ !empty($askSize) ? $askSize : '' }}">
                             <div class="chat-compose__row">
                                 @if(!empty($askProduct))
                                     @php
                                         $askImg = is_array($askProduct->image) ? ($askProduct->image[0] ?? '') : $askProduct->image;
                                         $askUrl = route('user.products.show', $askProduct->id);
-                                        $askPrefill = "Halo Admin, saya ingin bertanya tentang produk ini:\n" . $askProduct->title . "\n" . $askUrl;
+                                        $askPrefill = "Halo Admin, saya ingin bertanya tentang produk ini:\n" . $askProduct->title . (!empty($askSize) ? "\nUkuran: " . $askSize : "") . "\n" . $askUrl;
                                     @endphp
                                     <div class="chat-ask-product" id="chatAskProduct">
                                         <div class="chat-ask-product__card">

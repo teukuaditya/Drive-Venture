@@ -57,7 +57,9 @@
                                         <h6 class="stext-102 cl2 cart-item-brand">{{ $item->product->brand }}</h6>
                                         <p class="stext-102 cl2 mb-1 cart-item-title">{{ $item->product->title }}</p>
                                         <span class="mtext-107 cl2 cart-item-price">Rp {{ number_format($item->product->price, 0, ',', '.') }}</span>
-                                        <p class="stext-102 cl2 mb-0 cart-item-variant">Variant: {{ $item->size ?? 'No Size' }}</p>
+                                        @if($item->size)
+                                        <p class="stext-102 cl2 mb-0 cart-item-variant">Ukuran: {{ $item->size }}</p>
+                                        @endif
                                     </div>
 
                                     <div class="cart-item-actions">

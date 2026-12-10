@@ -15,44 +15,55 @@ class CartController extends Controller
     {
         $validated = $request->validated();
 
-        $product = Product::find($productId);
-
-        // Cek stok produk
-        if ($product && $product->stock >= $validated['quantity']) {
-            $user = Auth::user();
-            $size = $validated['size'] ?? null;  // Default null jika tidak ada size
-            $quantity = $validated['quantity'];
-
-            // Cari cart item user + produk; SEMUA query di-scope user_id (temuan audit K3)
-            if ($size !== null) {
-                $query = Cart::where('user_id', $user->id)->where('product_id', $product->id)->where('size', $size);
-            } else {
-                // (temuan audit S1) size=NULL harus pakai whereNull —
-                // where('size', null) menghasilkan "size = NULL" yang TIDAK PERNAH match
-                $query = Cart::where('user_id', $user->id)->where('product_id', $product->id)->whereNull('size');
-            }
-            $cart = $query->first();
-
-            if ($cart) {
-                // Gaung plus kuantitas baru tidak boleh melebihi stok (temuan audit S7)
-                if ($cart->quantity + $quantity > $product->stock) {
-                    return redirect()->back()->with('error', 'Not enough stock available.');
-                }
-                $cart->quantity += $quantity;
-                $cart->save();
-            } else {
-                Cart::create([
-                    'user_id' => $user->id,
-                    'product_id' => $product->id,
-                    'size' => $size,
-                    'quantity' => $quantity,
-                ]);
-            }
-
-            return redirect()->route('user.cart.index')->with('success', 'Product added to cart!');
+        $product = Product::with(['category','sizeStocks'])->find($productId);
+        if (! $product) {
+            return redirect()->back()->with('error', 'Produk tidak ditemukan.');
         }
 
-        return redirect()->back()->with('error', 'Not enough stock available.');
+        $user = Auth::user();
+        $size = $validated['size'] ?? null;
+        $size = ($size === '' || $size === null) ? null : trim((string) $size);
+        $quantity = (int) $validated['quantity'];
+
+        if ($product->hasSizeOptions() && ! $size) {
+            return redirect()->back()->with('error', 'Pilih ukuran terlebih dahulu.');
+        }
+        if (! $product->hasSizeOptions()) {
+            $size = null; // normalize
+        }
+
+        $availableStock = $product->stockForSize($size);
+        if ($availableStock < $quantity) {
+            return redirect()->back()->with('error', 'Stok tidak mencukupi.');
+        }
+
+        // Cari cart item user + produk; SEMUA query di-scope user_id (temuan audit K3)
+        if ($size !== null) {
+            $query = Cart::where('user_id', $user->id)->where('product_id', $product->id)->where('size', $size);
+        } else {
+            // (temuan audit S1) size=NULL harus pakai whereNull —
+            // where('size', null) menghasilkan "size = NULL" yang TIDAK PERNAH match
+            $query = Cart::where('user_id', $user->id)->where('product_id', $product->id)->whereNull('size');
+        }
+        $cart = $query->first();
+
+        if ($cart) {
+            // Gaung plus kuantitas baru tidak boleh melebihi stok (temuan audit S7)
+            if ($cart->quantity + $quantity > $availableStock) {
+                return redirect()->back()->with('error', 'Stok tidak mencukupi.');
+            }
+            $cart->quantity += $quantity;
+            $cart->save();
+        } else {
+            Cart::create([
+                'user_id' => $user->id,
+                'product_id' => $product->id,
+                'size' => $size,
+                'quantity' => $quantity,
+            ]);
+        }
+
+        return redirect()->route('user.cart.index')->with('success', 'Product added to cart!');
     }
 
     public function index()
@@ -77,9 +88,11 @@ class CartController extends Controller
             return response()->json(['success' => false, 'message' => 'Cart item not found.'], 404);
         }
 
-        // Cek jika kuantitas yang diminta tidak melebihi stok produk
-        if ($validated['quantity'] > $cart->product->stock) {
-            return response()->json(['success' => false, 'message' => 'Not enough stock available.']);
+        $product = $cart->product;
+        $product->loadMissing(['category','sizeStocks']);
+        $availableStock = $product->stockForSize($cart->size);
+        if ($validated['quantity'] > $availableStock) {
+            return response()->json(['success' => false, 'message' => 'Stok tidak mencukupi.']);
         }
 
         $cart->quantity = $validated['quantity'];

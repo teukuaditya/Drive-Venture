@@ -23,11 +23,12 @@ class ChatController extends Controller
 
         $askProduct = null;
         $productId = $request->query('product_id');
+        $askSize = trim((string) $request->query('size', ''));
         if ($productId) {
             $askProduct = Product::select('id', 'title', 'price', 'image', 'slug')->find($productId);
         }
 
-        return view('pages.user.chat.index', compact('conversation', 'messages', 'askProduct'));
+        return view('pages.user.chat.index', compact('conversation', 'messages', 'askProduct', 'askSize'));
     }
 
     public function fetch(Request $request)
@@ -58,8 +59,14 @@ class ChatController extends Controller
         $body = trim((string) $request->input('body'));
         $hasImage = $request->hasFile('image');
         $productId = $request->input('product_id') ? (int) $request->input('product_id') : null;
+        $size = trim((string) $request->input('size', ''));
         if ($body === '' && ! $hasImage && ! $productId) {
             return response()->json(['message' => 'Pesan, gambar, atau produk wajib diisi.'], 422);
+        }
+        if ($size !== '' && $body === '' && $productId) {
+            $body = 'Ukuran yang dipilih: '.$size;
+        } elseif ($size !== '' && $productId && strpos($body, $size) === false) {
+            $body .= "\n(Ukuran: ".$size.")";
         }
 
         $conversation = $this->getOrCreateConversation();

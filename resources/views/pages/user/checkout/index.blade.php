@@ -143,9 +143,11 @@
                                     <span class="mtext-107 cl2" style="font-size: 15px; font-weight: bold;">
                                         Rp {{ number_format($item->product->price, 0, ',', '.') }}
                                     </span>
+                                    @if($item->size)
                                     <p class="stext-102 cl2 mb-1" style="font-size: 12px;">
-                                        Variant: {{ $item->size ?? 'No Size' }}
+                                        Ukuran: {{ $item->size }}
                                     </p>
+                                    @endif
                                     <p class="stext-102 cl2" style="font-size: 12px;">
                                         x {{ $item->quantity }}
                                     </p>

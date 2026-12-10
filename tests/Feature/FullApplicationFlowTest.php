@@ -242,9 +242,14 @@ class FullApplicationFlowTest extends TestCase
     public function test_user_can_add_update_remove_cart_item(): void
     {
         $product = Product::where('stock', '>', 0)->firstOrFail();
+        $product->loadMissing(['category','sizeStocks']);
         $this->actingAs($this->user);
 
-        $this->post(route('user.cart.add', $product->id), ['quantity' => 1])->assertRedirect();
+        $payload = ['quantity' => 1];
+        if ($product->hasSizeOptions()) {
+            $payload['size'] = $product->availableSizes()[0] ?? null;
+        }
+        $this->post(route('user.cart.add', $product->id), $payload)->assertRedirect();
         $cart = Cart::where('user_id', $this->user->id)->where('product_id', $product->id)->first();
         $this->assertNotNull($cart);
 

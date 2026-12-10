@@ -145,19 +145,6 @@ class CheckoutController extends Controller
                     ], 404);
                 }
 
-                if ($product->stock < $qty) {
-                    DB::rollBack();
-
-                    return response()->json([
-                        'success' => false,
-                        'message' => "Stok untuk produk '{$product->title}' tidak mencukupi. Sisa stok: {$product->stock}",
-                    ], 422);
-                }
-
-                // Harga diambil dari DATABASE, bukan dari payload client (K2)
-                $price = (int) $product->price;
-                $grossAmount += $price * $qty;
-
                 $requestedSize = $item['size'] ?? $item['product_size'] ?? null;
                 $cartMatch = $cartItems->first(function ($c) use ($productId, $requestedSize) {
                     if ((int) $c->product_id !== (int) $productId) {
@@ -170,6 +157,28 @@ class CheckoutController extends Controller
                     return true;
                 });
                 $variant = $cartMatch?->size ?? ($requestedSize ?: null);
+                $variant = ($variant === '' || $variant === null) ? null : (string) $variant;
+
+                $product->loadMissing(['category','sizeStocks']);
+                $requiresSize = $product->hasSizeOptions();
+                if ($requiresSize && ! $variant) {
+                    DB::rollBack();
+                    return response()->json(['success' => false, 'message' => "Pilih ukuran untuk produk '{$product->title}' terlebih dahulu."], 422);
+                }
+
+                $availableStock = $product->stockForSize($variant);
+                if ($availableStock < $qty) {
+                    DB::rollBack();
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => "Stok untuk produk '{$product->title}'".($variant ? " ukuran {$variant}" : '')." tidak mencukupi. Sisa stok: {$availableStock}",
+                    ], 422);
+                }
+
+                // Harga diambil dari DATABASE, bukan dari payload client (K2)
+                $price = (int) $product->price;
+                $grossAmount += $price * $qty;
 
                 $lines[] = ['product' => $product, 'qty' => $qty, 'price' => $price, 'variant' => $variant];
             }
@@ -280,6 +289,16 @@ class CheckoutController extends Controller
                     'subtotal' => $qty * $price,
                 ]);
 
+                $variant = $line['variant'] ?: null;
+                $sizeRowQuery = \App\Models\ProductSizeStock::where('product_id', $product->id);
+                if ($variant === null) $sizeRowQuery->whereNull('size'); else $sizeRowQuery->where('size', $variant);
+                $sizeRow = $sizeRowQuery->lockForUpdate()->first();
+                if (! $sizeRow && $variant !== null) {
+                    $sizeRow = \App\Models\ProductSizeStock::where('product_id', $product->id)->whereNull('size')->lockForUpdate()->first();
+                }
+                if ($sizeRow) {
+                    $sizeRow->decrement('stock', $qty);
+                }
                 $product->decrement('stock', $qty);
             }
 

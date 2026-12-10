@@ -162,19 +162,34 @@ class MidtransController extends Controller
                 return ['transaction' => $existing, 'created' => false];
             }
 
-            $lockedProducts = Product::whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
+            $lockedProducts = Product::with(['category','sizeStocks'])->whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
+            $cartItems = Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->get();
             $detailRows = [];
             foreach ($lines as $line) {
                 $product = $lockedProducts->get($line['product_id']);
                 if (! $product) {
                     return ['error' => response()->json(['error' => 'Produk tidak ditemukan.'], 404)];
                 }
-                if ($product->stock < $line['qty']) {
+                $variant = ($line['size'] ?? null);
+                $cartMatch = $cartItems->first(function ($c) use ($line, $variant) {
+                    if ((int) $c->product_id !== (int) $line['product_id']) return false;
+                    if ($variant !== null && $variant !== '') return (string) $c->size === (string) $variant;
+                    return true;
+                });
+                if (($variant === null || $variant === '') && $cartMatch?->size) {
+                    $variant = $cartMatch->size;
+                }
+                $variant = ($variant === '' || $variant === null) ? null : (string)$variant;
+                if ($product->hasSizeOptions() && ! $variant) {
+                    return ['error' => response()->json(['error' => "Pilih ukuran untuk produk '{$product->title}' terlebih dahulu."], 422)];
+                }
+                $availableStock = $product->stockForSize($variant);
+                if ($availableStock < $line['qty']) {
                     return ['error' => response()->json([
-                        'error' => "Stok untuk produk '{$product->title}' tidak mencukupi. Sisa stok: {$product->stock}",
+                        'error' => "Stok untuk produk '{$product->title}'".($variant ? " ukuran {$variant}" : '')." tidak mencukupi. Sisa stok: {$availableStock}",
                     ], 422)];
                 }
-                $detailRows[] = ['product' => $product, 'qty' => $line['qty'], 'price' => $line['price'], 'variant' => $line['size'] ?: null];
+                $detailRows[] = ['product' => $product, 'qty' => $line['qty'], 'price' => $line['price'], 'variant' => $variant];
             }
 
             if ($couponCode !== '' && $discount > 0) {
@@ -224,6 +239,16 @@ class MidtransController extends Controller
                     'price' => $row['price'],
                     'subtotal' => $row['qty'] * $row['price'],
                 ]);
+                $variant = $row['variant'] ?: null;
+                $sizeRowQuery = \App\Models\ProductSizeStock::where('product_id', $product->id);
+                if ($variant === null) $sizeRowQuery->whereNull('size'); else $sizeRowQuery->where('size', $variant);
+                $sizeRow = $sizeRowQuery->lockForUpdate()->first();
+                if (! $sizeRow && $variant !== null) {
+                    $sizeRow = \App\Models\ProductSizeStock::where('product_id', $product->id)->whereNull('size')->lockForUpdate()->first();
+                }
+                if ($sizeRow) {
+                    $sizeRow->decrement('stock', $row['qty']);
+                }
                 $product->decrement('stock', $row['qty']);
             }
 

@@ -63,30 +63,42 @@
                             @csrf
                             <input type="hidden" name="product_id" value="{{ $product->id }}">
 
+                            @php
+                                $sizeType = $product->sizeType();
+                                $sizeRows = $product->sizeStockRows();
+                                $hasSizes = $product->hasSizeOptions();
+                            @endphp
                             <!-- Size Selection -->
+                            @if($hasSizes)
                             <div class="p-t-33" id="size-selection">
                                 <div class="flex-w flex-r-m p-b-10">
                                     <div class="size-203 flex-c-m respon6">
                                         Size
                                     </div>
-
                                     <div class="size-204 respon6-next">
-                                        <div class="rs1-select2 bor8 bg0">
-                                            <select class="js-select2" name="size" id="size"
-                                                onfocusout="updateSize()">
-                                                @if ($product->size && is_array($product->size))
-                                                    @foreach ($product->size as $size)
-                                                        <option value="{{ trim($size) }}">{{ trim($size) }}</option>
-                                                    @endforeach
-                                                @else
-                                                    <option>No sizes available</option>
+                                        <input type="hidden" name="size" id="size" value="">
+                                        <div class="pdp-size-options" id="pdpSizeOptions" style="display:flex;flex-wrap:wrap;gap:10px;">
+                                            @foreach($sizeRows as $row)
+                                                @if(!is_null($row['size']) && $row['size'] !== '')
+                                                    @php $oos = ((int)$row['stock'] <= 0); @endphp
+                                                    <button type="button"
+                                                        class="pdp-size-btn {{ $oos ? 'is-oos' : '' }}"
+                                                        data-size="{{ $row['size'] }}"
+                                                        data-stock="{{ (int)$row['stock'] }}"
+                                                        {{ $oos ? 'disabled' : '' }}
+                                                        style="min-width:52px;height:40px;padding:0 14px;border-radius:10px;border:1px solid #D1D5DB;background:#fff;color:#111827;font-weight:600;font-size:13px;position:relative;transition:all .15s ease;{{ $oos ? 'opacity:.45;cursor:not-allowed;background:#F9FAFB;color:#9CA3AF;text-decoration:line-through;' : '' }}">
+                                                        {{ $row['size'] }}
+                                                    </button>
                                                 @endif
-                                            </select>
-                                            <div class="dropDownSelect2"></div>
+                                            @endforeach
                                         </div>
+                                        <div id="sizeError" style="display:none;color:#DC2626;font-size:12px;margin-top:8px;">Pilih ukuran terlebih dahulu.</div>
                                     </div>
                                 </div>
                             </div>
+                            @else
+                                <input type="hidden" name="size" id="size" value="">
+                            @endif
                             <!-- Stock Display -->
                             <div class="flex-w flex-r-m p-b-10">
                                 <div class="size-203 flex-c-m respon6">
@@ -94,11 +106,18 @@
                                 </div>
                                 <div class="size-204 respon6-next">
                                     <div class="stock-display" style="padding-left: 20px;">
-                                        @if((int) $product->stock <= 0)
-                                            <span id="stock" data-stock="0" style="display:none;">0</span>
+                                        @php $initialStock = $hasSizes ? 0 : (int) $product->stock; @endphp
+                                        <span id="stock" data-stock="{{ $initialStock }}" data-total-stock="{{ (int) $product->stock }}" style="{{ $initialStock > 0 ? 'font-weight:600;color:#16A34A;' : 'font-weight:600;color:#6B7280;' }}">
+                                            @if($hasSizes)
+                                                Pilih ukuran untuk melihat stok
+                                            @elseif((int)$product->stock <= 0)
+                                                Habis
+                                            @else
+                                                {{ $product->stock }} tersedia
+                                            @endif
+                                        </span>
+                                        @if(!$hasSizes && (int)$product->stock <= 0)
                                             <span class="badge" style="background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">Out of Stock</span>
-                                        @else
-                                            <span id="stock" data-stock="{{ (int) $product->stock }}" style="font-weight:600;color:#16A34A;">{{ $product->stock }} tersedia</span>
                                         @endif
                                     </div>
                                 </div>
@@ -803,6 +822,96 @@
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initReviewLoadMore);
         else initReviewLoadMore();
+    })();
+    </script>
+    <script>
+    (function(){
+        var hasSizes = {{ $product->hasSizeOptions() ? 'true' : 'false' }};
+        var selectedStock = {{ $product->hasSizeOptions() ? 0 : (int)$product->stock }};
+        var sizeInput = document.getElementById('size');
+        var stockEl = document.getElementById('stock');
+        var sizeError = document.getElementById('sizeError');
+        var cartForm = document.getElementById('cart-form');
+        var qtyInput = document.getElementById('quantity');
+
+        function setStockDisplay(stock, label){
+            if(!stockEl) return;
+            stockEl.dataset.stock = String(stock);
+            stockEl.textContent = label;
+            stockEl.style.fontWeight = '600';
+            stockEl.style.color = stock > 0 ? '#16A34A' : '#DC2626';
+        }
+
+        function syncQtyMax(){
+            if(!qtyInput) return;
+            var max = parseInt(stockEl ? stockEl.dataset.stock : selectedStock, 10) || 0;
+            if(max <= 0){ qtyInput.value = 1; return; }
+            if(parseInt(qtyInput.value || '1',10) > max) qtyInput.value = max;
+            if(parseInt(qtyInput.value || '1',10) < 1) qtyInput.value = 1;
+            qtyInput.max = String(max);
+        }
+
+        document.querySelectorAll('.pdp-size-btn').forEach(function(btn){
+            btn.addEventListener('click', function(){
+                if(btn.disabled) return;
+                document.querySelectorAll('.pdp-size-btn').forEach(function(b){
+                    b.style.borderColor = '#D1D5DB';
+                    b.style.background = b.disabled ? '#F9FAFB' : '#fff';
+                    b.style.color = b.disabled ? '#9CA3AF' : '#111827';
+                    b.style.boxShadow = 'none';
+                });
+                btn.style.borderColor = '#4F46E5';
+                btn.style.background = '#EEF2FF';
+                btn.style.color = '#3730A3';
+                btn.style.boxShadow = '0 0 0 2px rgba(79,70,229,.12)';
+                var sz = btn.getAttribute('data-size') || '';
+                var st = parseInt(btn.getAttribute('data-stock') || '0', 10) || 0;
+                if(sizeInput) sizeInput.value = sz;
+                selectedStock = st;
+                if(sizeError) sizeError.style.display = 'none';
+                setStockDisplay(st, st > 0 ? (st + ' tersedia untuk ukuran ' + sz) : ('Stok ukuran ' + sz + ' habis'));
+                syncQtyMax();
+                // update chat link
+                var chat = document.querySelector('.pdp-ask-btn');
+                if(chat){
+                    try {
+                        var url = new URL(chat.href, window.location.origin);
+                        if(sz) url.searchParams.set('size', sz); else url.searchParams.delete('size');
+                        chat.href = url.toString();
+                    } catch(e) {}
+                }
+            });
+        });
+
+        if(cartForm){
+            cartForm.addEventListener('submit', function(e){
+                if(hasSizes && (!sizeInput || !sizeInput.value)){
+                    e.preventDefault();
+                    if(sizeError) sizeError.style.display = 'block';
+                    var box = document.getElementById('pdpSizeOptions');
+                    if(box) box.scrollIntoView({behavior:'smooth', block:'center'});
+                    return;
+                }
+                var st = parseInt(stockEl ? stockEl.dataset.stock : selectedStock, 10) || 0;
+                var q = parseInt(qtyInput ? qtyInput.value : '1', 10) || 1;
+                if(st <= 0){
+                    e.preventDefault();
+                    alert('Stok produk habis.');
+                    return;
+                }
+                if(q > st){
+                    e.preventDefault();
+                    alert('Jumlah melebihi stok tersedia (' + st + ').');
+                    if(qtyInput) qtyInput.value = st;
+                }
+            });
+        }
+
+        // expose for inline handlers
+        window.updateSize = function(){};
+        window.updateQuantity = syncQtyMax;
+        window.increaseQuantity = function(){ if(!qtyInput) return; var max=parseInt(stockEl?stockEl.dataset.stock:selectedStock,10)||0; var v=parseInt(qtyInput.value||'1',10)||1; if(max>0 && v>=max) return; qtyInput.value=v+1; };
+        window.decreaseQuantity = function(){ if(!qtyInput) return; var v=parseInt(qtyInput.value||'1',10)||1; if(v>1) qtyInput.value=v-1; };
     })();
     </script>
 @endpush
