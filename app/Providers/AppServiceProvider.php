@@ -123,17 +123,34 @@ class AppServiceProvider extends ServiceProvider
          */
         if (Schema::hasTable('categories')) {
             view()->share('categories', Cache::rememberForever(
-                'shares.categories',
-                fn () => Category::all()
+                'shares.categories.v2',
+                function () {
+                    $categories = Category::query()->orderBy('category_name')->get();
+                    if (Schema::hasTable('products')) {
+                        $categories->each(function ($category) {
+                            $category->setRelation(
+                                'menuProducts',
+                                $category->products()
+                                    ->select('id', 'category_id', 'title', 'price', 'image', 'created_at')
+                                    ->latest('id')
+                                    ->limit(8)
+                                    ->get()
+                            );
+                        });
+                    }
+                    return $categories;
+                }
             ));
         }
 
         /*
-         * Invalidasi cache shares setiap categoryId/produk berubah
+         * Invalidasi cache shares setiap kategori/produk berubah
          * (dari admin CRUD, seed, dsb).
          */
-        Category::saved(fn () => Cache::forget('shares.categories'));
-        Category::deleted(fn () => Cache::forget('shares.categories'));
+        Category::saved(fn () => Cache::forget('shares.categories.v2'));
+        Category::deleted(fn () => Cache::forget('shares.categories.v2'));
+        \App\Models\Product::saved(fn () => Cache::forget('shares.categories.v2'));
+        \App\Models\Product::deleted(fn () => Cache::forget('shares.categories.v2'));
 
         // Company/store settings shared to all views (About, footer, etc.)
         view()->composer('*', function ($view) {

@@ -23,15 +23,126 @@
                             <a href="{{ route('user.products.index') }}">Product</a>
                         </li>
 
-                        <li class="{{ Route::currentRouteName() == 'user.categories.index' ? 'active-menu' : '' }}">
-                            <a href="{{ route('user.categories.index') }}">Category</a>
-                            <ul class="sub-menu">
-                                @foreach ($categories as $category)
-                                <li><a
-                                        href="{{ route('user.products.index', ['category' => $category->category_name]) }}">{{ $category->category_name }}</a>
-                                </li>
-                                @endforeach
-                            </ul>
+                        <li class="nav-mega {{ Route::currentRouteName() == 'user.categories.index' ? 'active-menu' : '' }}" id="navMegaCategory">
+                            <a href="{{ route('user.categories.index') }}" class="nav-mega__trigger" aria-haspopup="true" aria-expanded="false" aria-controls="megaMenuPanel">
+                                Category
+                                <i class="zmdi zmdi-chevron-down nav-mega__caret" aria-hidden="true"></i>
+                            </a>
+
+                            <div class="mega-menu" id="megaMenuPanel" role="menu" aria-label="Kategori produk">
+                                <div class="mega-menu__inner">
+                                    {{-- LEFT: categories --}}
+                                    <div class="mega-menu__left" aria-label="Daftar kategori">
+                                        <div class="mega-menu__left-head">Kategori</div>
+                                        <ul class="mega-menu__catlist">
+                                            @foreach ($categories as $category)
+                                                @php
+                                                    $catName = $category->category_name;
+                                                    $catSlug = \Illuminate\Support\Str::slug($catName);
+                                                    $menuProducts = $category->relationLoaded('menuProducts') ? $category->menuProducts : collect();
+                                                    $icon = 'zmdi-label';
+                                                    $lower = mb_strtolower($catName);
+                                                    if (str_contains($lower, 'sepatu') || str_contains($lower, 'shoe') || str_contains($lower, 'sneaker')) $icon = 'zmdi-mall';
+                                                    elseif (str_contains($lower, 'baju') || str_contains($lower, 'kaos') || str_contains($lower, 'shirt') || str_contains($lower, 'hoodie') || str_contains($lower, 'jaket')) $icon = 'zmdi-store';
+                                                    elseif (str_contains($lower, 'tas') || str_contains($lower, 'bag')) $icon = 'zmdi-case';
+                                                    elseif (str_contains($lower, 'aksesor') || str_contains($lower, 'accessor')) $icon = 'zmdi-watch';
+                                                    elseif (str_contains($lower, 'celana') || str_contains($lower, 'jeans') || str_contains($lower, 'pant')) $icon = 'zmdi-male';
+                                                    elseif (str_contains($lower, 'sport') || str_contains($lower, 'olahraga')) $icon = 'zmdi-run';
+                                                @endphp
+                                                <li>
+                                                    <button type="button"
+                                                        class="mega-menu__catitem {{ $loop->first ? 'is-active' : '' }}"
+                                                        data-cat-id="{{ $category->id }}"
+                                                        data-cat-name="{{ e($catName) }}"
+                                                        data-cat-url="{{ route('user.products.index', ['category' => $catName]) }}">
+                                                        <span class="mega-menu__catitem-icon"><i class="zmdi {{ $icon }}"></i></span>
+                                                        <span class="mega-menu__catitem-name">{{ $catName }}</span>
+                                                        <i class="zmdi zmdi-chevron-right mega-menu__catitem-arrow" aria-hidden="true"></i>
+                                                    </button>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+
+                                    {{-- MIDDLE: products list for active category --}}
+                                    <div class="mega-menu__mid">
+                                        @foreach ($categories as $category)
+                                            @php
+                                                $catName = $category->category_name;
+                                                $menuProducts = $category->relationLoaded('menuProducts') ? $category->menuProducts : collect();
+                                            @endphp
+                                            <div class="mega-menu__panel {{ $loop->first ? 'is-active' : '' }}" data-cat-panel="{{ $category->id }}">
+                                                <div class="mega-menu__mid-head">
+                                                    <div>
+                                                        <div class="mega-menu__mid-eyebrow">Kategori</div>
+                                                        <h3 class="mega-menu__mid-title">{{ $catName }}</h3>
+                                                    </div>
+                                                    <a href="{{ route('user.products.index', ['category' => $catName]) }}" class="mega-menu__shopall">
+                                                        Belanja semua <i class="zmdi zmdi-arrow-right"></i>
+                                                    </a>
+                                                </div>
+
+                                                @if($menuProducts->count() > 0)
+                                                    <div class="mega-menu__mid-label">Produk populer</div>
+                                                    <ul class="mega-menu__prodlist">
+                                                        @foreach($menuProducts->take(8) as $mp)
+                                                            <li>
+                                                                <a href="{{ route('user.products.show', $mp->id) }}" class="mega-menu__prodlink">
+                                                                    <span class="mega-menu__prodlink-dot"></span>
+                                                                    <span class="mega-menu__prodlink-name">{{ $mp->title }}</span>
+                                                                </a>
+                                                            </li>
+                                                        @endforeach
+                                                    </ul>
+                                                @else
+                                                    <div class="mega-menu__empty">
+                                                        <i class="zmdi zmdi-shopping-basket" style="font-size:28px;color:#C7C9D1;"></i>
+                                                        <p>Belum ada produk di kategori ini.</p>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </div>
+
+                                    {{-- RIGHT: visual product cards --}}
+                                    <div class="mega-menu__right">
+                                        <div class="mega-menu__right-head">PRODUK PILIHAN</div>
+                                        @foreach ($categories as $category)
+                                            @php
+                                                $menuProducts = $category->relationLoaded('menuProducts') ? $category->menuProducts : collect();
+                                            @endphp
+                                            <div class="mega-menu__visual {{ $loop->first ? 'is-active' : '' }}" data-cat-visual="{{ $category->id }}">
+                                                @if($menuProducts->count() > 0)
+                                                    <div class="mega-menu__cards">
+                                                        @foreach($menuProducts->take(6) as $mp)
+                                                            @php
+                                                                $img = is_array($mp->image) ? ($mp->image[0] ?? null) : $mp->image;
+                                                                $imgUrl = $img ? asset('storage/products/' . $img) : asset('images/drvn-logo.png');
+                                                            @endphp
+                                                            <a href="{{ route('user.products.show', $mp->id) }}" class="mega-menu__card">
+                                                                <div class="mega-menu__card-imgwrap">
+                                                                    <img src="{{ $imgUrl }}" alt="{{ $mp->title }}" loading="lazy" class="mega-menu__card-img">
+                                                                </div>
+                                                                <div class="mega-menu__card-body">
+                                                                    <div class="mega-menu__card-name">{{ $mp->title }}</div>
+                                                                    <div class="mega-menu__card-price">Rp {{ number_format($mp->price, 0, ',', '.') }}</div>
+                                                                </div>
+                                                            </a>
+                                                        @endforeach
+                                                    </div>
+                                                @else
+                                                    <div class="mega-menu__visual-empty">
+                                                        <div class="mega-menu__visual-empty-box">
+                                                            <i class="zmdi zmdi-collection-image-o"></i>
+                                                            <span>Produk akan tampil di sini</span>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
                         </li>
 
                         <li class="{{ request()->routeIs('user.about.*') ? 'active-menu' : '' }}">

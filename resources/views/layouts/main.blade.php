@@ -31,6 +31,7 @@
     <!-- App CSS -->
     <link rel="stylesheet" href="{{ asset('css/util.css') }}">
     <link rel="stylesheet" href="{{ asset('css/main.css') }}?v={{ filemtime(public_path('css/main.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/mega-menu.css') }}?v={{ @filemtime(public_path('css/mega-menu.css')) ?: time() }}">
 
     <!-- Theme upgrade (design system global) -->
     <link rel="stylesheet" href="{{ asset('css/theme-upgrade.css') }}?v={{ filemtime(public_path('css/theme-upgrade.css')) }}">
@@ -92,6 +93,7 @@
     <!--===============================================================================================-->
     <script src="{{ asset('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
     <script src="{{ asset('js/main.js') }}"></script>
+    <script src="{{ asset('js/mega-menu.js') }}?v={{ @filemtime(public_path('js/mega-menu.js')) ?: time() }}"></script>
     <script>
         /* SweetAlert2 toast + confirm helpers */
         var _swalToast = (window.Swal ? Swal.mixin({
