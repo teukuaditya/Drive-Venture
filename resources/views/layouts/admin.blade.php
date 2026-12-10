@@ -830,6 +830,7 @@
       function isSelect(el){ return el && el.tagName === 'SELECT' && (el.classList.contains('form-control') || el.classList.contains('drvn-year-select') || el.classList.contains('flatpickr-monthDropdown-months')); }
       function closeAll(){ document.querySelectorAll('select.is-open-select').forEach(function(s){ s.classList.remove('is-open-select'); }); }
       var lastPointerAt = 0;
+      var lastToggleCloseAt = 0;
       function handleSelectPointer(e){
         if(e.type === 'pointerdown') lastPointerAt = Date.now();
         if(e.type === 'mousedown' && (Date.now() - lastPointerAt) < 500) return;
@@ -839,10 +840,16 @@
         var wasOpen = sel.classList.contains('is-open-select');
         closeAll();
         if(!wasOpen) sel.classList.add('is-open-select');
+        else lastToggleCloseAt = Date.now();
       }
       document.addEventListener('pointerdown', handleSelectPointer, true);
       document.addEventListener('mousedown', handleSelectPointer, true);
-      document.addEventListener('focus', function(e){ if(isSelect(e.target)) { closeAll(); e.target.classList.add('is-open-select'); } }, true);
+      document.addEventListener('focus', function(e){
+        if(!isSelect(e.target)) return;
+        if((Date.now() - lastToggleCloseAt) < 400) return;
+        closeAll();
+        e.target.classList.add('is-open-select');
+      }, true);
       document.addEventListener('change', function(e){ if(isSelect(e.target)) { e.target.classList.remove('is-open-select'); e.target.blur(); } }, true);
       document.addEventListener('blur', function(e){ if(isSelect(e.target)) e.target.classList.remove('is-open-select'); }, true);
       document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(); });
