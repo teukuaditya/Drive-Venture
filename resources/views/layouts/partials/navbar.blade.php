@@ -91,7 +91,7 @@
                                                 @if($menuProducts->count() > 0)
                                                     <div class="mega-menu__mid-label">Produk terbaru</div>
                                                     <ul class="mega-menu__prodlist">
-                                                        @foreach($menuProducts->take(8) as $mp)
+                                                        @foreach($menuProducts->take(6) as $mp)
                                                             <li>
                                                                 <a href="{{ route('user.products.show', $mp->id) }}" class="mega-menu__prodlink">
                                                                     <span class="mega-menu__prodlink-dot"></span>
@@ -120,7 +120,7 @@
                                             <div class="mega-menu__visual {{ $loop->first ? 'is-active' : '' }}" data-cat-visual="{{ $category->id }}">
                                                 @if($menuProducts->count() > 0)
                                                     <div class="mega-menu__cards">
-                                                        @foreach($menuProducts->take(6) as $mp)
+                                                        @foreach($menuProducts->take(4) as $mp)
                                                             @php
                                                                 $img = is_array($mp->image) ? ($mp->image[0] ?? null) : $mp->image;
                                                                 $imgUrl = $img ? asset('storage/products/' . $img) : asset('images/drvn-logo.png');
