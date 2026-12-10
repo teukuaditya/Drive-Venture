@@ -225,22 +225,28 @@ document.addEventListener('DOMContentLoaded', function(){
     });
     fp.calendarContainer.appendChild(footer);
   }
+  function clearPickerOpenState(fp){
+    if(!fp || !fp.calendarContainer) return;
+    fp.calendarContainer.querySelectorAll('select.is-open-select').forEach(function(s){ s.classList.remove('is-open-select'); s.blur(); });
+  }
   function syncYearSelect(fp){
     var sel = fp && fp._drvnYearSelect;
-    if(!sel) return;
-    var year = String(fp.currentYear);
-    var exists = Array.prototype.some.call(sel.options, function(o){ return o.value === year; });
-    if(!exists){
-      var opt = document.createElement('option');
-      opt.value = year;
-      opt.textContent = year;
-      var first = parseInt(sel.options[0].value, 10);
-      var last = parseInt(sel.options[sel.options.length - 1].value, 10);
-      if(parseInt(year,10) < first) sel.insertBefore(opt, sel.firstChild);
-      else if(parseInt(year,10) > last) sel.appendChild(opt);
-      else sel.appendChild(opt);
+    if(sel){
+      var year = String(fp.currentYear);
+      var exists = Array.prototype.some.call(sel.options, function(o){ return o.value === year; });
+      if(!exists){
+        var opt = document.createElement('option');
+        opt.value = year;
+        opt.textContent = year;
+        var first = parseInt(sel.options[0].value, 10);
+        var last = parseInt(sel.options[sel.options.length - 1].value, 10);
+        if(parseInt(year,10) < first) sel.insertBefore(opt, sel.firstChild);
+        else if(parseInt(year,10) > last) sel.appendChild(opt);
+        else sel.appendChild(opt);
+      }
+      sel.value = year;
     }
-    sel.value = year;
+    clearPickerOpenState(fp);
   }
   function syncDateFieldState(picker){
     var wrap = picker && (picker.altInput || picker.input);

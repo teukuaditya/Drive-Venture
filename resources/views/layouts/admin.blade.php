@@ -829,14 +829,16 @@
     (function(){
       function isSelect(el){ return el && el.tagName === 'SELECT' && (el.classList.contains('form-control') || el.classList.contains('drvn-year-select') || el.classList.contains('flatpickr-monthDropdown-months')); }
       function closeAll(){ document.querySelectorAll('select.is-open-select').forEach(function(s){ s.classList.remove('is-open-select'); }); }
-      document.addEventListener('mousedown', function(e){
+      function handleSelectPointer(e){
         var sel = e.target.closest('select');
         if(!isSelect(sel)) { closeAll(); return; }
         // toggle: if already open, clicking again will close it
         var wasOpen = sel.classList.contains('is-open-select');
         closeAll();
         if(!wasOpen) sel.classList.add('is-open-select');
-      }, true);
+      }
+      document.addEventListener('mousedown', handleSelectPointer, true);
+      document.addEventListener('pointerdown', handleSelectPointer, true);
       document.addEventListener('change', function(e){ if(isSelect(e.target)) { e.target.classList.remove('is-open-select'); e.target.blur(); } }, true);
       document.addEventListener('blur', function(e){ if(isSelect(e.target)) e.target.classList.remove('is-open-select'); }, true);
       document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(); });
