@@ -339,12 +339,24 @@
     });
 
     // 6) Pagination AJAX (perpindahan halaman instan tanpa reload)
+    function normalizeUrl(url) {
+        if (!url) return url;
+        try {
+            var u = new URL(url, window.location.origin);
+            if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') {
+                u.protocol = window.location.protocol;
+                u.host = window.location.host;
+            }
+            return u.toString();
+        } catch (err) { return url; }
+    }
+
     pagination.addEventListener('click', function (e) {
         if (!e.target || !e.target.closest) return;
         var a = e.target.closest('a');
         if (!a) return;
         e.preventDefault();
-        var href = a.getAttribute('href');
+        var href = normalizeUrl(a.getAttribute('href'));
         if (!href) return;
         clearTimeout(debounceTimer);
         scrollAfterRender = true;
