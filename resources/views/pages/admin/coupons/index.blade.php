@@ -122,11 +122,11 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-5">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_starts_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Mulai Berlaku <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <div class="adm-date-field">
-                                    <input class="form-control adm-date-input" type="text" name="starts_at" id="coupon_starts_at" placeholder="Pilih tanggal & waktu mulai" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
+                                    <input class="form-control adm-date-input" type="text" name="starts_at" id="coupon_starts_at" placeholder="Pilih tanggal & jam" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
                                     <button type="button" class="adm-date-clear" data-clear-picker="starts" aria-label="Hapus tanggal mulai" title="Hapus"><i class="fas fa-times"></i></button>
                                     <span class="adm-date-field__icon"><i class="far fa-calendar-alt"></i></span>
                                 </div>
@@ -137,14 +137,14 @@
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_ends_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Berakhir <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <div class="adm-date-field">
-                                    <input class="form-control adm-date-input" type="text" name="ends_at" id="coupon_ends_at" placeholder="Pilih tanggal & waktu berakhir" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
+                                    <input class="form-control adm-date-input" type="text" name="ends_at" id="coupon_ends_at" placeholder="Pilih tanggal & jam" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
                                     <button type="button" class="adm-date-clear" data-clear-picker="ends" aria-label="Hapus tanggal berakhir" title="Hapus"><i class="fas fa-times"></i></button>
                                     <span class="adm-date-field__icon"><i class="far fa-calendar-alt"></i></span>
                                 </div>
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika tidak ada batas waktu.</div>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_is_active" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Status</label>
                                 <select class="form-control" name="is_active" id="coupon_is_active" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
