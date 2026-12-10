@@ -52,6 +52,13 @@ class ProductController extends Controller
         $categories = Category::withCount(['products as products_count' => function ($q) use ($showOos) {
             $q->when(! $showOos, fn ($qq) => $qq->where('stock', '>', 0));
         }])->orderBy('category_name')->get();
+        $menuSource = collect(view()->shared('categories', []))->keyBy('id');
+        $categories->each(function ($c) use ($menuSource) {
+            $source = $menuSource->get($c->id);
+            if ($source && $source->relationLoaded('menuProducts')) {
+                $c->setRelation('menuProducts', $source->getRelation('menuProducts'));
+            }
+        });
         $allProductsCount = $categories->sum('products_count');
 
         $wishlistedIds = [];
