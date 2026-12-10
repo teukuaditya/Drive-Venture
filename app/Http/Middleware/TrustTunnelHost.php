@@ -17,11 +17,14 @@ class TrustTunnelHost
             $isHttps = $request->isSecure() || $forwardedProto === 'https' || str_ends_with($host, '.trycloudflare.com');
             $scheme = $isHttps ? 'https' : $request->getScheme();
 
-            URL::forceRootUrl($scheme.'://'.$host);
-
             if ($isHttps) {
+                $request->server->set('HTTPS', 'on');
+                $request->server->set('SERVER_PORT', 443);
+                $request->headers->set('X-Forwarded-Proto', 'https');
                 URL::forceScheme('https');
             }
+
+            URL::forceRootUrl($scheme.'://'.$host);
         }
 
         return $next($request);
