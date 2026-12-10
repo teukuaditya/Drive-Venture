@@ -5,9 +5,9 @@
 .nav-mega.is-open .nav-mega__caret { transform: rotate(180deg); }
 
 .mega-menu {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  top: 90px;
+  top: calc(100% + 14px);
   transform: translateX(-50%) translateY(8px);
   width: min(1040px, calc(100vw - 48px));
   background: #fff;
