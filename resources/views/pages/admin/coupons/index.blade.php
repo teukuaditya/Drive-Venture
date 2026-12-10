@@ -174,105 +174,32 @@
 document.addEventListener('DOMContentLoaded', function(){
   var form=document.getElementById('couponForm'), method=document.getElementById('couponMethod'), title=document.getElementById('couponModalTitle');
   var typeEl=document.getElementById('coupon_type'), valueEl=document.getElementById('coupon_value');
-  function closeAllCustomSelects(except){
-    document.querySelectorAll('.drvn-select.open').forEach(function(el){ if(el !== except) el.classList.remove('open'); });
-  }
-  document.addEventListener('click', function(e){
-    if(!e.target.closest('.drvn-select')) closeAllCustomSelects();
-  });
-
-  function buildCustomSelect(config){
-    var wrap = document.createElement('div');
-    wrap.className = 'drvn-select ' + (config.className || '');
-    wrap.innerHTML = '<button type="button" class="drvn-select__trigger" aria-haspopup="listbox" aria-expanded="false"><span class="drvn-select__label"></span><svg class="drvn-select__chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div class="drvn-select__menu" role="listbox"></div>';
-    var trigger = wrap.querySelector('.drvn-select__trigger');
-    var label = wrap.querySelector('.drvn-select__label');
-    var menu = wrap.querySelector('.drvn-select__menu');
-
-    function render(){
-      menu.innerHTML = '';
-      (config.options() || []).forEach(function(item){
-        var opt = document.createElement('button');
-        opt.type = 'button';
-        opt.className = 'drvn-select__option' + (String(item.value) === String(config.getValue()) ? ' is-active' : '');
-        opt.dataset.value = String(item.value);
-        opt.textContent = item.label;
-        opt.setAttribute('role','option');
-        opt.addEventListener('click', function(e){
-          e.preventDefault(); e.stopPropagation();
-          config.setValue(item.value);
-          wrap.classList.remove('open');
-          trigger.setAttribute('aria-expanded','false');
-          render();
-          label.textContent = config.getLabel ? config.getLabel() : item.label;
-        });
-        menu.appendChild(opt);
-      });
-      label.textContent = config.getLabel ? config.getLabel() : '';
-      var active = menu.querySelector('.is-active');
-      if(active){ menu.scrollTop = Math.max(0, active.offsetTop - 60); }
-    }
-
-    trigger.addEventListener('click', function(e){
-      e.preventDefault(); e.stopPropagation();
-      var willOpen = !wrap.classList.contains('open');
-      closeAllCustomSelects(wrap);
-      wrap.classList.toggle('open', willOpen);
-      trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      if(willOpen) render();
-    });
-
-    wrap.refresh = function(){ render(); };
-    wrap.setLabel = function(text){ label.textContent = text; };
-    render();
-    return wrap;
-  }
-
-  function monthLabel(fp, monthIndex){
-    var months = (fp.l10n && fp.l10n.months && fp.l10n.months.longhand) ? fp.l10n.months.longhand : ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-    return months[monthIndex] || String(monthIndex + 1);
-  }
-
   function enhancePicker(fp){
     if(!fp || !fp.calendarContainer || fp.calendarContainer.dataset.drvnEnhanced) return;
     fp.calendarContainer.dataset.drvnEnhanced = '1';
     fp.calendarContainer.classList.add('drvn-fp');
 
-    // Replace native month dropdown with custom rounded dropdown
-    var monthWrap = fp.calendarContainer.querySelector('.flatpickr-monthDropdown-months');
-    if(monthWrap && !fp.calendarContainer.querySelector('.drvn-select--month')){
-      var monthSelect = buildCustomSelect({
-        className: 'drvn-select--month',
-        options: function(){
-          var months = (fp.l10n && fp.l10n.months && fp.l10n.months.longhand) ? fp.l10n.months.longhand : [];
-          return months.map(function(m, i){ return { value: i, label: m }; });
-        },
-        getValue: function(){ return fp.currentMonth; },
-        setValue: function(v){ fp.changeMonth(parseInt(v,10), false); },
-        getLabel: function(){ return monthLabel(fp, fp.currentMonth); }
-      });
-      monthWrap.style.display = 'none';
-      monthWrap.parentNode.insertBefore(monthSelect, monthWrap.nextSibling);
-      fp._drvnMonthSelect = monthSelect;
-    }
-
-    // Replace year number input with custom rounded dropdown
+    // Replace year number input with a dropdown for quick jumps (far future/past).
     var yearWrap = fp.calendarContainer.querySelector('.numInputWrapper');
     var yearInput = yearWrap ? yearWrap.querySelector('input.cur-year') : null;
-    if(yearWrap && yearInput && !fp.calendarContainer.querySelector('.drvn-select--year')){
-      var yearSelect = buildCustomSelect({
-        className: 'drvn-select--year',
-        options: function(){
-          var current = fp.currentYear || new Date().getFullYear();
-          var minYear = Math.min(current - 5, 2020);
-          var maxYear = Math.max(current + 15, new Date().getFullYear() + 15);
-          var out = [];
-          for(var y=minYear; y<=maxYear; y++) out.push({ value: y, label: String(y) });
-          return out;
-        },
-        getValue: function(){ return fp.currentYear; },
-        setValue: function(v){ fp.changeYear(parseInt(v,10)); },
-        getLabel: function(){ return String(fp.currentYear); }
+    if(yearWrap && yearInput && !fp.calendarContainer.querySelector('.drvn-year-select')){
+      var yearSelect = document.createElement('select');
+      yearSelect.className = 'drvn-year-select';
+      yearSelect.setAttribute('aria-label', 'Pilih tahun');
+      var currentYear = (fp.currentYear || new Date().getFullYear());
+      var minYear = currentYear - 5;
+      var maxYear = currentYear + 15;
+      for(var y = minYear; y <= maxYear; y++){
+        var opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = String(y);
+        yearSelect.appendChild(opt);
+      }
+      yearSelect.value = String(currentYear);
+      yearSelect.addEventListener('change', function(){
+        fp.changeYear(parseInt(this.value, 10));
+        fp._drvnYearSelect = yearSelect;
+        syncYearSelect(fp);
       });
       yearWrap.style.display = 'none';
       yearWrap.parentNode.insertBefore(yearSelect, yearWrap.nextSibling);
@@ -299,8 +226,21 @@ document.addEventListener('DOMContentLoaded', function(){
     fp.calendarContainer.appendChild(footer);
   }
   function syncYearSelect(fp){
-    if(fp && fp._drvnYearSelect && fp._drvnYearSelect.refresh) fp._drvnYearSelect.refresh();
-    if(fp && fp._drvnMonthSelect && fp._drvnMonthSelect.refresh) fp._drvnMonthSelect.refresh();
+    var sel = fp && fp._drvnYearSelect;
+    if(!sel) return;
+    var year = String(fp.currentYear);
+    var exists = Array.prototype.some.call(sel.options, function(o){ return o.value === year; });
+    if(!exists){
+      var opt = document.createElement('option');
+      opt.value = year;
+      opt.textContent = year;
+      var first = parseInt(sel.options[0].value, 10);
+      var last = parseInt(sel.options[sel.options.length - 1].value, 10);
+      if(parseInt(year,10) < first) sel.insertBefore(opt, sel.firstChild);
+      else if(parseInt(year,10) > last) sel.appendChild(opt);
+      else sel.appendChild(opt);
+    }
+    sel.value = year;
   }
   function syncDateFieldState(picker){
     var wrap = picker && (picker.altInput || picker.input);
@@ -322,7 +262,6 @@ document.addEventListener('DOMContentLoaded', function(){
     prevArrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>',
     nextArrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"></polyline></svg>',
     onReady: function(selectedDates, dateStr, fp){ enhancePicker(fp); syncDateFieldState(fp); syncYearSelect(fp); },
-    onOpen: function(selectedDates, dateStr, fp){ syncYearSelect(fp); },
     onMonthChange: function(selectedDates, dateStr, fp){ syncYearSelect(fp); },
     onYearChange: function(selectedDates, dateStr, fp){ syncYearSelect(fp); },
     onValueUpdate: function(selectedDates, dateStr, fp){ syncYearSelect(fp); }
