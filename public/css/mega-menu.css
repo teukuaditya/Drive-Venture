@@ -218,7 +218,9 @@
   margin-bottom: 14px;
 }
 .mega-menu__visual { display: none; }
-.mega-menu__visual.is-active { display: block; }
+.mega-menu__visual.is-active { display: block; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.mega-menu__visual.is-active::-webkit-scrollbar { width: 5px; }
+.mega-menu__visual.is-active::-webkit-scrollbar-thumb { background: #D7DCE5; border-radius: 999px; }
 .mega-menu__cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
