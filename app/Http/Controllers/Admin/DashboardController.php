@@ -347,10 +347,20 @@ class DashboardController extends Controller
                 ];
             });
 
+        $normalizeNotifUrl = function (?string $url): string {
+            if (! $url) return '';
+            $parts = parse_url($url);
+            $host = $parts['host'] ?? null;
+            if ($host && in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+                return ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+            }
+            return $url;
+        };
+
         $appNotifs = collect();
         if (\Illuminate\Support\Facades\Schema::hasTable('app_notifications')) {
             $appNotifs = \App\Models\AppNotification::where('target_role', 'admin')
-                ->latest('created_at')->limit(6)->get()->map(function ($n) {
+                ->latest('created_at')->limit(6)->get()->map(function ($n) use ($normalizeNotifUrl) {
                     $isChat = $n->type === 'chat';
                     $isReview = $n->type === 'review';
                     $token = 'an:'.$n->id.':'.($n->read_at ? 'r' : 'u');
@@ -364,7 +374,7 @@ class DashboardController extends Controller
                         'time_ago' => $n->created_at ? $n->created_at->diffForHumans() : 'baru saja',
                         'icon' => $isChat ? 'lucide:message-circle' : ($isReview ? 'lucide:star' : 'lucide:bell'),
                         'icon_bg' => $isChat ? '#0EA5E9' : ($isReview ? '#F59E0B' : '#6366F1'),
-                        'url' => $n->url ?: route('admin.dashboard.index'),
+                        'url' => $normalizeNotifUrl($n->url) ?: route('admin.dashboard.index', [], false),
                         'created_at' => $n->created_at ?? now(),
                     ];
                 });

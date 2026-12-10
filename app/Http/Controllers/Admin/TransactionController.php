@@ -141,7 +141,7 @@ class TransactionController extends Controller
                 'type' => 'shipping_status',
                 'title' => 'Update Status Pengiriman',
                 'message' => $msg,
-                'url' => route('user.order.index'),
+                'url' => route('user.order.index', [], false),
                 'data' => ['transaction_id' => $transaction->id, 'order_id' => $transaction->order_id, 'shipping_status' => $transaction->shipping_status],
             ]);
         }
@@ -200,7 +200,7 @@ class TransactionController extends Controller
                 'type' => 'refund_status',
                 'title' => 'Update Refund',
                 'message' => 'Pesanan '.$transaction->order_id.' status refund: '.$statusLabel.'.',
-                'url' => route('user.order.index'),
+                'url' => route('user.order.index', [], false),
                 'data' => ['transaction_id' => $transaction->id, 'refund_status' => $to],
             ]);
 

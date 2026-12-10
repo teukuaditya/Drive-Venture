@@ -119,7 +119,7 @@ class ChatController extends Controller
             AppNotification::upsertUnreadChat($conversation->id, 'user', $conversation->user_id, [
                 'title' => 'Pesan baru dari Admin',
                 'message' => mb_substr($preview, 0, 200),
-                'url' => route('user.chat.index'),
+                'url' => route('user.chat.index', [], false),
                 'data' => ['sender_id' => Auth::id()],
             ]);
         }

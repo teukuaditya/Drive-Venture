@@ -91,7 +91,7 @@ class ReviewController extends Controller
             'type' => 'review',
             'title' => $notifTitle,
             'message' => $notifMsg,
-            'url' => route('admin.reviews.index'),
+            'url' => route('admin.reviews.index', [], false),
             'data' => [
                 'review_id' => $review->id,
                 'product_id' => $product->id,

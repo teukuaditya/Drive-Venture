@@ -198,7 +198,7 @@ class OrderController extends Controller
             'type' => 'refund_status',
             'title' => 'Permintaan Refund Baru',
             'message' => 'Pesanan '.$tx->order_id.' meminta refund/retur: '.mb_strimwidth((string) $data['reason'], 0, 120, '...'),
-            'url' => route('admin.transactions.show', $tx),
+            'url' => route('admin.transactions.show', $tx, false),
             'data' => ['transaction_id' => $tx->id, 'refund_status' => 'requested'],
         ]);
 

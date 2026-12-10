@@ -86,10 +86,20 @@ class AppServiceProvider extends ServiceProvider
                         ];
                     });
 
+                $normalizeNotifUrl = function (?string $url): string {
+                    if (! $url) return '';
+                    $parts = parse_url($url);
+                    $host = $parts['host'] ?? null;
+                    if ($host && in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+                        return ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+                    }
+                    return $url;
+                };
+
                 $appNotifs = collect();
                 if (Schema::hasTable('app_notifications')) {
                     $appNotifs = AppNotification::where('target_role', 'admin')
-                        ->latest('created_at')->limit(6)->get()->map(function ($n) {
+                        ->latest('created_at')->limit(6)->get()->map(function ($n) use ($normalizeNotifUrl) {
                             $isChat = $n->type === 'chat';
 
                             return [
@@ -99,7 +109,7 @@ class AppServiceProvider extends ServiceProvider
                                 'time_ago' => $n->created_at ? $n->created_at->diffForHumans() : 'baru saja',
                                 'icon' => $isChat ? 'lucide:message-circle' : 'lucide:bell',
                                 'icon_bg' => $isChat ? '#0EA5E9' : '#6366F1',
-                                'url' => $n->url ?: route('admin.dashboard.index'),
+                                'url' => $normalizeNotifUrl($n->url) ?: route('admin.dashboard.index', [], false),
                                 'created_at' => $n->created_at ?? now(),
                             ];
                         });
