@@ -155,8 +155,8 @@
                                             <label style="font-size:11px;color:#64748B;margin-bottom:4px;">Sampai</label>
                                             <input type="number" id="sizeRangeTo" class="form-control" placeholder="44" style="height:38px;width:90px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;">
                                         </div>
-                                        <button type="button" id="generateSizeRangeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:#4F46E5;background:#EEF2FF;border:1px solid #C7D2FE;">Buat Rentang</button>
-                                        <button type="button" id="addNumberSizeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:#334155;background:#F8FAFC;border:1px solid #DDE5F0;">+ Tambah Angka</button>
+                                        <button type="button" id="generateSizeRangeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:#fff;background:#4F46E5;border:1px solid #4F46E5;box-shadow:0 1px 2px rgba(79,70,229,.18);">Buat Rentang</button>
+                                        <button type="button" id="addNumberSizeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:#4F46E5;background:#EEF2FF;border:1px solid #C7D2FE;">+ Tambah Angka</button>
                                     </div>
                                     <div id="numberSizeRows" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
                                     <small class="text-muted d-block mt-1" style="font-size:11px;">Isi stok tiap ukuran angka. Ukuran bisa dihapus.</small>
