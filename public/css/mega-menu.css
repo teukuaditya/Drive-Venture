@@ -209,9 +209,10 @@
 
 /* Right column */
 .mega-menu__right {
-  padding: 20px 22px 16px;
+  padding: 18px 20px 14px;
   background: #FAFAFB;
   border-radius: 0 18px 18px 0;
+  align-self: start;
 }
 .mega-menu__right-head {
   font-size: 11px;
@@ -222,7 +223,7 @@
   margin-bottom: 14px;
 }
 .mega-menu__visual { display: none; }
-.mega-menu__visual.is-active { display: block; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+.mega-menu__visual.is-active { display: block; max-height: 340px; overflow-y: auto; padding-right: 4px; }
 .mega-menu__visual.is-active::-webkit-scrollbar { width: 5px; }
 .mega-menu__visual.is-active::-webkit-scrollbar-thumb { background: #D7DCE5; border-radius: 999px; }
 .mega-menu__cards {
