@@ -162,32 +162,37 @@
 .flatpickr-current-month .numInputWrapper span:hover { background: rgba(148,163,184,.1) !important; }
 
 /* Custom year dropdown (easier jump for far years) */
+.flatpickr-current-month select.drvn-year-select,
 .drvn-year-select {
-  appearance: none;
-  -webkit-appearance: none;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
   background-color: var(--fp-surface) !important;
   color: var(--fp-text) !important;
   border: 1px solid var(--fp-border) !important;
-  border-radius: 999px;
-  padding: 7px 30px 7px 12px;
-  font-weight: 700;
-  font-size: 13px;
-  line-height: 1.2;
-  margin: 0;
+  border-radius: 999px !important;
+  padding: 7px 30px 7px 12px !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  margin: 0 !important;
   cursor: pointer;
   outline: none;
   min-width: 96px;
   transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 10px center !important;
   background-size: 12px 12px !important;
 }
+.flatpickr-current-month select.drvn-year-select:hover,
+.flatpickr-current-month select.drvn-year-select:focus,
 .drvn-year-select:hover,
 .drvn-year-select:focus {
   border-color: var(--fp-border-strong) !important;
   background-color: var(--fp-surface-2) !important;
 }
+.flatpickr-current-month select.drvn-year-select:focus,
 .drvn-year-select:focus {
   box-shadow: 0 0 0 3px rgba(99,102,241,.16);
 }
