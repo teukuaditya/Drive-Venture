@@ -55,7 +55,13 @@
                                                         data-cat-id="{{ $category->id }}"
                                                         data-cat-name="{{ e($catName) }}"
                                                         data-cat-url="{{ route('user.products.index', ['category' => $catName]) }}">
-                                                        <span class="mega-menu__catitem-icon"><i class="zmdi {{ $icon }}"></i></span>
+                                                        <span class="mega-menu__catitem-icon">
+                                                            @if(!empty($category->image))
+                                                                <img src="{{ asset('storage/categories/' . $category->image) }}" alt="" class="mega-menu__catitem-img">
+                                                            @else
+                                                                <i class="zmdi {{ $icon }}"></i>
+                                                            @endif
+                                                        </span>
                                                         <span class="mega-menu__catitem-name">{{ $catName }}</span>
                                                         <i class="zmdi zmdi-chevron-right mega-menu__catitem-arrow" aria-hidden="true"></i>
                                                     </button>
