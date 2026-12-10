@@ -13,18 +13,18 @@ class AdminAccessAuthorizationTest extends TestCase
     public function test_non_admin_cannot_access_admin_transactions(): void
     {
         $user = User::factory()->create(['role' => 'user']);
-        $this->actingAs($user)->get(route('admin.transactions.index'))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.transactions.index'))->assertForbidden();
     }
 
     public function test_non_admin_cannot_access_admin_users(): void
     {
         $user = User::factory()->create(['role' => 'user']);
-        $this->actingAs($user)->get(route('admin.users.index'))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.users.index'))->assertForbidden();
     }
 
     public function test_non_admin_cannot_access_admin_settings(): void
     {
         $user = User::factory()->create(['role' => 'user']);
-        $this->actingAs($user)->get(route('admin.settings.index'))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.settings.index'))->assertForbidden();
     }
 }

@@ -23,9 +23,9 @@ class AuthorizationHardeningTest extends TestCase
             'code' => 'TESTAUTH', 'type' => 'fixed', 'value' => 1000, 'min_order' => 0, 'is_active' => true, 'used_count' => 0,
         ]);
 
-        $this->actingAs($user)->get(route('admin.coupons.index'))->assertRedirect('/');
-        $this->actingAs($user)->post(route('admin.coupons.store'), ['code' => 'X', 'type' => 'fixed', 'value' => 1])->assertRedirect('/');
-        $this->actingAs($user)->delete(route('admin.coupons.destroy', $coupon))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.coupons.index'))->assertForbidden();
+        $this->actingAs($user)->post(route('admin.coupons.store'), ['code' => 'X', 'type' => 'fixed', 'value' => 1])->assertForbidden();
+        $this->actingAs($user)->delete(route('admin.coupons.destroy', $coupon))->assertForbidden();
     }
 
     public function test_non_admin_cannot_update_refund_status(): void
@@ -39,7 +39,7 @@ class AuthorizationHardeningTest extends TestCase
         ]);
 
         $this->actingAs($user)->patch(route('admin.transactions.refund.update', $tx), ['refund_status' => 'approved'])
-            ->assertRedirect('/');
+            ->assertForbidden();
     }
 
     public function test_user_cannot_access_other_users_invoice_or_snap_token(): void
@@ -93,11 +93,11 @@ class AuthorizationHardeningTest extends TestCase
     {
         $user = User::factory()->create(['role' => 'user']);
 
-        $this->actingAs($user)->get(route('admin.products.index'))->assertRedirect('/');
-        $this->actingAs($user)->get(route('admin.categories.index'))->assertRedirect('/');
-        $this->actingAs($user)->get(route('admin.users.index'))->assertRedirect('/');
-        $this->actingAs($user)->get(route('admin.transactions.index'))->assertRedirect('/');
-        $this->actingAs($user)->get(route('admin.settings.index'))->assertRedirect('/');
+        $this->actingAs($user)->get(route('admin.products.index'))->assertForbidden();
+        $this->actingAs($user)->get(route('admin.categories.index'))->assertForbidden();
+        $this->actingAs($user)->get(route('admin.users.index'))->assertForbidden();
+        $this->actingAs($user)->get(route('admin.transactions.index'))->assertForbidden();
+        $this->actingAs($user)->get(route('admin.settings.index'))->assertForbidden();
     }
 
     public function test_non_admin_cannot_mutate_admin_resources(): void
@@ -110,16 +110,16 @@ class AuthorizationHardeningTest extends TestCase
         ]);
         $targetUser = User::factory()->create(['role' => 'user']);
 
-        $this->actingAs($user)->post(route('admin.categories.store'), [])->assertRedirect('/');
-        $this->actingAs($user)->patch(route('admin.categories.update', $cat), [])->assertRedirect('/');
-        $this->actingAs($user)->delete(route('admin.categories.destroy', $cat))->assertRedirect('/');
+        $this->actingAs($user)->post(route('admin.categories.store'), [])->assertForbidden();
+        $this->actingAs($user)->patch(route('admin.categories.update', $cat), [])->assertForbidden();
+        $this->actingAs($user)->delete(route('admin.categories.destroy', $cat))->assertForbidden();
 
-        $this->actingAs($user)->post(route('admin.products.store'), [])->assertRedirect('/');
-        $this->actingAs($user)->patch(route('admin.products.update', $product), [])->assertRedirect('/');
-        $this->actingAs($user)->delete(route('admin.products.destroy', $product))->assertRedirect('/');
+        $this->actingAs($user)->post(route('admin.products.store'), [])->assertForbidden();
+        $this->actingAs($user)->patch(route('admin.products.update', $product), [])->assertForbidden();
+        $this->actingAs($user)->delete(route('admin.products.destroy', $product))->assertForbidden();
 
-        $this->actingAs($user)->post(route('admin.users.store'), [])->assertRedirect('/');
-        $this->actingAs($user)->patch(route('admin.users.update', $targetUser), [])->assertRedirect('/');
-        $this->actingAs($user)->delete(route('admin.users.destroy', $targetUser))->assertRedirect('/');
+        $this->actingAs($user)->post(route('admin.users.store'), [])->assertForbidden();
+        $this->actingAs($user)->patch(route('admin.users.update', $targetUser), [])->assertForbidden();
+        $this->actingAs($user)->delete(route('admin.users.destroy', $targetUser))->assertForbidden();
     }
 }

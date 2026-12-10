@@ -145,10 +145,23 @@ Route::prefix('user')->name('user.')->group(function () {
 
 /**
  * -------------------------------------------------------
+ * ADMIN AUTH — login/logout admin terpisah
+ * -------------------------------------------------------
+ */
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('guest')->group(function () {
+        Route::get('/login', [\App\Http\Controllers\Admin\Auth\AdminLoginController::class, 'showLoginForm'])->name('login');
+        Route::post('/login', [\App\Http\Controllers\Admin\Auth\AdminLoginController::class, 'login'])->name('login.submit');
+    });
+    Route::post('/logout', [\App\Http\Controllers\Admin\Auth\AdminLoginController::class, 'logout'])->middleware('auth')->name('logout');
+});
+
+/**
+ * -------------------------------------------------------
  * ADMIN — wajib login + role admin
  * -------------------------------------------------------
  */
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['admin'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
     Route::get('dashboard/telemetry', [DashboardController::class, 'telemetry'])->name('dashboard.telemetry');
     Route::get('dashboard/export', [DashboardController::class, 'export'])->name('dashboard.export');

@@ -50,7 +50,7 @@ class FullApplicationFlowTest extends TestCase
 
     public function test_guest_is_redirected_from_protected_pages(): void
     {
-        $this->get('/admin/dashboard')->assertRedirect('/login');
+        $this->get('/admin/dashboard')->assertRedirect('/admin/login');
         $this->get('/user/profile/edit')->assertRedirect('/login');
         $this->get('/user/orders/order-history')->assertRedirect('/login');
         $this->get('/user/checkout')->assertRedirect('/login');
@@ -58,9 +58,9 @@ class FullApplicationFlowTest extends TestCase
 
     public function test_user_cannot_access_admin_routes(): void
     {
-        $this->actingAs($this->user)->get('/admin/dashboard')->assertRedirect('/');
-        $this->actingAs($this->user)->get('/admin/products')->assertRedirect('/');
-        $this->actingAs($this->user)->get('/admin/settings')->assertRedirect('/');
+        $this->actingAs($this->user)->get('/admin/dashboard')->assertForbidden();
+        $this->actingAs($this->user)->get('/admin/products')->assertForbidden();
+        $this->actingAs($this->user)->get('/admin/settings')->assertForbidden();
     }
 
     public function test_register_login_logout_flow(): void

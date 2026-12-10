@@ -12,10 +12,14 @@ class IsAdmin
      */
     public function handle(Request $request, Closure $next)
     {
-        // Cek apakah user yang sedang login adalah admin
-        if (auth()->user() && auth()->user()->role !== 'admin') {
+        $user = $request->user();
 
-            return redirect('/')->with('error', 'You do not have admin access.');
+        if (! $user) {
+            return redirect()->guest(route('admin.login'));
+        }
+
+        if ($user->role !== 'admin') {
+            abort(403);
         }
 
         return $next($request);

@@ -23,7 +23,7 @@ class AuthFlowTest extends TestCase
 
             $this->actingAs($user)
                 ->get('/admin/dashboard')
-                ->assertStatus($role === 'admin' ? 200 : 302);
+                ->assertStatus($role === 'admin' ? 200 : 403);
         }
     }
 
@@ -32,12 +32,12 @@ class AuthFlowTest extends TestCase
         $user = User::where('email', 'user@demo.com')->firstOrFail();
 
         $this->actingAs($user)->get('/admin/dashboard')
-            ->assertRedirect('/');
+            ->assertForbidden();
     }
 
     public function test_tamu_diarahkan_ke_login_dari_admin(): void
     {
-        $this->get('/admin/dashboard')->assertRedirect('/login');
+        $this->get('/admin/dashboard')->assertRedirect('/admin/login');
     }
 
     public function test_register_membuat_user_role_user_dan_bisa_login(): void

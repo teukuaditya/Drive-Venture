@@ -17,7 +17,7 @@ class SecurityHardeningTest extends TestCase
     public function test_non_admin_cannot_access_admin_dashboard(): void
     {
         $user = User::factory()->create(['role' => 'user']);
-        $this->actingAs($user)->get('/admin/dashboard')->assertRedirect('/');
+        $this->actingAs($user)->get('/admin/dashboard')->assertForbidden();
     }
 
     public function test_user_cannot_delete_other_users_review(): void

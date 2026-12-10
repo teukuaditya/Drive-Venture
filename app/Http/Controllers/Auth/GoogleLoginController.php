@@ -39,6 +39,10 @@ class GoogleLoginController extends Controller
             $user = User::where('google_id', $googleUser->getId())->first();
 
             if ($user) {
+                if ($user->role === 'admin') {
+                    return redirect()->route('login')->with('error', __('auth.failed'));
+                }
+
                 // Update token jika user sudah ada
                 $user->update([
                     'google_token' => $googleUser->token,
@@ -52,6 +56,10 @@ class GoogleLoginController extends Controller
                 $existingUser = User::where('email', $googleUser->getEmail())->first();
 
                 if ($existingUser) {
+                    if ($existingUser->role === 'admin') {
+                        return redirect()->route('login')->with('error', __('auth.failed'));
+                    }
+
                     // Link akun Google ke akun yang sudah ada
                     $existingUser->update([
                         'google_id' => $googleUser->getId(),

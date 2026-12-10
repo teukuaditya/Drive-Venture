@@ -56,4 +56,13 @@ class LoginController extends Controller
         // Jika pengguna bukan admin, arahkan ke halaman user
         return redirect()->route('user.home'); // Ganti dengan rute user yang sesuai
     }
+
+    protected function loggedOut(Request $request)
+    {
+        if ($request->is('admin/*')) {
+            return redirect()->route('admin.login');
+        }
+
+        return redirect('/');
+    }
 }
