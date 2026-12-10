@@ -15,10 +15,22 @@ class IsAdmin
         $user = $request->user();
 
         if (! $user) {
-            return redirect()->guest(route('admin.login'));
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => 'Unauthenticated.'], 401);
+            }
+
+            if ($request->isMethod('get')) {
+                return redirect()->guest(route('admin.login'));
+            }
+
+            return redirect()->route('admin.login');
         }
 
         if ($user->role !== 'admin') {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => 'Forbidden.'], 403);
+            }
+
             abort(403);
         }
 

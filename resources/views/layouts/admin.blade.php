@@ -707,12 +707,24 @@
                 }
 
                 // Loop Polling Telemetry Real-time (tiap 3.5 detik)
+                var telemetryTimer = null;
                 function pollTelemetry() {
                     document.body.classList.add('adm-telemetry-loading');
-                    fetch('{{ route("admin.dashboard.telemetry") }}')
-                        .then(function (res) { return res.json(); })
+                    fetch('{{ route("admin.dashboard.telemetry") }}', {
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                        .then(function (res) {
+                            if (res.status === 401 || res.status === 419) {
+                                window.__admTelemetryStopped = true;
+                                if (telemetryTimer) clearTimeout(telemetryTimer);
+                                window.location.href = '{{ route("admin.login") }}';
+                                return null;
+                            }
+                            if (!res.ok) return null;
+                            return res.json();
+                        })
                         .then(function (payload) {
-                            if (payload.status !== 'ok' || !payload.data) return;
+                            if (!payload || payload.status !== 'ok' || !payload.data) return;
                             var data = payload.data;
 
                             // 1. Jika sedang berada di dashboard, perbarui KPI & charts seketika
@@ -751,7 +763,9 @@
                         })
                         .finally(function () {
                             document.body.classList.remove('adm-telemetry-loading');
-                            setTimeout(pollTelemetry, 3500);
+                            if (!window.__admTelemetryStopped) {
+                                telemetryTimer = setTimeout(pollTelemetry, 3500);
+                            }
                         });
                 }
 

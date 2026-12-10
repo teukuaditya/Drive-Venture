@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Session\TokenMismatchException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -44,5 +45,20 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+
+        $this->renderable(function (TokenMismatchException $e, $request) {
+            if ($request->routeIs('admin.logout') || ($request->is('admin/logout') && $request->isMethod('post'))) {
+                return redirect()->route('admin.login')->with('error', __('auth.session_expired'));
+            }
+        });
+    }
+
+    public function render($request, Throwable $e)
+    {
+        if ($e instanceof TokenMismatchException && ($request->routeIs('admin.logout') || ($request->is('admin/logout') && $request->isMethod('post')))) {
+            return redirect()->route('admin.login')->with('error', __('auth.session_expired'));
+        }
+
+        return parent::render($request, $e);
     }
 }

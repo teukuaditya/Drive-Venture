@@ -61,4 +61,43 @@ class AuthFlowTest extends TestCase
             'password' => 'password-test',
         ])->assertRedirect();
     }
+
+    public function test_admin_login_ignores_ajax_polling_intended_url(): void
+    {
+        $admin = User::where('email', 'admin@demo.com')->firstOrFail();
+
+        // Simulasi polling telemetry saat sesi habis: harus 401 JSON dan tidak menyimpan intended URL.
+        $this->getJson(route('admin.dashboard.telemetry'))
+            ->assertStatus(401)
+            ->assertJson(['message' => 'Unauthenticated.']);
+
+        $this->post(route('admin.login.submit'), [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('admin.dashboard.index'));
+    }
+
+    public function test_admin_logout_redirects_to_admin_login(): void
+    {
+        $admin = User::where('email', 'admin@demo.com')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.logout'))
+            ->assertRedirect(route('admin.login'));
+
+        $this->assertGuest();
+    }
+
+    public function test_expired_admin_logout_token_mismatch_redirects_to_admin_login(): void
+    {
+        $request = \Illuminate\Http\Request::create('/admin/logout', 'POST');
+        $request->setLaravelSession($this->app['session']->driver());
+        $route = $this->app['router']->getRoutes()->getByName('admin.logout');
+        $request->setRouteResolver(fn () => $route);
+
+        $handler = app(\App\Exceptions\Handler::class);
+        $response = $handler->render($request, new \Illuminate\Session\TokenMismatchException('CSRF token mismatch.'));
+
+        $this->assertEquals(route('admin.login'), $response->headers->get('Location'));
+    }
 }

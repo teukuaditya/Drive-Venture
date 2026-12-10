@@ -47,7 +47,58 @@ class AdminLoginController extends Controller
         RateLimiter::clear($this->throttleKey($request));
         $request->session()->regenerate();
 
-        return redirect()->intended(route('admin.dashboard.index'));
+        return redirect()->to($this->safeIntendedUrl($request));
+    }
+
+    protected function safeIntendedUrl(Request $request): string
+    {
+        $fallback = route('admin.dashboard.index');
+        $intended = $request->session()->pull('url.intended', $fallback);
+
+        if (! is_string($intended) || $intended === '') {
+            return $fallback;
+        }
+
+        $appHost = parse_url(config('app.url'), PHP_URL_HOST);
+        $intendedParts = parse_url($intended);
+        $intendedHost = $intendedParts['host'] ?? null;
+        $intendedPath = '/' . ltrim((string) ($intendedParts['path'] ?? '/'), '/');
+
+        // Only allow same-host (or relative) URLs under /admin.
+        if ($intendedHost && $appHost && ! hash_equals(strtolower($appHost), strtolower($intendedHost))) {
+            // Allow same host as current request (e.g. tunnel/127.0.0.1).
+            if (! hash_equals(strtolower($intendedHost), strtolower($request->getHost()))) {
+                return $fallback;
+            }
+        }
+
+        if ($intendedHost && ! $appHost && ! hash_equals(strtolower($intendedHost), strtolower($request->getHost()))) {
+            return $fallback;
+        }
+
+        if (! str_starts_with($intendedPath, '/admin')) {
+            return $fallback;
+        }
+
+        $blockedExact = [
+            '/admin/dashboard/telemetry',
+            '/admin/dashboard/export',
+            '/admin/quick-search',
+        ];
+
+        if (in_array($intendedPath, $blockedExact, true)) {
+            return $fallback;
+        }
+
+        if (str_starts_with($intendedPath, '/admin/notifications/')) {
+            return $fallback;
+        }
+
+        if (preg_match('#^/admin/chats/.+/fetch$#', $intendedPath) === 1) {
+            return $fallback;
+        }
+
+        return $intended;
     }
 
     public function logout(Request $request)
