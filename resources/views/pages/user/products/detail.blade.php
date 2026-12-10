@@ -932,10 +932,35 @@
         });
     })();
     </script>
+    <script>
+    (function(){
+        var links = document.querySelectorAll('.gallery-lb .how-pos1');
+        if(!links.length) return;
+        var overlay = document.createElement('div');
+        overlay.className = 'pdp-lightbox';
+        overlay.innerHTML = '<button type="button" class="pdp-lightbox__close" aria-label="Tutup">&times;</button><img class="pdp-lightbox__img" src="" alt="Product image">';
+        document.body.appendChild(overlay);
+        var img = overlay.querySelector('.pdp-lightbox__img');
+        var closeBtn = overlay.querySelector('.pdp-lightbox__close');
+        function closeLb(){ overlay.classList.remove('is-open'); img.src=''; document.body.style.overflow=''; }
+        function openLb(src){ img.src = src; overlay.classList.add('is-open'); document.body.style.overflow='hidden'; }
+        links.forEach(function(a){
+            a.addEventListener('click', function(e){ e.preventDefault(); openLb(a.getAttribute('href')); });
+        });
+        closeBtn.addEventListener('click', closeLb);
+        overlay.addEventListener('click', function(e){ if(e.target === overlay) closeLb(); });
+        document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLb(); });
+    })();
+    </script>
 @endpush
 
 @push('styles')
 <style>
+  .pdp-lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:24px;}
+  .pdp-lightbox.is-open{display:flex;}
+  .pdp-lightbox__img{max-width:min(96vw,1100px);max-height:88vh;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.35);}
+  .pdp-lightbox__close{position:absolute;top:16px;right:18px;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(17,24,39,.72);color:#fff;font-size:28px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;}
+  .pdp-lightbox__close:hover{background:rgba(255,255,255,.18);}
   .sec-product-detail .wrap-pic-w {
     position: relative;
     aspect-ratio: 1 / 1;
