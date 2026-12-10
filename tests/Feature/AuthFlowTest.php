@@ -100,4 +100,91 @@ class AuthFlowTest extends TestCase
 
         $this->assertEquals(route('admin.login'), $response->headers->get('Location'));
     }
+
+    public function test_admin_cannot_login_via_user_login_form_even_with_correct_password(): void
+    {
+        $admin = User::where('email', 'admin@demo.com')->firstOrFail();
+
+        $response = $this->from('/login')->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect('/login');
+        $response->assertSessionHasErrors(['email']);
+        $this->assertSame(trans('auth.failed'), session('errors')->first('email'));
+        $this->assertGuest();
+    }
+
+    public function test_admin_login_via_user_login_form_has_same_error_as_wrong_password(): void
+    {
+        $admin = User::where('email', 'admin@demo.com')->firstOrFail();
+
+        $this->from('/login')->post('/login', [
+            'email' => $admin->email,
+            'password' => 'wrong-password',
+        ]);
+        $wrongPasswordMessage = session('errors')->first('email');
+
+        $this->from('/login')->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ]);
+        $adminCorrectPasswordMessage = session('errors')->first('email');
+
+        $this->assertSame($wrongPasswordMessage, $adminCorrectPasswordMessage);
+        $this->assertSame(trans('auth.failed'), $adminCorrectPasswordMessage);
+        $this->assertGuest();
+    }
+
+    public function test_regular_user_can_still_login_via_user_login_form(): void
+    {
+        $user = User::where('email', 'user@demo.com')->firstOrFail();
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('user.home'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_admin_can_login_via_admin_login_form(): void
+    {
+        $admin = User::where('email', 'admin@demo.com')->firstOrFail();
+
+        $this->post(route('admin.login.submit'), [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ])->assertRedirect(route('admin.dashboard.index'));
+
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_user_login_throttles_after_six_failed_attempts(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email' => 'throttle-admin@example.com',
+            'password' => bcrypt('password123'),
+        ]);
+        $key = \Illuminate\Support\Str::transliterate(\Illuminate\Support\Str::lower($admin->email).'|127.0.0.1');
+        \Illuminate\Support\Facades\RateLimiter::clear($key);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->from('/login')->post('/login', [
+                'email' => $admin->email,
+                'password' => 'password123',
+            ])->assertSessionHasErrors(['email']);
+        }
+
+        $response = $this->from('/login')->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors(['email']);
+        $this->assertStringContainsString('Terlalu banyak percobaan login.', session('errors')->first('email'));
+        $this->assertGuest();
+    }
 }
