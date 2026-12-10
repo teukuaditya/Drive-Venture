@@ -87,7 +87,7 @@ Route::prefix('user')->name('user.')->group(function () {
 
         // Review produk (butuh login)
         Route::post('/products/{product}/reviews', [UserReviewController::class, 'store'])
-            ->middleware('throttle:10,1')->name('reviews.store')->whereNumber('product');
+            ->middleware('throttle:20,1')->name('reviews.store')->whereNumber('product');
         Route::delete('/reviews/{review}', [UserReviewController::class, 'destroy'])
             ->middleware('throttle:20,1')->name('reviews.destroy');
 
