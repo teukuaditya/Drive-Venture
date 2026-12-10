@@ -100,7 +100,7 @@
         .admin-login__field input[type="text"] {
             width: 100%;
             min-height: 50px;
-            padding: 20px 14px 8px;
+            padding: 14px 14px;
             border-radius: 12px;
             border: 1px solid var(--input-border);
             background: var(--input-bg);
@@ -114,24 +114,27 @@
         .admin-login__field.is-float > label,
         .admin-login__field.is-float .admin-login__pass-wrap > label {
             position: absolute;
-            left: 14px;
+            left: 12px;
             top: 16px;
             margin: 0;
+            padding: 0 6px;
             font-size: 14px;
             font-weight: 500;
             color: #9aa3b8;
             line-height: 1.2;
             pointer-events: none;
             transition: top .18s ease, font-size .18s ease, color .18s ease;
+            background: transparent;
             z-index: 2;
         }
         .admin-login__field.is-float input:focus ~ label,
         .admin-login__field.is-float input:not(:placeholder-shown) ~ label,
         .admin-login__field.is-float input:-webkit-autofill ~ label {
-            top: 7px;
+            top: -7px;
             font-size: 11px;
             font-weight: 700;
             color: var(--indigo-2);
+            background: var(--card);
         }
         .admin-login__field.is-float input.is-invalid ~ label { color: var(--danger); }
         .admin-login__field input::placeholder { color: #7f88a1; }

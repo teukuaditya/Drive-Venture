@@ -908,15 +908,16 @@ body.auth-page main {
 .app-auth__field.is-float input.form-control,
 .app-auth__field.is-float input {
     min-height: 52px;
-    padding: 22px 14px 8px !important;
+    padding: 14px 14px !important;
 }
 .app-auth__field.is-float .pass-wrap input { padding-right: 44px !important; }
 .app-auth__field.is-float > label,
 .app-auth__field.is-float .pass-wrap > label {
     position: absolute;
-    left: 14px;
+    left: 12px;
     top: 16px;
     margin: 0;
+    padding: 0 6px;
     font-size: 14px;
     font-weight: 500;
     letter-spacing: 0;
@@ -931,10 +932,11 @@ body.auth-page main {
 .app-auth__field.is-float input:focus ~ label,
 .app-auth__field.is-float input:not(:placeholder-shown) ~ label,
 .app-auth__field.is-float input:-webkit-autofill ~ label {
-    top: 7px;
+    top: -7px;
     font-size: 11px;
     font-weight: 700;
     color: var(--tu-accent);
+    background: #fff;
 }
 .app-auth__field.is-float input.is-invalid ~ label { color: #e11d48; }
 .app-auth__field.is-float input:focus ~ label { color: var(--tu-accent); }
