@@ -6,6 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Admin Login | {{ config('app.name', 'DRVN') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/drvn-logo.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('fonts/font-awesome-4.7.0/css/font-awesome.min.css') }}">
     <style>
@@ -46,8 +49,8 @@
             justify-content: center;
             gap: 12px;
             margin-bottom: 22px;
-            text-decoration: none;
             color: var(--text);
+            font-family: 'Poppins', Inter, "Segoe UI", Arial, sans-serif;
             font-weight: 800;
             letter-spacing: .06em;
             font-size: 15px;
@@ -195,11 +198,25 @@
             justify-content: center;
         }
         .admin-login__back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
             color: #a3abc2;
             font-size: 13px;
+            font-weight: 500;
             text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 10px;
+            transition: color .2s ease, background-color .2s ease, transform .2s ease;
         }
-        .admin-login__back:hover { color: #fff; text-decoration: underline; }
+        .admin-login__back i { transition: transform .2s ease; }
+        .admin-login__back:hover {
+            color: #c7d2fe;
+            background: rgba(99, 102, 241, 0.12);
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+        .admin-login__back:hover i { transform: translateX(-3px); }
         @media (max-width: 420px) {
             .admin-login__card { padding: 22px 18px 20px; border-radius: 16px; }
             .admin-login__title { font-size: 23px; }
@@ -216,10 +233,10 @@
 </head>
 <body>
     <div class="admin-login">
-        <a class="admin-login__brand" href="{{ route('user.home') }}">
+        <div class="admin-login__brand">
             <img src="{{ asset('images/drvn-logo.png') }}" alt="DRVN">
             <span>DRVN ADMIN</span>
-        </a>
+        </div>
 
         <div class="admin-login__card">
             <div class="admin-login__eyebrow"><i class="fa fa-shield" aria-hidden="true"></i> Admin Panel</div>
