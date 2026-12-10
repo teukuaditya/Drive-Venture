@@ -1,22 +1,9 @@
 <style>
-  .home-prod-pic { position: relative; overflow: hidden; background: #f3f4f6; }
-  .home-prod-pic .home-prod-img { transition: transform 0.35s ease, opacity .25s ease; width:100%; height:100%; object-fit:cover; opacity:0; }
+  .home-prod-pic { position: relative; overflow: hidden; background: #eef1f5; }
+  .home-prod-pic .home-prod-img { transition: transform 0.45s ease, opacity .35s ease; width:100%; height:100%; object-fit:cover; opacity:0; transform: scale(1.01); }
   .home-prod-pic.is-loaded .home-prod-img,
-  .home-prod-pic:not(.img-skel) .home-prod-img { opacity:1; }
+  .home-prod-pic:not(.img-skel) .home-prod-img { opacity:1; transform: scale(1); }
   .home-prod-pic:hover .home-prod-img { transform: scale(1.04); }
-  .img-skel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, #eceff3 25%, #f7f8fa 37%, #eceff3 63%);
-    background-size: 400% 100%;
-    animation: drvnSkel 1.2s ease-in-out infinite;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .img-skel.is-loaded::before { display: none; }
-  .img-skel > a:not(.how-pos1):not(.block2-btn), .img-skel .home-prod-img { position: relative; z-index: 2; }
-  @keyframes drvnSkel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
   .home-prod-actions {
     position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px;
     opacity: 1; transform: none; transition: opacity 0.3s ease, transform 0.3s ease; z-index: 5;
