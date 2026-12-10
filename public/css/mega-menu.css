@@ -1,6 +1,6 @@
 /* Desktop mega menu for Category nav */
 .nav-mega { position: static; }
-.nav-mega__trigger { display: inline-flex; align-items: center; gap: 6px; }
+.nav-mega__trigger { display: inline-flex; align-items: center; gap: 6px; position: relative; }
 .nav-mega__caret { font-size: 14px; opacity: .7; transition: transform .2s ease; margin-top: 1px; }
 .nav-mega.is-open .nav-mega__caret { transform: rotate(180deg); }
 
