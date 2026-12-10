@@ -99,8 +99,8 @@
         .admin-login__field input[type="password"],
         .admin-login__field input[type="text"] {
             width: 100%;
-            min-height: 46px;
-            padding: 11px 14px;
+            min-height: 50px;
+            padding: 20px 14px 8px;
             border-radius: 12px;
             border: 1px solid var(--input-border);
             background: var(--input-bg);
@@ -109,6 +109,31 @@
             outline: none;
             transition: border-color .18s ease, box-shadow .18s ease;
         }
+        .admin-login__field.is-float { position: relative; }
+        .admin-login__field.is-float .admin-login__pass-wrap { position: relative; }
+        .admin-login__field.is-float > label,
+        .admin-login__field.is-float .admin-login__pass-wrap > label {
+            position: absolute;
+            left: 14px;
+            top: 16px;
+            margin: 0;
+            font-size: 14px;
+            font-weight: 500;
+            color: #9aa3b8;
+            line-height: 1.2;
+            pointer-events: none;
+            transition: top .18s ease, font-size .18s ease, color .18s ease;
+            z-index: 2;
+        }
+        .admin-login__field.is-float input:focus ~ label,
+        .admin-login__field.is-float input:not(:placeholder-shown) ~ label,
+        .admin-login__field.is-float input:-webkit-autofill ~ label {
+            top: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--indigo-2);
+        }
+        .admin-login__field.is-float input.is-invalid ~ label { color: var(--danger); }
         .admin-login__field input::placeholder { color: #7f88a1; }
         .admin-login__field input:focus {
             border-color: #818cf8;
@@ -258,21 +283,21 @@
             <form method="POST" action="{{ route('admin.login.submit') }}">
                 @csrf
 
-                <div class="admin-login__field">
-                    <label for="email">Email</label>
+                <div class="admin-login__field is-float">
                     <input type="email" id="email" name="email" value="{{ old('email') }}"
-                           placeholder="admin@email.com" required autocomplete="username" autofocus
+                           placeholder=" " required autocomplete="username" autofocus
                            aria-invalid="{{ $errors->any() ? 'true' : 'false' }}"
                            class="{{ $errors->any() ? 'is-invalid' : '' }}">
+                    <label for="email">Email</label>
                 </div>
 
-                <div class="admin-login__field">
-                    <label for="password">Password</label>
+                <div class="admin-login__field is-float">
                     <div class="admin-login__pass-wrap">
-                        <input type="password" id="password" name="password" placeholder="Masukkan password"
+                        <input type="password" id="password" name="password" placeholder=" " 
                                required autocomplete="current-password"
                                aria-invalid="{{ $errors->any() ? 'true' : 'false' }}"
                                class="{{ $errors->any() ? 'is-invalid' : '' }}">
+                        <label for="password">Password</label>
                         <button type="button" class="admin-login__toggle" data-target="password"
                                 aria-label="Tampilkan password" aria-pressed="false" title="Tampilkan password">
                             <i class="fa fa-eye" aria-hidden="true"></i>

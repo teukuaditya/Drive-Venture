@@ -313,21 +313,21 @@
             <form method="POST" action="{{ route('login') }}">
                 @csrf
 
-                <div class="app-auth__field">
-                    <label for="email">Email</label>
-                    <input type="email" name="email" id="email" placeholder="nama@email.com"
+                <div class="app-auth__field is-float">
+                    <input type="email" name="email" id="email" placeholder=" "
                            value="{{ old('email') }}" required autocomplete="username" autofocus
                            aria-invalid="{{ $errors->any() ? 'true' : 'false' }}"
                            class="{{ $errors->any() ? 'is-invalid' : '' }}">
+                    <label for="email">Email</label>
                 </div>
 
-                <div class="app-auth__field">
-                    <label for="password">Password</label>
+                <div class="app-auth__field is-float">
                     <div class="pass-wrap">
-                        <input type="password" name="password" id="password" placeholder="••••••••" required
+                        <input type="password" name="password" id="password" placeholder=" " required
                                autocomplete="current-password"
                                aria-invalid="{{ $errors->any() ? 'true' : 'false' }}"
                                class="{{ $errors->any() ? 'is-invalid' : '' }}">
+                        <label for="password">Password</label>
                         <button type="button" class="pass-toggle" data-target="password"
                                 aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
                             <i class="fa fa-eye" aria-hidden="true"></i>

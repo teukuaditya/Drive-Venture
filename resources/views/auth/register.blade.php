@@ -136,12 +136,12 @@
             <form method="POST" action="{{ route('register') }}">
                 @csrf
 
-                <div class="app-auth__field">
-                    <label for="name">Nama Lengkap</label>
-                    <input type="text" name="name" id="name" placeholder="Nama lengkap"
+                <div class="app-auth__field is-float">
+                    <input type="text" name="name" id="name" placeholder=" "
                            value="{{ old('name') }}" required autocomplete="name" autofocus
                            aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
                            class="@error('name') is-invalid @enderror">
+                    <label for="name">Nama Lengkap</label>
                     @error('name')
                         <span class="app-auth__error-msg" role="alert">
                             <i class="fa fa-exclamation-circle"></i> {{ $message }}
@@ -149,12 +149,12 @@
                     @enderror
                 </div>
 
-                <div class="app-auth__field">
-                    <label for="email">Email</label>
-                    <input type="email" name="email" id="email" placeholder="nama@email.com"
+                <div class="app-auth__field is-float">
+                    <input type="email" name="email" id="email" placeholder=" "
                            value="{{ old('email') }}" required autocomplete="email"
                            aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
                            class="@error('email') is-invalid @enderror">
+                    <label for="email">Email</label>
                     @error('email')
                         <span class="app-auth__error-msg" role="alert">
                             <i class="fa fa-exclamation-circle"></i> {{ $message }}
@@ -162,12 +162,12 @@
                     @enderror
                 </div>
 
-                <div class="app-auth__field">
-                    <label for="password">Password</label>
+                <div class="app-auth__field is-float">
                     <div class="pass-wrap">
-                        <input type="password" name="password" id="password" placeholder="Minimal 8 karakter" required autocomplete="new-password"
+                        <input type="password" name="password" id="password" placeholder=" " required autocomplete="new-password"
                                aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
                                class="@error('password') is-invalid @enderror">
+                        <label for="password">Password</label>
                         <button type="button" class="pass-toggle" data-target="password"
                                 aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
                             <i class="fa fa-eye" aria-hidden="true"></i>
@@ -180,12 +180,12 @@
                     @enderror
                 </div>
 
-                <div class="app-auth__field">
-                    <label for="password-confirm">Ulangi Password</label>
+                <div class="app-auth__field is-float">
                     <div class="pass-wrap">
-                        <input type="password" name="password_confirmation" id="password-confirm" placeholder="Ketik ulang password" required autocomplete="new-password"
+                        <input type="password" name="password_confirmation" id="password-confirm" placeholder=" " required autocomplete="new-password"
                                aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}"
                                class="@error('password_confirmation') is-invalid @enderror">
+                        <label for="password-confirm">Ulangi Password</label>
                         <button type="button" class="pass-toggle" data-target="password-confirm"
                                 aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
                             <i class="fa fa-eye" aria-hidden="true"></i>
