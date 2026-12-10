@@ -122,7 +122,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_starts_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Mulai Berlaku <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <div class="adm-date-field">
@@ -133,7 +133,7 @@
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika langsung aktif.</div>
                             </div>
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_ends_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Berakhir <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <div class="adm-date-field">
@@ -144,10 +144,10 @@
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika tidak ada batas waktu.</div>
                             </div>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-md-4">
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_is_active" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Status</label>
-                                <select class="form-control" name="is_active" id="coupon_is_active" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
+                                <select class="form-control" name="is_active" id="coupon_is_active" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
                                     <option value="1">Aktif</option>
                                     <option value="0">Nonaktif</option>
                                 </select>
