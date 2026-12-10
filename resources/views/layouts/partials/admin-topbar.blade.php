@@ -196,7 +196,7 @@
                 <button class="btn btn-light px-3 py-2 font-jakarta font-weight-bold" type="button" data-dismiss="modal" style="border-radius: 12px; font-size: 0.85rem; border: 1px solid #E2E8F0;">Batal</button>
                 <a class="btn px-4 py-2 font-jakarta font-weight-bold text-white btn-press"
                    href="{{ route('admin.logout') }}"
-                   onclick="event.preventDefault(); window.confirmLogout ? window.confirmLogout('logout-form') : document.getElementById('logout-form').submit();"
+                   onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
                    style="border-radius: 12px; font-size: 0.85rem; background: #EF4444; border: 1px solid #DC2626;">
                     Ya, Logout
                 </a>
