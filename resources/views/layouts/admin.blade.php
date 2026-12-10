@@ -837,7 +837,7 @@
         closeAll();
         if(!wasOpen) sel.classList.add('is-open-select');
       }, true);
-      document.addEventListener('change', function(e){ if(isSelect(e.target)) e.target.classList.remove('is-open-select'); }, true);
+      document.addEventListener('change', function(e){ if(isSelect(e.target)) { e.target.classList.remove('is-open-select'); e.target.blur(); } }, true);
       document.addEventListener('blur', function(e){ if(isSelect(e.target)) e.target.classList.remove('is-open-select'); }, true);
       document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeAll(); });
     })();
