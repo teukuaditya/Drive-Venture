@@ -258,6 +258,9 @@
             if (p) p.classList.add('d-none');
             var badgeEl = document.getElementById('notifBadgeCount');
             if (badgeEl) badgeEl.textContent = '0 Baru';
+            var sig = window.__admNotifSig || initialSig || '';
+            window.__admNotifSeenSig = sig;
+            localStorage.setItem(storageKey, sig);
         });
         $dropdown.on('hidden.bs.dropdown', function () {
             var sig = window.__admNotifSig || initialSig || '';
