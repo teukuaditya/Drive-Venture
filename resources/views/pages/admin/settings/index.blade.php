@@ -102,16 +102,29 @@
                         <h5 class="mb-3 font-clash" style="font-weight:700;font-size:1rem;"><i class="fas fa-image text-warning mr-2"></i>Branding</h5>
                         @foreach(['store_logo','store_favicon'] as $key)
                             @php $meta = $defaults[$key]; $val = $settings[$key] ?? ''; @endphp
-                            <div class="form-group mb-2">
+                            <div class="form-group mb-3" data-branding-field="{{ $key }}">
                                 <label class="mb-1" style="font-size:12px;font-weight:600;color:#334155;display:block;">{{ $meta['label'] }}</label>
-                                @if($val)
-                                    <div class="mb-2 p-2" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;display:inline-block;">
-                                        <img src="{{ asset('storage/'.$val) }}" alt="{{ $meta['label'] }}" style="max-height:48px;max-width:140px;object-fit:contain;">
+                                <input type="hidden" name="delete_{{ $key }}" id="delete_{{ $key }}" value="0">
+
+                                <div class="adm-branding-preview {{ $val ? '' : 'd-none' }}" id="{{ $key }}_preview_wrap" style="margin-bottom:10px;">
+                                    <div class="p-2" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;display:inline-flex;align-items:center;gap:10px;">
+                                        <img src="{{ $val ? asset('storage/'.$val) : '' }}" alt="{{ $meta['label'] }}" id="{{ $key }}_preview_img" style="max-height:48px;max-width:140px;object-fit:contain;{{ $val ? '' : 'display:none;' }}">
+                                        <button type="button" class="btn btn-sm btn-outline-danger adm-branding-delete" data-target="{{ $key }}" style="border-radius:8px;font-size:11px;font-weight:600;padding:5px 10px;">
+                                            <i class="fas fa-trash-alt"></i> Hapus
+                                        </button>
                                     </div>
-                                @endif
+                                </div>
+
+                                <div class="adm-branding-delete-note d-none" id="{{ $key }}_delete_note" style="margin-bottom:10px;">
+                                    <div style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:10px;padding:8px 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                                        <span><i class="fas fa-exclamation-circle mr-1"></i>Foto akan dihapus saat kamu klik <strong>Simpan Pengaturan</strong>.</span>
+                                        <button type="button" class="btn btn-sm btn-light adm-branding-undo" data-target="{{ $key }}" style="border-radius:8px;font-size:11px;font-weight:600;padding:4px 10px;border:1px solid #E5E7EB;">Batalkan</button>
+                                    </div>
+                                </div>
+
                                 <div class="adm-file-picker">
                                     <label for="{{ $key }}" class="adm-file-btn"><i class="fas fa-cloud-upload-alt"></i> Pilih File</label>
-                                    <span class="adm-file-name" data-file-name-for="{{ $key }}">{{ $val ? basename($val) : 'Belum ada file dipilih' }}</span>
+                                    <span class="adm-file-name" id="{{ $key }}_file_name" data-file-name-for="{{ $key }}">{{ $val ? basename($val) : 'Belum ada file dipilih' }}</span>
                                     <input type="file" name="{{ $key }}" id="{{ $key }}" class="adm-file-input" accept="image/*{{ $key === 'store_favicon' ? ',.ico' : '' }}">
                                 </div>
                                 <small class="text-muted d-block mt-1" style="font-size:11px;line-height:1.3;">{{ $meta['desc'] }}</small>
@@ -138,3 +151,64 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  function setDeleteState(key, shouldDelete) {
+    var del = document.getElementById('delete_' + key);
+    var preview = document.getElementById(key + '_preview_wrap');
+    var note = document.getElementById(key + '_delete_note');
+    var input = document.getElementById(key);
+    var name = document.getElementById(key + '_file_name');
+    if (!del) return;
+    del.value = shouldDelete ? '1' : '0';
+    if (preview) preview.classList.toggle('d-none', shouldDelete);
+    if (note) note.classList.toggle('d-none', !shouldDelete);
+    if (shouldDelete) {
+      if (input) input.value = '';
+      if (name) name.textContent = 'Belum ada file dipilih';
+    }
+  }
+
+  document.querySelectorAll('.adm-branding-delete').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setDeleteState(btn.dataset.target, true);
+    });
+  });
+
+  document.querySelectorAll('.adm-branding-undo').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.dataset.target;
+      var del = document.getElementById('delete_' + key);
+      if (del) del.value = '0';
+      var preview = document.getElementById(key + '_preview_wrap');
+      var note = document.getElementById(key + '_delete_note');
+      var name = document.getElementById(key + '_file_name');
+      var img = document.getElementById(key + '_preview_img');
+      if (note) note.classList.add('d-none');
+      if (preview && img && img.getAttribute('src')) {
+        preview.classList.remove('d-none');
+        if (name && !name.dataset.hasNewFile) {
+          try { name.textContent = img.getAttribute('src').split('/').pop() || 'File tersimpan'; } catch(e) { name.textContent = 'File tersimpan'; }
+        }
+      }
+    });
+  });
+
+  // If user picks a new file, cancel pending delete.
+  ['store_logo', 'store_favicon'].forEach(function (key) {
+    var input = document.getElementById(key);
+    if (!input) return;
+    input.addEventListener('change', function () {
+      if (input.files && input.files.length > 0) {
+        var del = document.getElementById('delete_' + key);
+        if (del) del.value = '0';
+        var note = document.getElementById(key + '_delete_note');
+        if (note) note.classList.add('d-none');
+      }
+    });
+  });
+});
+</script>
+@endpush

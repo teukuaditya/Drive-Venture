@@ -42,13 +42,20 @@ class SettingController extends Controller
         foreach ($defaults as $key => $meta) {
             $type = $meta['type'] ?? 'text';
             if ($type === 'file') {
+                $deleteRequested = $request->boolean('delete_'.$key);
+                $old = Setting::getValue($key);
+
                 if ($request->hasFile($key)) {
-                    $old = Setting::getValue($key);
                     if ($old && Storage::disk('public')->exists($old)) {
                         Storage::disk('public')->delete($old);
                     }
                     $path = $request->file($key)->store('settings', 'public');
                     Setting::setValue($key, $path, $meta['group'], 'file');
+                } elseif ($deleteRequested) {
+                    if ($old && Storage::disk('public')->exists($old)) {
+                        Storage::disk('public')->delete($old);
+                    }
+                    Setting::setValue($key, '', $meta['group'], 'file');
                 }
 
                 continue;
