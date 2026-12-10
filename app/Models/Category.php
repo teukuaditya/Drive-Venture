@@ -19,7 +19,24 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['category_name', 'description', 'image'];
+    protected $fillable = ['category_name', 'description', 'image', 'size_type'];
+
+    public const SIZE_TYPES = ['letter', 'number', 'none'];
+
+    public function usesLetterSizes(): bool
+    {
+        return ($this->size_type ?? 'letter') === 'letter';
+    }
+
+    public function usesNumberSizes(): bool
+    {
+        return ($this->size_type ?? 'letter') === 'number';
+    }
+
+    public function hasSizes(): bool
+    {
+        return ($this->size_type ?? 'letter') !== 'none';
+    }
 
     public function products()
     {
