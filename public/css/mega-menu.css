@@ -39,7 +39,7 @@
 .mega-menu__inner {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr) 360px;
-  min-height: 420px;
+  min-height: 360px;
 }
 
 /* Left column */
@@ -209,7 +209,7 @@
 
 /* Right column */
 .mega-menu__right {
-  padding: 24px 22px;
+  padding: 20px 22px 16px;
   background: #FAFAFB;
   border-radius: 0 18px 18px 0;
 }
@@ -222,7 +222,7 @@
   margin-bottom: 14px;
 }
 .mega-menu__visual { display: none; }
-.mega-menu__visual.is-active { display: block; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.mega-menu__visual.is-active { display: block; max-height: 320px; overflow-y: auto; padding-right: 4px; }
 .mega-menu__visual.is-active::-webkit-scrollbar { width: 5px; }
 .mega-menu__visual.is-active::-webkit-scrollbar-thumb { background: #D7DCE5; border-radius: 999px; }
 .mega-menu__cards {
