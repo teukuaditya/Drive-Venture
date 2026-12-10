@@ -123,19 +123,32 @@ class AppServiceProvider extends ServiceProvider
          */
         if (Schema::hasTable('categories')) {
             view()->share('categories', Cache::rememberForever(
-                'shares.categories.v2',
+                'shares.categories.v3',
                 function () {
                     $categories = Category::query()->orderBy('category_name')->get();
                     if (Schema::hasTable('products')) {
                         $categories->each(function ($category) {
+                            $base = $category->products()
+                                ->select('id', 'category_id', 'title', 'price', 'image', 'created_at');
+
                             $category->setRelation(
                                 'menuProducts',
-                                $category->products()
-                                    ->select('id', 'category_id', 'title', 'price', 'image', 'created_at')
-                                    ->latest('id')
-                                    ->limit(8)
-                                    ->get()
+                                (clone $base)->latest('id')->limit(8)->get()
                             );
+
+                            $popular = $category->products()
+                                ->select('products.id', 'products.category_id', 'products.title', 'products.price', 'products.image', 'products.created_at')
+                                ->withSum(['transactionDetails as sold_count' => function ($q) {
+                                    $q->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
+                                }], 'quantity')
+                                ->withAvg('reviews', 'rating')
+                                ->orderByDesc('sold_count')
+                                ->orderByDesc('reviews_avg_rating')
+                                ->latest('products.id')
+                                ->limit(8)
+                                ->get();
+
+                            $category->setRelation('menuPopularProducts', $popular);
                         });
                     }
                     return $categories;
@@ -147,10 +160,14 @@ class AppServiceProvider extends ServiceProvider
          * Invalidasi cache shares setiap kategori/produk berubah
          * (dari admin CRUD, seed, dsb).
          */
-        Category::saved(fn () => Cache::forget('shares.categories.v2'));
-        Category::deleted(fn () => Cache::forget('shares.categories.v2'));
-        \App\Models\Product::saved(fn () => Cache::forget('shares.categories.v2'));
-        \App\Models\Product::deleted(fn () => Cache::forget('shares.categories.v2'));
+        $forgetCategoryMenu = function () {
+            Cache::forget('shares.categories.v2');
+            Cache::forget('shares.categories.v3');
+        };
+        Category::saved($forgetCategoryMenu);
+        Category::deleted($forgetCategoryMenu);
+        \App\Models\Product::saved($forgetCategoryMenu);
+        \App\Models\Product::deleted($forgetCategoryMenu);
 
         // Company/store settings shared to all views (About, footer, etc.)
         view()->composer('*', function ($view) {

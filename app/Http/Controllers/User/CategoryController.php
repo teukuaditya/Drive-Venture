@@ -19,6 +19,9 @@ class CategoryController extends Controller
             if ($source && $source->relationLoaded('menuProducts')) {
                 $c->setRelation('menuProducts', $source->getRelation('menuProducts'));
             }
+            if ($source && $source->relationLoaded('menuPopularProducts')) {
+                $c->setRelation('menuPopularProducts', $source->getRelation('menuPopularProducts'));
+            }
         });
 
         return view('pages.user.categories.index', compact('categories'));

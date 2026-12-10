@@ -112,15 +112,15 @@
 
                                     {{-- RIGHT: visual product cards --}}
                                     <div class="mega-menu__right">
-                                        <div class="mega-menu__right-head">PRODUK PILIHAN</div>
+                                        <div class="mega-menu__right-head">PRODUK POPULER</div>
                                         @foreach ($categories as $category)
                                             @php
-                                                $menuProducts = $category->relationLoaded('menuProducts') ? $category->menuProducts : collect();
+                                                $popularProducts = $category->relationLoaded('menuPopularProducts') ? $category->menuPopularProducts : ($category->relationLoaded('menuProducts') ? $category->menuProducts : collect());
                                             @endphp
                                             <div class="mega-menu__visual {{ $loop->first ? 'is-active' : '' }}" data-cat-visual="{{ $category->id }}">
-                                                @if($menuProducts->count() > 0)
+                                                @if($popularProducts->count() > 0)
                                                     <div class="mega-menu__cards">
-                                                        @foreach($menuProducts->take(4) as $mp)
+                                                        @foreach($popularProducts->take(4) as $mp)
                                                             @php
                                                                 $img = is_array($mp->image) ? ($mp->image[0] ?? null) : $mp->image;
                                                                 $imgUrl = $img ? asset('storage/products/' . $img) : asset('images/drvn-logo.png');

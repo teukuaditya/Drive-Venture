@@ -58,6 +58,9 @@ class ProductController extends Controller
             if ($source && $source->relationLoaded('menuProducts')) {
                 $c->setRelation('menuProducts', $source->getRelation('menuProducts'));
             }
+            if ($source && $source->relationLoaded('menuPopularProducts')) {
+                $c->setRelation('menuPopularProducts', $source->getRelation('menuPopularProducts'));
+            }
         });
         $allProductsCount = $categories->sum('products_count');
 
