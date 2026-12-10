@@ -40,7 +40,9 @@
                     </td>
                     <td class="adm-num adm-nowrap">Rp {{ number_format((float) $product->price, 0, ',', '.') }}</td>
                     <td>
-                        @if (!empty($product->size) && is_array($product->size))
+                        @if (($product->category?->size_type ?? 'letter') === 'none')
+                            <span class="adm-badge adm-badge--secondary adm-badge--no-dot">Tanpa Ukuran</span>
+                        @elseif (!empty($product->size) && is_array($product->size))
                             <div class="d-flex flex-wrap" style="gap:4px;">
                                 @foreach ($product->size as $size)
                                     <span class="adm-badge adm-badge--gray adm-badge--no-dot">{{ $size }}</span>
@@ -65,6 +67,7 @@
                                     data-description="{{ $product->description }}"
                                     data-price="{{ $product->price }}"
                                     data-size="{{ is_array($product->size) ? implode(',', $product->size) : ($product->size ?? '') }}"
+                                    data-size_stocks='@json($product->sizeStockRows())'
                                     data-stock="{{ $product->stock }}"
                                     data-weight="{{ $product->weight }}"
                                     data-image="{{ is_array($product->image) ? implode(',', $product->image) : $product->image }}">

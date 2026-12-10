@@ -115,30 +115,52 @@
                             </div>
 
                             <div class="form-group" style="margin:0;">
-                                <label for="stock" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Stock</label>
-                                <input type="number" class="form-control" name="stock" id="stock" value="{{ old('stock') }}" placeholder="0"
-                                    style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
-                            </div>
-
-                            <div class="form-group" style="margin:0;">
                                 <label for="weight" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Weight (grams)</label>
                                 <input type="number" class="form-control" id="weight" name="weight" min="0" value="{{ old('weight') }}" required placeholder="0"
                                     style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                             </div>
 
-                            <div class="form-group" id="sizeInput" style="margin:0;">
-                                <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Size</label>
-                                <div class="adm-size-row">
-                                    <input type="text" name="size[]" class="form-control" value="{{ old('size.0') }}" placeholder="Size 1"
-                                        style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
-                                    <button type="button" class="adm-size-remove" title="Hapus size"><i class="fas fa-times"></i></button>
+                            <div class="form-group" id="productSizeSection" style="margin:0;grid-column:1 / -1;">
+                                <input type="hidden" name="size_mode" id="size_mode" value="letter">
+                                <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;display:block;">Ukuran & Stok</label>
+                                <small id="sizeTypeHint" class="text-muted d-block mb-2" style="font-size:11px;">Pilih kategori untuk menentukan tipe ukuran.</small>
+
+                                <div id="sizeTypeNone" class="size-type-panel" style="display:none;">
+                                    <label for="stock" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Stok Total</label>
+                                    <input type="number" class="form-control" name="size_stock_total" id="stock" value="{{ old('stock', 0) }}" min="0" placeholder="0"
+                                        style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;max-width:240px;">
                                 </div>
-                                <div class="adm-size-row">
-                                    <input type="text" name="size[]" class="form-control" value="{{ old('size.1') }}" placeholder="Size 2"
-                                        style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
-                                    <button type="button" class="adm-size-remove" title="Hapus size"><i class="fas fa-times"></i></button>
+
+                                <div id="sizeTypeLetter" class="size-type-panel" style="display:none;">
+                                    <div id="letterSizeRows" style="display:flex;flex-wrap:wrap;gap:10px;">
+                                        @foreach(['S','M','L','XL','XXL'] as $sz)
+                                        <div class="letter-size-item" data-size="{{ $sz }}" style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;min-width:92px;background:#F8FAFC;">
+                                            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#334155;margin:0 0 6px;">
+                                                <input type="checkbox" class="letter-size-check" data-size="{{ $sz }}"> {{ $sz }}
+                                            </label>
+                                            <input type="number" min="0" class="form-control letter-size-stock" data-size="{{ $sz }}" placeholder="Stok" disabled
+                                                style="height:36px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;box-shadow:none;">
+                                        </div>
+                                        @endforeach
+                                    </div>
                                 </div>
-                                <button type="button" id="addSizeBtn" class="btn btn-sm" style="border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;color:#4F46E5;background:#EEF2FF;border:1px solid #C7D2FE;">+ Add Size</button>
+
+                                <div id="sizeTypeNumber" class="size-type-panel" style="display:none;">
+                                    <div class="d-flex flex-wrap align-items-end" style="gap:8px;margin-bottom:10px;">
+                                        <div>
+                                            <label style="font-size:11px;color:#64748B;margin-bottom:4px;">Dari</label>
+                                            <input type="number" id="sizeRangeFrom" class="form-control" placeholder="38" style="height:38px;width:90px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;">
+                                        </div>
+                                        <div>
+                                            <label style="font-size:11px;color:#64748B;margin-bottom:4px;">Sampai</label>
+                                            <input type="number" id="sizeRangeTo" class="form-control" placeholder="44" style="height:38px;width:90px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;">
+                                        </div>
+                                        <button type="button" id="generateSizeRangeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:#4F46E5;background:#EEF2FF;border:1px solid #C7D2FE;">Buat Rentang</button>
+                                        <button type="button" id="addNumberSizeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:#334155;background:#F8FAFC;border:1px solid #DDE5F0;">+ Tambah Angka</button>
+                                    </div>
+                                    <div id="numberSizeRows" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+                                    <small class="text-muted d-block mt-1" style="font-size:11px;">Isi stok tiap ukuran angka. Ukuran bisa dihapus.</small>
+                                </div>
                             </div>
                         </div>
 
@@ -230,25 +252,113 @@
             window.addEventListener('popstate', function(e){ if (e.state && e.state.productsUrl) loadProducts(e.state.productsUrl, false); });
         })();
 
-        // Dynamically add size input fields
-        $('#addSizeBtn').click(function() {
-            const row = $(
-                '<div class="adm-size-row">' +
-                    '<input type="text" name="size[]" class="form-control" placeholder="Ukuran baru" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">' +
-                    '<button type="button" class="adm-size-remove" title="Hapus size"><i class="fas fa-times"></i></button>' +
-                '</div>'
-            );
-            $('#addSizeBtn').before(row);
-        });
+        const CATEGORY_SIZE_TYPES = @json($categories->mapWithKeys(fn($c)=>[$c->id => ($c->size_type ?? 'letter')]));
 
-        $(document).on('click', '.adm-size-remove', function () {
-            var rows = $('#sizeInput .adm-size-row');
-            if (rows.length <= 1) {
-                $(this).closest('.adm-size-row').find('input').val('');
+        function currentSizeType() {
+            var catId = $('#category_id').val();
+            return CATEGORY_SIZE_TYPES[catId] || 'letter';
+        }
+
+        function renderSizeTypePanels(type, existingRows) {
+            $('.size-type-panel').hide();
+            $('#size_mode').val(type);
+            // clear names to avoid leaking hidden values across types
+            $('.letter-size-stock').attr('name','').prop('disabled', true).val('');
+            $('.letter-size-check').prop('checked', false);
+            $('#numberSizeRows').empty();
+            $('#stock').attr('name','size_stock_total');
+            $('#sizeTypeHint').text(type === 'none'
+                ? 'Kategori ini tanpa ukuran. Isi stok total saja.'
+                : (type === 'number' ? 'Kategori angka: isi rentang/angka ukuran dan stok tiap ukuran.' : 'Kategori huruf: pilih ukuran dan isi stok tiap ukuran.'));
+            if (type === 'none') {
+                $('#sizeTypeNone').show();
+                var total = 0;
+                if (existingRows && existingRows.length) total = existingRows.reduce((a,r)=>a + (parseInt(r.stock||0,10)||0), 0);
+                $('#stock').val(total);
                 return;
             }
-            $(this).closest('.adm-size-row').remove();
+            if (type === 'letter') {
+                $('#sizeTypeLetter').show();
+                var map = {};
+                (existingRows || []).forEach(function(r){ if(r && r.size) map[String(r.size).toUpperCase()] = parseInt(r.stock||0,10)||0; });
+                $('.letter-size-check').each(function(){
+                    var sz = $(this).data('size');
+                    var checked = Object.prototype.hasOwnProperty.call(map, String(sz).toUpperCase());
+                    $(this).prop('checked', checked);
+                    var $stock = $('.letter-size-stock[data-size="'+sz+'"]');
+                    $stock.prop('disabled', !checked).val(checked ? map[String(sz).toUpperCase()] : '');
+                    // name only when checked so backend only receives selected
+                    $stock.attr('name', checked ? ('size_stocks['+sz+']') : '');
+                });
+                return;
+            }
+            // number
+            $('#sizeTypeNumber').show();
+            var $rows = $('#numberSizeRows');
+            $rows.empty();
+            var rows = (existingRows || []).filter(function(r){ return r && r.size !== null && r.size !== ''; });
+            if (rows.length === 0) {
+                // default empty; admin can generate range
+            } else {
+                rows.forEach(function(r){ addNumberSizeRow(r.size, r.stock); });
+            }
+        }
+
+        function addNumberSizeRow(size, stock) {
+            var safeSize = String(size ?? '').replace(/"/g,'&quot;');
+            var valStock = (stock === undefined || stock === null) ? 0 : stock;
+            var $row = $(
+                '<div class="number-size-item" style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;min-width:110px;background:#F8FAFC;">' +
+                    '<div class="d-flex align-items-center justify-content-between" style="gap:8px;margin-bottom:6px;">' +
+                        '<input type="text" class="form-control number-size-label" value="'+safeSize+'" placeholder="Ukuran" style="height:34px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;font-weight:600;">' +
+                        '<button type="button" class="btn btn-sm number-size-remove" title="Hapus" style="border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;padding:4px 8px;line-height:1;">&times;</button>' +
+                    '</div>' +
+                    '<input type="number" min="0" class="form-control number-size-stock" value="'+valStock+'" placeholder="Stok" style="height:36px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;">' +
+                '</div>'
+            );
+            $('#numberSizeRows').append($row);
+            syncNumberSizeNames();
+        }
+
+        function syncNumberSizeNames() {
+            $('#numberSizeRows .number-size-item').each(function(){
+                var size = ($(this).find('.number-size-label').val() || '').toString().trim();
+                var $stock = $(this).find('.number-size-stock');
+                if (size !== '') {
+                    $stock.attr('name', 'size_stocks['+size+']');
+                } else {
+                    $stock.removeAttr('name');
+                }
+            });
+        }
+
+        $(document).on('change', '#category_id', function(){
+            renderSizeTypePanels(currentSizeType(), []);
         });
+        $(document).on('change', '.letter-size-check', function(){
+            var sz = $(this).data('size');
+            var checked = $(this).is(':checked');
+            var $stock = $('.letter-size-stock[data-size="'+sz+'"]');
+            $stock.prop('disabled', !checked);
+            if (checked) { if($stock.val()==='') $stock.val(0); $stock.attr('name','size_stocks['+sz+']'); }
+            else { $stock.val(''); $stock.attr('name',''); }
+        });
+        $(document).on('input change', '.number-size-label, .number-size-stock', syncNumberSizeNames);
+        $(document).on('click', '.number-size-remove', function(){ $(this).closest('.number-size-item').remove(); syncNumberSizeNames(); });
+        $('#generateSizeRangeBtn').on('click', function(){
+            var from = parseInt($('#sizeRangeFrom').val(),10);
+            var to = parseInt($('#sizeRangeTo').val(),10);
+            if (isNaN(from) || isNaN(to)) return;
+            if (from > to) { var t=from; from=to; to=t; }
+            for (var i=from; i<=to; i++) {
+                if ($('#numberSizeRows .number-size-label').filter(function(){ return String($(this).val())===String(i); }).length) continue;
+                addNumberSizeRow(i, 0);
+            }
+        });
+        $('#addNumberSizeBtn').on('click', function(){ addNumberSizeRow('', 0); });
+
+        // Before submit: ensure number rows names synced
+        $('#productForm').on('submit', function(){ syncNumberSizeNames(); });
 
         $('#productModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget); // Button yang membuka modal
@@ -267,26 +377,22 @@
 
             // Set nilai form
             $('#product_id').val(button.data('id') || ''); // Set ID produk (kosong untuk produk baru)
-            $('#category_id').val(button.data('category_id')); // Set kategori produk
+            $('#category_id').val(button.data('category_id') || $('#category_id option:first').val()); // Set kategori produk
             $('#brand').val(button.data('brand')); // Set brand produk
             $('#title').val(button.data('title')); // Set nama produk
             $('#description').val(button.data('description')); // Set deskripsi produk
             $('#price').val(button.data('price')); // Set harga produk
-            var sizes = button.data('size') ? String(button.data('size')).split(',') : [];
-            var $sizeWrap = $('#sizeInput');
-            $sizeWrap.find('.adm-size-row').remove();
-            if (sizes.length === 0) sizes = ['', ''];
-            sizes.forEach(function (sz, idx) {
-                var row = $(
-                    '<div class="adm-size-row">' +
-                        '<input type="text" name="size[]" class="form-control" placeholder="Size ' + (idx + 1) + '" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">' +
-                        '<button type="button" class="adm-size-remove" title="Hapus size"><i class="fas fa-times"></i></button>' +
-                    '</div>'
-                );
-                row.find('input').val($.trim(sz));
-                $('#addSizeBtn').before(row);
-            });
-            $('#stock').val(button.data('stock')); // Set stok produk
+
+            var sizeStocks = button.data('size_stocks');
+            if (typeof sizeStocks === 'string') { try { sizeStocks = JSON.parse(sizeStocks); } catch(e) { sizeStocks = []; } }
+            if (!Array.isArray(sizeStocks)) sizeStocks = [];
+            // fallback from old comma-separated sizes
+            if (sizeStocks.length === 0 && button.data('size')) {
+                String(button.data('size')).split(',').filter(Boolean).forEach(function(sz){ sizeStocks.push({size: $.trim(sz), stock: parseInt(button.data('stock')||0,10)||0}); });
+            }
+            if (!button.data('id')) { sizeStocks = []; $('#stock').val(0); }
+            renderSizeTypePanels(currentSizeType(), sizeStocks);
+            if (currentSizeType() === 'none') $('#stock').val(button.data('stock') || 0);
 
             // Menampilkan gambar lama saat mengedit produk
             for (let i = 1; i <= 3; i++) {

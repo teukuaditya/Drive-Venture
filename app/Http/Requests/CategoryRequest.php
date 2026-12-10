@@ -15,6 +15,7 @@ class CategoryRequest extends FormRequest
     {
         return [
             'category_name' => 'required|string|max:255',
+            'size_type' => 'nullable|in:letter,number,none',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ];
     }

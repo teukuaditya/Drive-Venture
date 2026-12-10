@@ -35,6 +35,7 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Category</th>
+                                <th>Tipe Ukuran</th>
                                 <th>Products</th>
                                 <th style="width:110px;">Actions</th>
                             </tr>
@@ -57,6 +58,12 @@
                                         </div>
                                     </td>
                                     <td>
+                                        @php $st = $category->size_type ?? 'letter'; @endphp
+                                        <span class="adm-badge {{ $st==='none' ? 'adm-badge--secondary' : ($st==='number' ? 'adm-badge--warning' : 'adm-badge--info') }} adm-badge--no-dot">
+                                            {{ $st==='none' ? 'Tanpa Ukuran' : ($st==='number' ? 'Angka' : 'Huruf') }}
+                                        </span>
+                                    </td>
+                                    <td>
                                         <span class="adm-badge adm-badge--info adm-badge--no-dot">{{ $category->products_count ?? 0 }} items</span>
                                     </td>
                                     <td>
@@ -68,6 +75,7 @@
                                                 <a class="dropdown-item text-warning" data-toggle="modal"
                                                     data-target="#categoryModal" data-id="{{ $category->id }}"
                                                     data-category_name="{{ $category->category_name }}"
+                                                    data-size_type="{{ $category->size_type ?? 'letter' }}"
                                                     data-image="{{ $category->image }}">
                                                     <i class="fas fa-pen"></i> Edit
                                                 </a>
@@ -86,7 +94,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4">
+                                    <td colspan="5">
                                         <div class="adm-empty">
                                             <i class="fas fa-inbox"></i>
                                             <strong>Belum ada data</strong>
@@ -131,6 +139,16 @@
                                 style="height: 46px; border-radius: 12px; border: 1px solid #DDE5F0; padding: 10px 14px; box-shadow: none;">
                         </div>
 
+                        <div class="form-group" style="margin-bottom: 20px;">
+                            <label for="size_type" style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">Tipe Ukuran</label>
+                            <select class="form-control" name="size_type" id="size_type" style="height: 46px; border-radius: 12px; border: 1px solid #DDE5F0; padding: 10px 14px; box-shadow: none;">
+                                <option value="letter">Huruf (S, M, L, XL, XXL)</option>
+                                <option value="number">Angka (contoh: 38-44)</option>
+                                <option value="none">Tanpa Ukuran</option>
+                            </select>
+                            <small class="text-muted d-block mt-1" style="font-size:11px;">Menentukan jenis input ukuran pada produk di kategori ini.</small>
+                        </div>
+
                         <div class="form-group" style="margin-bottom: 0;">
                             <label style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">Category Image</label>
                             <div class="adm-file-picker">
@@ -163,11 +181,13 @@
             var id = button.data('id');
             var name = button.data('category_name');
             var image = button.data('image');
+            var sizeType = button.data('size_type') || 'letter';
 
             var modal = $(this);
             modal.find('.modal-title').text(id ? 'Edit Category' : 'Add Category');
             modal.find('#category_id').val(id); // Set ID untuk Edit
             modal.find('#category_name').val(name);
+            modal.find('#size_type').val(sizeType);
 
             // Cek jika ada gambar
             if (image) {

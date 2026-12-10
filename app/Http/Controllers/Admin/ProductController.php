@@ -19,7 +19,7 @@ class ProductController extends Controller
     public function index(Request $request): View|JsonResponse
     {
         $categories = Category::all();
-        $query = Product::with('category')->withCount('transactionDetails')->latest('id');
+        $query = Product::with(['category','sizeStocks'])->withCount('transactionDetails')->latest('id');
         $search = trim((string) $request->input('q', ''));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -54,9 +54,13 @@ class ProductController extends Controller
         $images = $this->handleUploadedImages($request, $validated['title']);
 
         $validated['image'] = ! empty($images) ? json_encode($images) : null;
-        $validated['size'] = $request->has('size') ? json_encode($request->size) : null;
+        [$sizeJson, $totalStock, $rows] = $this->extractSizeStocks($request);
+        $validated['size'] = $sizeJson;
+        $validated['stock'] = $totalStock;
+        unset($validated['size_stocks'], $validated['size_stock_total']);
 
-        Product::create($validated);
+        $product = Product::create($validated);
+        $this->syncSizeStocks($product, $rows);
 
         return redirect()->route('admin.products.index')->with('success', 'Product created successfully.');
     }
@@ -67,9 +71,13 @@ class ProductController extends Controller
         $images = $this->handleUploadedImages($request, $validated['title'], $product);
 
         $validated['image'] = ! empty($images) ? json_encode(array_values($images)) : null;
-        $validated['size'] = $request->has('size') ? json_encode($request->size) : null;
+        [$sizeJson, $totalStock, $rows] = $this->extractSizeStocks($request, $product);
+        $validated['size'] = $sizeJson;
+        $validated['stock'] = $totalStock;
+        unset($validated['size_stocks'], $validated['size_stock_total']);
 
         $product->update($validated);
+        $this->syncSizeStocks($product, $rows);
 
         return redirect()->route('admin.products.index')->with('success', 'Product updated successfully.');
     }
@@ -150,4 +158,102 @@ class ProductController extends Controller
         return $titleSlug.'-'.$random.'-'.$index.'.'.$image->getClientOriginalExtension();
     }
 
+    /**
+     * Extract size/stock payload from request based on category size_type.
+     * Returns [sizeJson, totalStock, rows].
+     */
+    private function extractSizeStocks(ProductRequest $request, ?Product $existing = null): array
+    {
+        $category = Category::find($request->input('category_id'));
+        $type = $category?->size_type ?? 'letter';
+
+        if ($type === 'none') {
+            $stock = max(0, (int) $request->input('size_stock_total', $request->input('stock', 0)));
+            return [null, $stock, [['size' => null, 'stock' => $stock]]];
+        }
+
+        $rows = [];
+        $sizeStocks = $request->input('size_stocks', []);
+        if (is_array($sizeStocks)) {
+            foreach ($sizeStocks as $size => $stock) {
+                $size = trim((string) $size);
+                if ($size === '' || $size === '__none__') continue;
+                $rows[] = ['size' => $size, 'stock' => max(0, (int) $stock)];
+            }
+        }
+
+        // Backward compat: old form submitted `size[]` + single `stock`
+        if (empty($rows) && is_array($request->input('size'))) {
+            $sizes = array_values(array_filter(array_map(fn($v) => trim((string)$v), $request->input('size', [])), fn($v)=>$v!==''));
+            $total = max(0, (int) $request->input('stock', 0));
+            $n = count($sizes);
+            if ($n > 0) {
+                $base = intdiv($total, $n);
+                $rem = $total - ($base * $n);
+                foreach ($sizes as $i => $sz) $rows[] = ['size' => $sz, 'stock' => $base + ($i===0?$rem:0)];
+            }
+        }
+
+        // Keep existing rows if nothing posted (safety)
+        if (empty($rows) && $existing) {
+            $existingRows = $existing->sizeStocks()->get();
+            if ($existingRows->count() > 0) {
+                $rows = $existingRows->map(fn($r)=>['size'=>$r->size,'stock'=>(int)$r->stock])->all();
+            }
+        }
+
+        if (empty($rows)) {
+            // Legacy payload compatibility (old tests/clients): no new size fields posted.
+            $isNewSizePayload = $request->has('size_stocks') || $request->has('size_stock_total') || $request->has('size_mode');
+            if (! $isNewSizePayload) {
+                $total = max(0, (int) $request->input('stock', 0));
+                return [null, $total, [['size' => null, 'stock' => $total]]];
+            }
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'size_stocks' => 'Minimal satu ukuran harus dipilih untuk kategori ini.',
+            ]);
+        }
+
+        $sizes = array_values(array_map(fn($r) => (string)$r['size'], $rows));
+        $total = array_sum(array_map(fn($r) => (int)$r['stock'], $rows));
+        return [json_encode($sizes), (int)$total, $rows];
+    }
+
+    private function syncSizeStocks(Product $product, array $rows): void
+    {
+        $keepSizes = [];
+        foreach ($rows as $row) {
+            $size = $row['size'] !== null ? (string)$row['size'] : null;
+            $keepSizes[] = $size;
+            \App\Models\ProductSizeStock::updateOrCreate(
+                ['product_id' => $product->id, 'size' => $size],
+                ['stock' => max(0, (int)$row['stock'])]
+            );
+        }
+        // delete removed sizes
+        $query = \App\Models\ProductSizeStock::where('product_id', $product->id);
+        $nullKept = in_array(null, $keepSizes, true);
+        $nonNull = array_values(array_filter($keepSizes, fn($v)=>$v!==null));
+        if ($nullKept) {
+            $query->whereNotNull('size');
+        } else {
+            $query->where(function($q) use ($nonNull){
+                $q->whereNull('size');
+                if(!empty($nonNull)) $q->orWhereNotIn('size', $nonNull);
+                else $q->orWhereNotNull('size'); // will delete all
+            });
+        }
+        // simpler: delete rows not in keep list
+        $all = \App\Models\ProductSizeStock::where('product_id', $product->id)->get();
+        foreach ($all as $r) {
+            $found = false;
+            foreach ($rows as $row) {
+                $s = $row['size'] !== null ? (string)$row['size'] : null;
+                if (($r->size === null && $s === null) || ($r->size !== null && $s !== null && (string)$r->size === $s)) { $found = true; break; }
+            }
+            if (!$found) $r->delete();
+        }
+
+        $product->syncAggregateStock();
+    }
 }

@@ -27,6 +27,7 @@ class CategoryController extends Controller
 
         Category::create([
             'category_name' => $request->input('category_name'),
+            'size_type' => $request->input('size_type', 'letter'),
             'image' => $imagePath ? basename($imagePath) : null,
         ]);
 
@@ -45,7 +46,10 @@ class CategoryController extends Controller
             $category->image = basename($imagePath);
         }
 
-        $category->update(['category_name' => $request->input('category_name')]);
+        $category->update([
+            'category_name' => $request->input('category_name'),
+            'size_type' => $request->input('size_type', $category->size_type ?? 'letter'),
+        ]);
 
         return redirect()
             ->route('admin.categories.index')
