@@ -31,17 +31,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $host = request()->getHost();
-        if ($host && ! in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
-            $forwardedProto = request()->header('X-Forwarded-Proto');
-            $isHttps = request()->isSecure() || $forwardedProto === 'https' || str_ends_with($host, '.trycloudflare.com');
-            $scheme = $isHttps ? 'https' : request()->getScheme();
-            \Illuminate\Support\Facades\URL::forceRootUrl($scheme.'://'.$host);
-            if ($isHttps) {
-                \Illuminate\Support\Facades\URL::forceScheme('https');
-            }
-        }
-
         Paginator::useBootstrapFour();
         Config::$serverKey = config('midtrans.server_key');
         Config::$isProduction = config('midtrans.is_production');
