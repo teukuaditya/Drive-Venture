@@ -316,7 +316,7 @@
                 <div class="app-auth__field">
                     <label for="email">Email</label>
                     <input type="email" name="email" id="email" placeholder="nama@email.com"
-                           value="{{ old('email') }}" required autocomplete="email" autofocus
+                           value="{{ old('email') }}" required autocomplete="username" autofocus
                            aria-invalid="{{ $errors->any() ? 'true' : 'false' }}"
                            class="{{ $errors->any() ? 'is-invalid' : '' }}">
                 </div>

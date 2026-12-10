@@ -915,12 +915,21 @@ body.auth-page main {
 }
 .app-auth__field input:-webkit-autofill,
 .app-auth__field input:-webkit-autofill:hover,
-.app-auth__field input:-webkit-autofill:focus {
-    -webkit-text-fill-color: var(--auth-ink);
-    -webkit-box-shadow: 0 0 0 1000px #fbfbfd inset;
-    box-shadow: 0 0 0 1000px #fbfbfd inset;
+.app-auth__field input:-webkit-autofill:focus,
+.app-auth__field input:-webkit-autofill:active {
+    -webkit-text-fill-color: var(--auth-ink) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--tu-bg) inset !important;
+    box-shadow: 0 0 0 1000px var(--tu-bg) inset !important;
     caret-color: var(--auth-ink);
+    border-radius: var(--tu-radius-sm);
     transition: background-color 9999s ease-out 0s;
+}
+.app-auth__field input.is-invalid:-webkit-autofill,
+.app-auth__field input.is-invalid:-webkit-autofill:hover,
+.app-auth__field input.is-invalid:-webkit-autofill:focus,
+.app-auth__field input.is-invalid:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--tu-bg) inset, 0 0 0 1px #ef4444 !important;
+    box-shadow: 0 0 0 1000px var(--tu-bg) inset, 0 0 0 1px #ef4444 !important;
 }
 .app-auth__field input:focus {
     border-color: var(--tu-accent);

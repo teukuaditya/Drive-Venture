@@ -22,6 +22,7 @@
             --danger-bg: rgba(248, 113, 113, 0.10);
             --input-bg: #121622;
             --input-border: #31384d;
+            --input-radius: 12px;
         }
         * { box-sizing: border-box; }
         html, body { margin: 0; min-height: 100%; }
@@ -59,6 +60,7 @@
             padding: 28px 28px 24px;
             box-shadow: 0 20px 60px rgba(0,0,0,.35);
             backdrop-filter: blur(8px);
+            color-scheme: dark;
         }
         .admin-login__eyebrow {
             display: inline-flex;
@@ -110,6 +112,24 @@
             box-shadow: 0 0 0 4px rgba(99,102,241,.16);
         }
         .admin-login__field input.is-invalid { border-color: rgba(248,113,113,.8); }
+        .admin-login__field input:-webkit-autofill,
+        .admin-login__field input:-webkit-autofill:hover,
+        .admin-login__field input:-webkit-autofill:focus,
+        .admin-login__field input:-webkit-autofill:active {
+            -webkit-text-fill-color: var(--text) !important;
+            -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+            box-shadow: 0 0 0 1000px var(--input-bg) inset !important;
+            caret-color: var(--text);
+            border-radius: var(--input-radius);
+            transition: background-color 9999s ease-out 0s;
+        }
+        .admin-login__field input.is-invalid:-webkit-autofill,
+        .admin-login__field input.is-invalid:-webkit-autofill:hover,
+        .admin-login__field input.is-invalid:-webkit-autofill:focus,
+        .admin-login__field input.is-invalid:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px var(--input-bg) inset, 0 0 0 1px rgba(248,113,113,.8) !important;
+            box-shadow: 0 0 0 1000px var(--input-bg) inset, 0 0 0 1px rgba(248,113,113,.8) !important;
+        }
         .admin-login__pass-wrap { position: relative; }
         .admin-login__pass-wrap input { padding-right: 44px; }
         .admin-login__toggle {
@@ -224,7 +244,7 @@
                 <div class="admin-login__field">
                     <label for="email">Email</label>
                     <input type="email" id="email" name="email" value="{{ old('email') }}"
-                           placeholder="admin@email.com" required autocomplete="email" autofocus
+                           placeholder="admin@email.com" required autocomplete="username" autofocus
                            aria-invalid="{{ $errors->any() ? 'true' : 'false' }}"
                            class="{{ $errors->any() ? 'is-invalid' : '' }}">
                 </div>
