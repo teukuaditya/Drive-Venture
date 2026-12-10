@@ -89,7 +89,7 @@
                                                 </div>
 
                                                 @if($menuProducts->count() > 0)
-                                                    <div class="mega-menu__mid-label">Produk populer</div>
+                                                    <div class="mega-menu__mid-label">Produk terbaru</div>
                                                     <ul class="mega-menu__prodlist">
                                                         @foreach($menuProducts->take(8) as $mp)
                                                             <li>
