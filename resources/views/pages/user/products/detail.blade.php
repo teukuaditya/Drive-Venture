@@ -30,8 +30,7 @@
                                     <div class="item-slick3" data-thumb="{{ asset('storage/products/' . $image) }}">
                                         <div class="wrap-pic-w pos-relative img-skel">
                                             <img src="{{ asset('storage/products/' . $image) }}"
-                                                alt="{{ $product->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async" class="img-skel-target"
-                                                onload="this.closest('.img-skel')?.classList.add('is-loaded')" onerror="this.closest('.img-skel')?.classList.add('is-loaded')">
+                                                alt="{{ $product->title }}" loading="{{ $loop->first ? 'eager' : 'lazy' }}" decoding="async" class="img-skel-target">
                                             <a class="flex-c-m size-108 how-pos1 bor0 fs-16 cl10 bg0 hov-btn3 trans-04"
                                                 href="{{ asset('storage/products/' . $image) }}">
                                                 <i class="fa fa-expand"></i>
@@ -454,18 +453,6 @@
         </div>
     </section>
 
-<script>
-  (function () {
-    function markLoaded() {
-      document.querySelectorAll('.img-skel img').forEach(function (img) {
-        if (img.complete) { var wrap = img.closest('.img-skel'); if (wrap) wrap.classList.add('is-loaded'); }
-      });
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markLoaded);
-    else markLoaded();
-    window.addEventListener('load', markLoaded);
-  })();
-</script>
 @endsection
 
 

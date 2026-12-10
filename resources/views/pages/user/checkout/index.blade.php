@@ -130,9 +130,9 @@
                         @foreach ($cartItems as $item)
                             <div
                                 class="checkout-item d-flex align-items-center justify-content-between mb-4 p-3 shadow-sm rounded">
-                                <div class="checkout-item-img" style="flex-shrink: 0; margin-right: 10px;">
+                                <div class="checkout-item-img img-skel" style="flex-shrink: 0; margin-right: 10px; width:100px; aspect-ratio:1/1; border-radius:8px; overflow:hidden;">
                                     <img src="{{ asset('storage/products/' . $item->product->image[0]) }}"
-                                        alt="{{ $item->product->title }}" class="rounded" width="100">
+                                        alt="{{ $item->product->title }}" class="rounded img-skel-target" width="100" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
                                 </div>
                                 <div class="checkout-item-info flex-grow-1"
                                     style="flex-grow: 1; margin-left: 20px; display: flex; flex-direction: column;">

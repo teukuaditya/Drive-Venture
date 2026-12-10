@@ -398,8 +398,8 @@
             for (let i = 1; i <= 3; i++) {
                 var image = button.data('image') ? button.data('image').split(',')[i - 1] : null;
                 if (image) {
-                    $('#existingImage' + i).html('<img src="{{ asset('storage/products/') }}/' + image +
-                        '" alt="Product image" style="width:100%;max-width:140px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #E2E8F0;">');
+                    $('#existingImage' + i).html('<div class="img-skel" style="width:100%;max-width:140px;height:100px;border-radius:10px;overflow:hidden;border:1px solid #E2E8F0;"><img src="{{ asset('storage/products/') }}/' + image +
+                        '" alt="Gambar produk" class="img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100px;object-fit:cover;display:block;"></div>');
                     $('#deleteImage' + i).show();
                     $('#deleteImage' + i).data('image', image);
                 } else {

@@ -48,9 +48,9 @@
                                         @endif
                                     </div>
 
-                                    <div class="cart-item-img">
+                                    <div class="cart-item-img img-skel" style="border-radius:10px; overflow:hidden;" aria-busy="true">
                                         <img src="{{ asset('storage/products/' . $item->product->image[0]) }}"
-                                            alt="{{ $item->product->title }}" class="rounded">
+                                            alt="{{ $item->product->title }}" class="rounded img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
                                     </div>
 
                                     <div class="cart-item-info">

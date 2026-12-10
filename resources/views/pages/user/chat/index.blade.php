@@ -95,7 +95,9 @@
                                     <div class="chat-ask-product" id="chatAskProduct">
                                         <div class="chat-ask-product__card">
                                             <a href="{{ $askUrl }}" class="chat-ask-product__link" target="_blank">
-                                                <img src="{{ $askImg ? asset('storage/products/' . $askImg) : asset('images/drvn-logo.png') }}" alt="{{ $askProduct->title }}" class="chat-ask-product__img">
+                                                <div class="img-skel" style="width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;">
+                                                    <img src="{{ $askImg ? asset('storage/products/' . $askImg) : asset('images/drvn-logo.png') }}" alt="{{ $askProduct->title }}" class="chat-ask-product__img img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                                                </div>
                                                 <div class="chat-ask-product__body">
                                                     <div class="chat-ask-product__label"><i class="fas fa-tag"></i> Tanya Produk</div>
                                                     <div class="chat-ask-product__title">{{ $askProduct->title }}</div>

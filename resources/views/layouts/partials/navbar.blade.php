@@ -55,9 +55,9 @@
                                                         data-cat-id="{{ $category->id }}"
                                                         data-cat-name="{{ e($catName) }}"
                                                         data-cat-url="{{ route('user.products.index', ['category' => $catName]) }}">
-                                                        <span class="mega-menu__catitem-icon">
+                                                        <span class="mega-menu__catitem-icon {{ !empty($category->image) ? 'img-skel' : '' }}" @if(!empty($category->image)) style="border-radius:8px;overflow:hidden;" @endif>
                                                             @if(!empty($category->image))
-                                                                <img src="{{ asset('storage/categories/' . $category->image) }}" alt="" class="mega-menu__catitem-img">
+                                                                <img src="{{ asset('storage/categories/' . $category->image) }}" alt="{{ $catName }}" class="mega-menu__catitem-img img-skel-target" loading="lazy" decoding="async">
                                                             @else
                                                                 <i class="zmdi {{ $icon }}"></i>
                                                             @endif
@@ -126,8 +126,8 @@
                                                                 $imgUrl = $img ? asset('storage/products/' . $img) : asset('images/drvn-logo.png');
                                                             @endphp
                                                             <a href="{{ route('user.products.show', $mp->id) }}" class="mega-menu__card">
-                                                                <div class="mega-menu__card-imgwrap">
-                                                                    <img src="{{ $imgUrl }}" alt="{{ $mp->title }}" loading="lazy" class="mega-menu__card-img">
+                                                                <div class="mega-menu__card-imgwrap img-skel">
+                                                                    <img src="{{ $imgUrl }}" alt="{{ $mp->title }}" loading="lazy" decoding="async" class="mega-menu__card-img img-skel-target">
                                                                 </div>
                                                                 <div class="mega-menu__card-body">
                                                                     <div class="mega-menu__card-name">{{ $mp->title }}</div>

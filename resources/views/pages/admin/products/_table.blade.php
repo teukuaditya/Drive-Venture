@@ -25,7 +25,9 @@
                     <td>
                         <div class="adm-product-cell">
                             @if ($img)
-                                <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" class="adm-thumb">
+                                <div class="img-skel" style="width:46px;height:46px;border-radius:10px;overflow:hidden;flex-shrink:0;">
+                                    <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" class="adm-thumb img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                                </div>
                             @else
                                 <span class="adm-thumb-empty"><i class="fas fa-image"></i></span>
                             @endif

@@ -44,7 +44,9 @@
                     $imgUrl = $hasImg ? asset('storage/products/' . $detail->product->image[0]) : asset('images/product-01.jpg');
                 @endphp
                 <div class="order-item">
-                    <img src="{{ $imgUrl }}" alt="{{ $detail->product->title ?? 'Product' }}" class="order-item__img">
+                    <div class="order-item__img img-skel">
+                        <img src="{{ $imgUrl }}" alt="{{ $detail->product->title ?? 'Produk' }}" class="img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;">
+                    </div>
                     <div class="order-item__info">
                         @if(!empty($detail->product->brand))
                             <p class="order-item__brand">{{ $detail->product->brand }}</p>

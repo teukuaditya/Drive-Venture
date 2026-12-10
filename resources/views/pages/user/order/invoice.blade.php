@@ -114,7 +114,9 @@
             <tr>
                 <td>
                     <div class="product-cell">
-                        <img src="{{ $imgUrl }}" alt="{{ $d->product_name ?? 'Produk' }}" class="product-thumb">
+                        <div class="img-skel" style="width:52px;height:52px;border-radius:10px;overflow:hidden;flex-shrink:0;">
+                            <img src="{{ $imgUrl }}" alt="{{ $d->product_name ?? 'Produk' }}" class="product-thumb img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                        </div>
                         <span class="product-name">{{ $d->product_name ?? $d->product->title ?? 'Produk' }}</span>
                     </div>
                 </td>

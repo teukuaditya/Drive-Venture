@@ -176,7 +176,9 @@
                                         <td>
                                             <div class="d-flex align-items-center" style="gap:10px;">
                                                 @if($img)
-                                                    <img src="{{ $img }}" class="adm-item-img" alt="">
+                                                    <div class="img-skel" style="width:46px;height:46px;border-radius:10px;overflow:hidden;flex-shrink:0;">
+                                                        <img src="{{ $img }}" class="adm-item-img img-skel-target" alt="{{ $name }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                                                    </div>
                                                 @else
                                                     <div class="adm-item-img d-flex align-items-center justify-content-center adm-muted"><i class="fas fa-image"></i></div>
                                                 @endif

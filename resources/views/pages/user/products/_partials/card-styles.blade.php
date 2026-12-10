@@ -25,18 +25,3 @@
   .home-prod-quickview { z-index: 4; }
   @media (hover: none), (pointer: coarse) { .home-prod-actions { opacity: 1; transform: none; } }
 </style>
-<script>
-  (function () {
-    function markLoaded() {
-      document.querySelectorAll('.img-skel img').forEach(function (img) {
-        if (img.complete) {
-          var wrap = img.closest('.img-skel');
-          if (wrap) wrap.classList.add('is-loaded');
-        }
-      });
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markLoaded);
-    else markLoaded();
-    window.addEventListener('load', markLoaded);
-  })();
-</script>

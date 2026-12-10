@@ -248,6 +248,7 @@
             });
         });
     </script>
+    <script src="{{ asset('js/image-skeleton.js') }}?v={{ filemtime(public_path('js/image-skeleton.js')) }}" defer></script>
     {{-- JS/CSS per-halaman dimuat lewat slot ini --}}
     @stack('scripts')
 

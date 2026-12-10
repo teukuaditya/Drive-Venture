@@ -1219,27 +1219,53 @@ font-size: 14px;
 }
 
 /* ===== Skeleton shimmer for lazy product images ===== */
-.img-skel { position: relative; overflow: hidden; background: #eef1f5; }
+:root {
+  --skel-base: #eef1f5;
+  --skel-shine: #f8f9fb;
+  --skel-fallback-bg: #f3f4f6;
+  --skel-fallback-fg: #9ca3af;
+}
+body.dark-mode, [data-theme="dark"] {
+  --skel-base: #2a2a32;
+  --skel-shine: #3a3a44;
+  --skel-fallback-bg: #25252d;
+  --skel-fallback-fg: #8b8b96;
+}
+.img-skel { position: relative; overflow: hidden; background: var(--skel-base); }
 .img-skel::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, #eef1f5 8%, #f8f9fb 18%, #eef1f5 33%);
+  background: linear-gradient(110deg, var(--skel-base) 8%, var(--skel-shine) 18%, var(--skel-base) 33%);
   background-size: 200% 100%;
   animation: drvnSkel 1.4s linear infinite;
   z-index: 1;
   pointer-events: none;
 }
-.img-skel::after {
-  content: "";
-  position: absolute;
-  inset: auto 14% 14% 14%;
-  height: 0;
-  border-radius: 999px;
-  pointer-events: none;
-}
-.img-skel.is-loaded::before, .img-skel.is-loaded::after { display: none; }
+.img-skel.is-loaded::before, .img-skel.is-error::before { display: none; }
 .img-skel > a:not(.how-pos1):not(.block2-btn), .img-skel .home-prod-img, .img-skel img.img-skel-target { position: relative; z-index: 2; }
 .img-skel .home-prod-img, .img-skel img.img-skel-target { opacity: 0; transform: scale(1.01); transition: opacity .35s ease, transform .45s ease; }
 .img-skel.is-loaded .home-prod-img, .img-skel.is-loaded img.img-skel-target { opacity: 1; transform: scale(1); }
+.img-skel.is-error .home-prod-img, .img-skel.is-error img.img-skel-target { display: none !important; }
+.img-skel__fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--skel-fallback-fg);
+  background: var(--skel-fallback-bg);
+  font-size: 12px;
+  text-align: center;
+  padding: 10px;
+}
+.img-skel__fallback i { font-size: 28px; line-height: 1; opacity: .8; }
+.img-skel__fallback span { font-weight: 500; }
 @keyframes drvnSkel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .img-skel::before { animation: none !important; background: var(--skel-base) !important; }
+  .img-skel .home-prod-img, .img-skel img.img-skel-target { transition: none !important; transform: none !important; }
+}
