@@ -157,9 +157,13 @@
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  padding-top: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: background-color .15s ease, color .15s ease, transform .15s ease;
 }
-.mega-menu__shopall:hover { color: #4338CA; text-decoration: none; }
+.mega-menu__shopall:hover { color: #4338CA; background: #EEF2FF; text-decoration: none; }
+.mega-menu__shopall i { transition: transform .15s ease; }
+.mega-menu__shopall:hover i { transform: translateX(3px); }
 .mega-menu__mid-label {
   font-size: 11px;
   font-weight: 700;

@@ -84,7 +84,7 @@
                                                         <h3 class="mega-menu__mid-title">{{ $catName }}</h3>
                                                     </div>
                                                     <a href="{{ route('user.products.index', ['category' => $catName]) }}" class="mega-menu__shopall">
-                                                        Belanja semua <i class="zmdi zmdi-arrow-right"></i>
+                                                        Lihat semua {{ $catName }} <i class="zmdi zmdi-arrow-right"></i>
                                                     </a>
                                                 </div>
 

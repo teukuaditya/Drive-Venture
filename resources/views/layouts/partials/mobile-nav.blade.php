@@ -121,7 +121,7 @@
                                 <i class="zmdi zmdi-chevron-down"></i>
                             </button>
                             <div class="mobile-mega__products">
-                                <a href="{{ route('user.products.index', ['category' => $category->category_name]) }}" class="mobile-mega__all">Belanja semua {{ $category->category_name }}</a>
+                                <a href="{{ route('user.products.index', ['category' => $category->category_name]) }}" class="mobile-mega__all">Lihat semua {{ $category->category_name }}</a>
                                 @forelse($menuProducts->take(6) as $mp)
                                     <a href="{{ route('user.products.show', $mp->id) }}" class="mobile-mega__product">{{ $mp->title }}</a>
                                 @empty
