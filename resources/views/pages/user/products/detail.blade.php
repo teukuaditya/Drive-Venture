@@ -905,21 +905,40 @@
         }
 
         // Quantity controls (replace theme handlers to respect stock max)
-        var $wrap = $(cartForm).find('.wrap-num-product');
-        $wrap.find('.btn-num-product-up').off('click').on('click', function(){
-            if(!qtyInput) return;
-            var max = parseInt(stockEl ? stockEl.dataset.stock : selectedStock, 10) || 0;
-            var v = parseInt(qtyInput.value || '1', 10) || 1;
-            if (max <= 0) { qtyInput.value = 1; return; }
-            if (v >= max) { qtyInput.value = max; return; }
-            qtyInput.value = v + 1;
-        });
-        $wrap.find('.btn-num-product-down').off('click').on('click', function(){
-            if(!qtyInput) return;
-            var v = parseInt(qtyInput.value || '1', 10) || 1;
-            if (v > 1) qtyInput.value = v - 1;
-        });
-        $(qtyInput).off('change').on('change input', syncQtyMax);
+        function bindQtyControls(){
+            if(!cartForm || !qtyInput) return;
+            var up = cartForm.querySelector('.btn-num-product-up');
+            var down = cartForm.querySelector('.btn-num-product-down');
+            if (up) {
+                var upClone = up.cloneNode(true);
+                up.parentNode.replaceChild(upClone, up);
+                upClone.addEventListener('click', function(e){
+                    e.preventDefault();
+                    var max = parseInt(stockEl ? stockEl.dataset.stock : selectedStock, 10) || 0;
+                    var v = parseInt(qtyInput.value || '1', 10) || 1;
+                    if (max <= 0) { qtyInput.value = 1; return; }
+                    if (v >= max) { qtyInput.value = max; return; }
+                    qtyInput.value = String(v + 1);
+                });
+            }
+            if (down) {
+                var downClone = down.cloneNode(true);
+                down.parentNode.replaceChild(downClone, down);
+                downClone.addEventListener('click', function(e){
+                    e.preventDefault();
+                    var v = parseInt(qtyInput.value || '1', 10) || 1;
+                    if (v > 1) qtyInput.value = String(v - 1);
+                });
+            }
+            qtyInput.addEventListener('change', syncQtyMax);
+            qtyInput.addEventListener('input', syncQtyMax);
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bindQtyControls);
+        } else {
+            // theme main.js may bind on ready; run after it
+            setTimeout(bindQtyControls, 0);
+        }
     })();
     </script>
 @endpush
