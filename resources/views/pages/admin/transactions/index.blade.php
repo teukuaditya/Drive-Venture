@@ -27,30 +27,41 @@
             <div class="adm-table-card__header">
                 <h2 class="adm-table-card__title">
                     <span class="adm-table-card__title-icon"><i class="fas fa-file-invoice-dollar"></i></span>
-                    Transaction List
+                    {{ __('ui.transactions') }}
                 </h2>
-                <span class="adm-table-card__meta" id="transactionsMeta">{{ $transactions->total() }} transaksi</span>
+                <span class="adm-table-card__meta" id="transactionsMeta">{{ $transactions->total() }} {{ __('ui.transactions') }}</span>
             </div>
             <div class="adm-table-card__body">
                 <form id="transactionsFilterForm" class="mb-3" method="GET" action="{{ route('admin.transactions.index') }}">
                     <div class="form-row align-items-end">
                         <div class="col-md-4 mb-2">
-                            <label class="small text-muted mb-1" for="txFilterQ">Cari</label>
+                            <label class="small text-muted mb-1" for="txFilterQ">{{ __("ui.search") }}</label>
                             <input type="text" id="txFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Order ID / customer / gateway ID">
                         </div>
                         <div class="col-md-3 mb-2">
-                            <label class="small text-muted mb-1" for="txFilterPayment">Status Bayar</label>
+                            <label class="small text-muted mb-1" for="txFilterPayment">{{ app()->getLocale()==='en' ? 'Payment Status' : 'Status Bayar' }}</label>
                             <select id="txFilterPayment" name="payment_status" class="form-control form-control-sm">
-                                <option value="">Semua</option>
+                                <option value="">{{ app()->getLocale()==="en" ? "All" : "Semua" }}</option>
                                 @foreach($paymentStatuses ?? [] as $st)
-                                    <option value="{{ $st }}" @selected(($filters['payment_status'] ?? '') === $st)>{{ ucfirst($st) }}</option>
+                                    @php
+                                        $stLabel = match(strtolower((string)$st)) {
+                                            'settlement','capture','paid','completed','success' => app()->getLocale()==='en' ? 'Success' : 'Berhasil',
+                                            'pending' => app()->getLocale()==='en' ? 'Pending' : 'Menunggu',
+                                            'expire','expired' => app()->getLocale()==='en' ? 'Expired' : 'Kedaluwarsa',
+                                            'cancel','cancelled' => app()->getLocale()==='en' ? 'Cancelled' : 'Dibatalkan',
+                                            'deny','denied' => app()->getLocale()==='en' ? 'Denied' : 'Ditolak',
+                                            'failure','failed' => app()->getLocale()==='en' ? 'Failed' : 'Gagal',
+                                            default => ucfirst((string)$st),
+                                        };
+                                    @endphp
+                                    <option value="{{ $st }}" @selected(($filters['payment_status'] ?? '') === $st)>{{ $stLabel }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="col-md-3 mb-2">
-                            <label class="small text-muted mb-1" for="txFilterShipping">Status Pengiriman</label>
+                            <label class="small text-muted mb-1" for="txFilterShipping">{{ __('ui.shipping') }}</label>
                             <select id="txFilterShipping" name="shipping_status" class="form-control form-control-sm">
-                                <option value="">Semua</option>
+                                <option value="">{{ app()->getLocale()==="en" ? "All" : "Semua" }}</option>
                                 @foreach(\App\Models\Transaction::SHIPPING_STATUSES as $value => $label)
                                     <option value="{{ $value }}" @selected(($filters['shipping_status'] ?? '') === $value)>{{ $label }}</option>
                                 @endforeach
@@ -83,10 +94,10 @@
                 <div class="modal-body">
                     <p class="mb-3 text-muted" style="font-size:13px;">Order: <strong id="shippingOrderId">-</strong></p>
                     <div id="shippingPaidWarning" class="alert alert-warning py-2 px-3" style="display:none;font-size:13px;">
-                        Pembayaran belum settlement. Status pengiriman hanya bisa diubah setelah pembayaran berhasil.
+                        {{ app()->getLocale()==='en' ? 'Payment is not settled yet. Shipping status can only be changed after payment is successful.' : 'Pembayaran belum berhasil. Status pengiriman hanya bisa diubah setelah pembayaran berhasil.' }}
                     </div>
                     <div class="form-group">
-                        <label for="shipping_status">Status Pengiriman</label>
+                        <label for="shipping_status">{{ __('ui.shipping') }}</label>
                         <select name="shipping_status" id="shipping_status" class="form-control" required>
                             @foreach(\App\Models\Transaction::SHIPPING_STATUSES as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
