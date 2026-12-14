@@ -206,4 +206,12 @@ return [
     'pieces' => 'pcs',
     'showing_entries' => 'Showing :from to :to of :total entries',
     'try_change_filter' => 'Try changing the filter or search keyword.',
+    'weight_grams' => 'Weight (grams)',
+    'product_name' => 'Product Name',
+    'size_and_stock' => 'Size & Stock',
+    'total_stock' => 'Total Stock',
+    'generate_range' => 'Generate Range',
+    'add_number' => '+ Add Number',
+    'product_images' => 'Product Images',
+    'image_n' => 'Image :n',
 ];

@@ -206,4 +206,12 @@ return [
     'pieces' => 'pcs',
     'showing_entries' => 'Menampilkan :from sampai :to dari :total data',
     'try_change_filter' => 'Coba ubah filter atau kata kunci pencarian.',
+    'weight_grams' => 'Berat (gram)',
+    'product_name' => 'Nama Produk',
+    'size_and_stock' => 'Ukuran & Stok',
+    'total_stock' => 'Stok Total',
+    'generate_range' => 'Buat Rentang',
+    'add_number' => '+ Tambah Angka',
+    'product_images' => 'Gambar Produk',
+    'image_n' => 'Gambar :n',
 ];

@@ -97,7 +97,7 @@
                             </div>
 
                             <div class="form-group" style="margin:0;grid-column:1 / -1;">
-                                <label for="title" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Product Name</label>
+                                <label for="title" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.product_name") }}</label>
                                 <input type="text" class="form-control" name="title" id="title" value="{{ old('title') }}" placeholder="Nama produk"
                                     style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                             </div>
@@ -115,18 +115,18 @@
                             </div>
 
                             <div class="form-group" style="margin:0;">
-                                <label for="weight" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Weight (grams)</label>
+                                <label for="weight" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.weight_grams") }}</label>
                                 <input type="number" class="form-control" id="weight" name="weight" min="0" value="{{ old('weight') }}" required placeholder="0"
                                     style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                             </div>
 
                             <div class="form-group" id="productSizeSection" style="margin:0;grid-column:1 / -1;">
                                 <input type="hidden" name="size_mode" id="size_mode" value="letter">
-                                <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;display:block;">Ukuran & Stok</label>
+                                <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;display:block;">{{ __("ui.size_and_stock") }}</label>
                                 <small id="sizeTypeHint" class="text-muted d-block mb-2" style="font-size:11px;">{{ __('ui.select_category_size_hint') }}</small>
 
                                 <div id="sizeTypeNone" class="size-type-panel" style="display:none;">
-                                    <label for="stock" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Stok Total</label>
+                                    <label for="stock" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.total_stock") }}</label>
                                     <input type="number" class="form-control" name="size_stock_total" id="stock" value="{{ old('stock', 0) }}" min="0" placeholder="0"
                                         style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;max-width:240px;">
                                 </div>
@@ -155,8 +155,8 @@
                                             <label style="font-size:11px;color:#64748B;margin-bottom:4px;">Sampai</label>
                                             <input type="number" id="sizeRangeTo" class="form-control" placeholder="44" style="height:38px;width:90px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;">
                                         </div>
-                                        <button type="button" id="generateSizeRangeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:#fff;background:#4F46E5;border:1px solid #4F46E5;box-shadow:0 1px 2px rgba(79,70,229,.18);">Buat Rentang</button>
-                                        <button type="button" id="addNumberSizeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:#4F46E5;background:#EEF2FF;border:1px solid #C7D2FE;">+ Tambah Angka</button>
+                                        <button type="button" id="generateSizeRangeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:#fff;background:#4F46E5;border:1px solid #4F46E5;box-shadow:0 1px 2px rgba(79,70,229,.18);">{{ __("ui.generate_range") }}</button>
+                                        <button type="button" id="addNumberSizeBtn" class="btn btn-sm" style="height:38px;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;color:#4F46E5;background:#EEF2FF;border:1px solid #C7D2FE;">{{ __("ui.add_number") }}</button>
                                     </div>
                                     <div id="numberSizeRows" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
                                     <small class="text-muted d-block mt-1" style="font-size:11px;">Isi stok tiap ukuran angka. Ukuran bisa dihapus.</small>
@@ -165,10 +165,10 @@
                         </div>
 
                         <div style="margin-top:14px;padding-top:14px;border-top:1px solid #EEF2F7;">
-                            <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:8px;">Product Images</div>
+                            <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:8px;">{{ __("ui.product_images") }}</div>
                             <div class="adm-product-images-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
                                 <div class="form-group" style="margin:0;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
-                                    <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Gambar 1</label>
+                                    <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.image_n", ["n"=>1]) }}</label>
                                     <div class="adm-file-picker" style="padding:8px;gap:6px;">
                                         <label for="image1" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Pilih</label>
                                         <span class="adm-file-name" data-file-name-for="image1" style="font-size:11px;">No file</span>
@@ -179,7 +179,7 @@
                                 </div>
 
                                 <div class="form-group" style="margin:0;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
-                                    <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Gambar 2</label>
+                                    <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.image_n", ["n"=>2]) }}</label>
                                     <div class="adm-file-picker" style="padding:8px;gap:6px;">
                                         <label for="image2" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Pilih</label>
                                         <span class="adm-file-name" data-file-name-for="image2" style="font-size:11px;">No file</span>
@@ -190,7 +190,7 @@
                                 </div>
 
                                 <div class="form-group" style="margin:0;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
-                                    <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Gambar 3</label>
+                                    <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.image_n", ["n"=>3]) }}</label>
                                     <div class="adm-file-picker" style="padding:8px;gap:6px;">
                                         <label for="image3" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Pilih</label>
                                         <span class="adm-file-name" data-file-name-for="image3" style="font-size:11px;">No file</span>
