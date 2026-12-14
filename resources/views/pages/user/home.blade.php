@@ -169,7 +169,7 @@
                         <span class="hpb-kicker">Limited Vibe</span>
                         <h2 class="hpb-title">STREET READY.<br>EVERY DAY.</h2>
                         <p class="hpb-desc">Outfit simpel dengan impact kuat buat gerak harian lo.</p>
-                        <a href="{{ route('user.products.index') }}" class="hpb-btn">Shop Now</a>
+                        <a href="{{ route('user.products.index') }}" class="hpb-btn">{{ __("ui.shop_now") }}</a>
                     </div>
                 </article>
                 <article class="hpb-slide">

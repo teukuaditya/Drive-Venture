@@ -80,7 +80,7 @@
                     <div class="modal-body" style="padding:18px 20px;max-height:68vh;overflow-y:auto;">
                         <div class="adm-product-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
                             <div class="form-group" style="margin:0;">
-                                <label for="category_id" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Category</label>
+                                <label for="category_id" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.category") }}</label>
                                 <select class="form-control" name="category_id" id="category_id" required style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                                     @foreach ($categories as $category)
                                         <option value="{{ $category->id }}" id="category_{{ $category->id }}">
@@ -91,7 +91,7 @@
                             </div>
 
                             <div class="form-group" style="margin:0;">
-                                <label for="brand" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Brand</label>
+                                <label for="brand" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.brand") }}</label>
                                 <input type="text" class="form-control" name="brand" id="brand" value="{{ old('brand') }}" placeholder="Contoh: Nike"
                                     style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                             </div>
@@ -103,13 +103,13 @@
                             </div>
 
                             <div class="form-group" style="margin:0;grid-column:1 / -1;">
-                                <label for="description" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Description</label>
+                                <label for="description" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.description") }}</label>
                                 <textarea class="form-control" name="description" id="description" rows="2" placeholder="Deskripsi produk"
                                     style="border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;resize:vertical;">{{ old('description') }}</textarea>
                             </div>
 
                             <div class="form-group" style="margin:0;">
-                                <label for="price" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Price</label>
+                                <label for="price" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.price") }}</label>
                                 <input type="number" step="0.01" class="form-control" name="price" id="price" value="{{ old('price') }}" placeholder="0"
                                     style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                             </div>
@@ -175,7 +175,7 @@
                                         <input type="file" name="image1" id="image1" class="adm-file-input" accept="image/*">
                                     </div>
                                     <div id="existingImage1" class="mt-2"></div>
-                                    <button type="button" id="deleteImage1" class="btn btn-sm mt-2" style="display:none;border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;font-weight:600;font-size:11px;padding:4px 8px;">Delete</button>
+                                    <button type="button" id="deleteImage1" class="btn btn-sm mt-2" style="display:none;border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;font-weight:600;font-size:11px;padding:4px 8px;">{{ __("ui.delete") }}</button>
                                 </div>
 
                                 <div class="form-group" style="margin:0;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
@@ -186,7 +186,7 @@
                                         <input type="file" name="image2" id="image2" class="adm-file-input" accept="image/*">
                                     </div>
                                     <div id="existingImage2" class="mt-2"></div>
-                                    <button type="button" id="deleteImage2" class="btn btn-sm mt-2" style="display:none;border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;font-weight:600;font-size:11px;padding:4px 8px;">Delete</button>
+                                    <button type="button" id="deleteImage2" class="btn btn-sm mt-2" style="display:none;border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;font-weight:600;font-size:11px;padding:4px 8px;">{{ __("ui.delete") }}</button>
                                 </div>
 
                                 <div class="form-group" style="margin:0;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
@@ -197,14 +197,14 @@
                                         <input type="file" name="image3" id="image3" class="adm-file-input" accept="image/*">
                                     </div>
                                     <div id="existingImage3" class="mt-2"></div>
-                                    <button type="button" id="deleteImage3" class="btn btn-sm mt-2" style="display:none;border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;font-weight:600;font-size:11px;padding:4px 8px;">Delete</button>
+                                    <button type="button" id="deleteImage3" class="btn btn-sm mt-2" style="display:none;border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;font-weight:600;font-size:11px;padding:4px 8px;">{{ __("ui.delete") }}</button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="modal-footer" style="padding:14px 20px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:8px;">
-                        <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">{{ __("ui.cancel") }}</button>
                         <button type="submit" class="btn adm-modal-btn-save" id="submitBtn">Save Product</button>
                     </div>
                 </form>

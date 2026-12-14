@@ -40,7 +40,7 @@
                             <select id="usersFilterRole" name="role" class="form-control form-control-sm">
                                 <option value="">Semua</option>
                                 <option value="admin" @selected(($filters['role'] ?? '') === 'admin')>Admin</option>
-                                <option value="user" @selected(($filters['role'] ?? '') === 'user')>User</option>
+                                <option value="user" @selected(($filters['role'] ?? '') === 'user')>{{ __("ui.user") }}</option>
                             </select>
                         </div>
                         <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
@@ -73,7 +73,7 @@
                     </div>
                     <div class="modal-body" style="padding:20px;">
                         <div class="form-group" style="margin-bottom:14px;">
-                            <label for="name" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Name</label>
+                            <label for="name" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.name") }}</label>
                             <input type="text" class="form-control" name="name" id="name" required style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
                         <div class="form-group" style="margin-bottom:14px;">
@@ -87,12 +87,12 @@
                         <div class="form-group" style="margin-bottom:14px;">
                             <label for="role" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Role</label>
                             <select class="form-control" name="role" id="role" required style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
-                                <option value="user">User</option>
+                                <option value="user">{{ __("ui.user") }}</option>
                                 <option value="admin">Admin</option>
                             </select>
                         </div>
                         <div class="form-group" id="passwordField" style="margin-bottom:0;">
-                            <label for="password" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Password</label>
+                            <label for="password" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.password") }}</label>
                             <input type="password" id="password" name="password" class="form-control" placeholder="Masukkan password (kosongkan untuk tetap)" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
                     </div>

@@ -20,7 +20,7 @@
                         <div id="user-info">
                             <div class="account-info-grid">
                                 <div class="account-info-item">
-                                    <span class="account-info-label">Name</span>
+                                    <span class="account-info-label">{{ __("ui.name") }}</span>
                                     <p class="account-info-value">{{ auth()->user()->name }}</p>
                                 </div>
                                 <div class="account-info-item">
@@ -45,7 +45,7 @@
                                 @method('PUT')
                                 <div class="row">
                                     <div class="col-md-6 form-group mb-4">
-                                        <label for="name">Name</label>
+                                        <label for="name">{{ __("ui.name") }}</label>
                                         <input type="text" id="name" name="name" class="form-control" value="{{ auth()->user()->name }}" required>
                                     </div>
                                     <div class="col-md-6 form-group mb-4">
@@ -58,7 +58,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex flex-wrap" style="gap:10px;">
-                                    <button type="button" class="account-btn account-btn-secondary" id="cancel-button">Cancel</button>
+                                    <button type="button" class="account-btn account-btn-secondary" id="cancel-button">{{ __("ui.cancel") }}</button>
                                     <button type="submit" class="account-btn account-btn-primary">Update Profile</button>
                                 </div>
                             </form>

@@ -65,7 +65,7 @@
                 <input type="hidden" name="coupon_id" id="coupon_id" value="">
                 <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;border-radius:16px 16px 0 0;">
                     <div>
-                        <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">Coupon</p>
+                        <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">{{ __("ui.coupon") }}</p>
                         <h5 class="modal-title" id="couponModalTitle" style="margin-top:4px;font-weight:700;">Add Coupon</h5>
                     </div>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Tutup" style="opacity:.6;font-size:28px;line-height:1;padding:0;margin:-4px 0 0;">
@@ -156,7 +156,7 @@
                     </div>
                 </div>
                 <div class="modal-footer" style="padding:18px 28px 24px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:10px;border-radius:0 0 16px 16px;">
-                    <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">{{ __("ui.cancel") }}</button>
                     <button type="submit" class="btn adm-modal-btn-save">Save Coupon</button>
                 </div>
             </form>

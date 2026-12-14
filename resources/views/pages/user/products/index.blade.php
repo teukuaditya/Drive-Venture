@@ -9,7 +9,7 @@
         <!-- Page Head -->
         <div class="product-page-head p-b-30">
             <span class="product-page-eyebrow">DRVN Collection</span>
-            <h1 class="product-page-title">All Products</h1>
+            <h1 class="product-page-title">{{ __("ui.all_products") }}</h1>
             <span class="product-page-accent" aria-hidden="true"></span>
         </div>
 

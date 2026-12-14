@@ -163,7 +163,7 @@
             </div>
             <!-- Box Deskripsi Produk (Ditempatkan setelah tombol Add to Cart) -->
             <div class="bor10 p-t-20 p-b-20 p-l-20 p-r-20 bg-light mt-2">
-                <h5 class="mtext-101 cl2 p-b-10 bor12">Description</h5>
+                <h5 class="mtext-101 cl2 p-b-10 bor12">{{ __("ui.description") }}</h5>
                 <p class="stext-107 cl6 mt-2">
                     {!! nl2br(e($product->description)) !!}
                 </p>

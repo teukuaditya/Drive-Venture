@@ -3,11 +3,11 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>User</th>
+                <th>{{ __("ui.user") }}</th>
                 <th>{{ __("ui.email") }}</th>
                 <th>Phone</th>
                 <th>Role</th>
-                <th style="width:110px;">Actions</th>
+                <th style="width:110px;">{{ __("ui.actions") }}</th>
             </tr>
         </thead>
         <tbody>
@@ -40,7 +40,7 @@
                         @if($role === 'admin')
                             <span class="adm-badge adm-badge--primary">Admin</span>
                         @else
-                            <span class="adm-badge adm-badge--gray">User</span>
+                            <span class="adm-badge adm-badge--gray">{{ __("ui.user") }}</span>
                         @endif
                     </td>
                     <td>

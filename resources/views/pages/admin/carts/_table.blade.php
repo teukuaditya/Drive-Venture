@@ -3,11 +3,11 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>User</th>
-                <th>Product</th>
-                <th>Size</th>
+                <th>{{ __("ui.user") }}</th>
+                <th>{{ __("ui.product") }}</th>
+                <th>{{ __("ui.size") }}</th>
                 <th>Qty</th>
-                <th>Subtotal</th>
+                <th>{{ __("ui.subtotal") }}</th>
             </tr>
         </thead>
         <tbody>

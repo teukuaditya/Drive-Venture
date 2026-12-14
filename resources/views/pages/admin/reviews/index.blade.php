@@ -24,7 +24,7 @@
     <div class="adm-page-header">
         <div>
             <div class="adm-page-header__eyebrow"><i class="fas fa-star"></i> Review Management</div>
-            <h1 class="adm-page-header__title">Reviews</h1>
+            <h1 class="adm-page-header__title">{{ __("ui.reviews") }}</h1>
             <p class="adm-page-header__sub">Kelola ulasan pembeli dan balasan admin.</p>
         </div>
     </div>

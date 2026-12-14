@@ -158,7 +158,7 @@
 
                     <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm m-t-30 checkout-summary-sticky">
                         <div class="order-summary">
-                            <h4 class="mtext-109 cl2 p-b-30">Order Summary</h4>
+                            <h4 class="mtext-109 cl2 p-b-30">{{ __("ui.order_summary") }}</h4>
                             <div class="d-flex justify-content-between bor12 p-b-13 mb-3">
                                 <span class="stext-110 cl2">Subtotal:</span>
                                 <span class="mtext-107 cl2" id="cart-subtotal">Rp 0</span> <!-- Inisialisasi Subtotal -->
@@ -233,7 +233,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="flex-c-m stext-102 cl0 size-304 bg10 bor14 hov-btn4 p-lr-15 trans-04 pointer" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="flex-c-m stext-102 cl0 size-304 bg10 bor14 hov-btn4 p-lr-15 trans-04 pointer" data-dismiss="modal">{{ __("ui.cancel") }}</button>
                     <button type="button" id="save-address-btn" class="flex-c-m stext-102 cl0 size-304 bg1 bor14 hov-btn5 p-lr-15 trans-04 pointer">Save Address</button>
                 </div>
             </div>
@@ -273,7 +273,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="flex-c-m stext-102 cl0 size-304 bg10 bor14 hov-btn4 p-lr-15 trans-04 pointer" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="flex-c-m stext-102 cl0 size-304 bg10 bor14 hov-btn4 p-lr-15 trans-04 pointer" data-dismiss="modal">{{ __("ui.cancel") }}</button>
                         <button type="button" id="save-edit-address-btn" class="flex-c-m stext-102 cl0 size-304 bg1 bor14 hov-btn5 p-lr-15 trans-04 pointer">Save Changes</button>
                     </div>
                 </div>

@@ -8,7 +8,7 @@
         <div class="adm-page-header">
             <div>
                 <div class="adm-page-header__eyebrow"><i class="fas fa-receipt"></i> Sales</div>
-                <h1 class="adm-page-header__title">Transactions</h1>
+                <h1 class="adm-page-header__title">{{ __("ui.transactions") }}</h1>
                 <p class="adm-page-header__sub">Pantau transaksi, pembayaran, dan status pesanan.</p>
             </div>
         </div>

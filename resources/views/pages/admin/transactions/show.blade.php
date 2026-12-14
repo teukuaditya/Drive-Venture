@@ -114,7 +114,7 @@
                 </div>
                 <div class="adm-detail-card__body">
                     <div class="adm-kv">
-                        <div class="adm-kv__k">Customer</div>
+                        <div class="adm-kv__k">{{ __("ui.customer") }}</div>
                         <div class="adm-kv__v">{{ $transaction->customer_name ?: ($transaction->user->name ?? '-') }}</div>
                         <div class="adm-kv__k">Kontak User</div>
                         <div class="adm-kv__v">{{ $transaction->user->email ?? '-' }}{{ $transaction->user?->phone ? ' · ' . $transaction->user->phone : '' }}</div>
@@ -157,7 +157,7 @@
                                     <th>Varian</th>
                                     <th class="text-right">Qty</th>
                                     <th class="text-right">Harga Satuan</th>
-                                    <th class="text-right">Subtotal</th>
+                                    <th class="text-right">{{ __("ui.subtotal") }}</th>
                                 </tr>
                             </thead>
                             <tbody>

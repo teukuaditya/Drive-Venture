@@ -3,13 +3,13 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Product</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Size</th>
-                <th>Stock</th>
+                <th>{{ __("ui.product") }}</th>
+                <th>{{ __("ui.category") }}</th>
+                <th>{{ __("ui.price") }}</th>
+                <th>{{ __("ui.size") }}</th>
+                <th>{{ __("ui.stock") }}</th>
                 <th>Weight</th>
-                <th style="width:110px;">Actions</th>
+                <th style="width:110px;">{{ __("ui.actions") }}</th>
             </tr>
         </thead>
         <tbody>

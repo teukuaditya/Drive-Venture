@@ -3,8 +3,8 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Order</th>
-                <th>Customer</th>
+                <th>{{ __("ui.order") }}</th>
+                <th>{{ __("ui.customer") }}</th>
                 <th>{{ __("ui.total") }}</th>
                 <th>Kurir</th>
                 <th>Payment</th>

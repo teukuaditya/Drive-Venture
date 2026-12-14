@@ -30,7 +30,7 @@
                                         <p class="account-info-value">{{ $destinationName ?? 'N/A' }}</p>
                                     </div>
                                     <div class="account-info-item account-info-item--full">
-                                        <span class="account-info-label">Address</span>
+                                        <span class="account-info-label">{{ __("ui.address") }}</span>
                                         <p class="account-info-value">{!! nl2br(e($streetAddress ?? 'N/A')) !!}</p>
                                     </div>
                                 </div>
@@ -59,7 +59,7 @@
                                         <input type="text" id="recipient_phone" name="recipient_phone" class="form-control" value="{{ old('recipient_phone', $recipientPhone ?? '') }}" required>
                                     </div>
                                     <div class="col-12 form-group mb-4">
-                                        <label for="address">Address</label>
+                                        <label for="address">{{ __("ui.address") }}</label>
                                         <textarea id="address" name="address" class="form-control" rows="4" required>{{ old('address', $streetAddress ?? '') }}</textarea>
                                     </div>
                                     <div class="col-12 form-group mb-4">
@@ -69,7 +69,7 @@
                                     </div>
                                 </div>
                                 <div class="d-flex flex-wrap" style="gap:10px;">
-                                    <button type="button" id="cancel-edit-btn" class="account-btn account-btn-secondary">Cancel</button>
+                                    <button type="button" id="cancel-edit-btn" class="account-btn account-btn-secondary">{{ __("ui.cancel") }}</button>
                                     <button type="submit" class="account-btn account-btn-primary">Save Address</button>
                                 </div>
                             </form>

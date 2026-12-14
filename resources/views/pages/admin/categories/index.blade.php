@@ -34,10 +34,10 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Category</th>
+                                <th>{{ __("ui.category") }}</th>
                                 <th>Tipe Ukuran</th>
-                                <th>Products</th>
-                                <th style="width:110px;">Actions</th>
+                                <th>{{ __("ui.products") }}</th>
+                                <th style="width:110px;">{{ __("ui.actions") }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -163,7 +163,7 @@
                     </div>
 
                     <div class="modal-footer" style="padding: 18px 28px 24px; border-top: 1px solid #EEF2F7; background: #FCFDFF; gap: 10px;">
-                        <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">{{ __("ui.cancel") }}</button>
                         <button type="submit" class="btn adm-modal-btn-save">Save Category</button>
                     </div>
                 </form>
