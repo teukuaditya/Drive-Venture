@@ -172,7 +172,9 @@
 .chat-card[data-chat-theme="dark"] .chat-compose{background:#111827;border-top-color:#1f2937;}
 .chat-card[data-chat-theme="dark"] .chat-compose__input{background:#202c33 !important;color:#e9edef !important;-webkit-text-fill-color:#e9edef !important;caret-color:#e9edef;border-color:#374151 !important;}
 .chat-card[data-chat-theme="dark"] .chat-compose__input::placeholder{color:#8696a0 !important;-webkit-text-fill-color:#8696a0 !important;}
-.chat-card[data-chat-theme="dark"] .chat-compose__attach{background:#202c33;color:#e9edef;}
+.chat-card[data-chat-theme="dark"] .chat-compose__attach{background:#202c33;color:#e9edef;transition:background .2s ease,color .2s ease,transform .15s ease;}
+.chat-card[data-chat-theme="dark"] .chat-compose__attach:hover,.chat-card[data-chat-theme="dark"] .chat-compose__attach:focus-visible{background:#2a3942;color:#00a884;transform:translateY(-1px);}
+.chat-card[data-chat-theme="dark"] .chat-compose__attach:active{transform:translateY(0);}
 .chat-card[data-chat-theme="dark"] .chat-compose__send{background:#00a884;color:#111b21;}
 .chat-card[data-chat-theme="dark"] .chat-empty{color:#8696a0;}
 .chat-card[data-chat-theme="dark"] .chat-empty i{color:#374151;}
@@ -233,8 +235,9 @@
 .chat-empty p { margin:0; font-size:14px; }
 .chat-compose { padding:20px 24px; border-top:1px solid #EEF2F7; background:#fff; position:relative; }
 .chat-compose__row { display:flex; align-items:flex-end; gap:10px; position:relative; }
-.chat-compose__attach { width:44px; height:44px; border-radius:12px; background:#F3F4F6; color:#374151; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin:0; flex:0 0 44px; border:none; }
-.chat-compose__attach:hover { background:#E5E7EB; }
+.chat-compose__attach { width:44px; height:44px; border-radius:12px; background:#F3F4F6; color:#374151; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin:0; flex:0 0 44px; border:none; transition:background .2s ease,color .2s ease,transform .15s ease; }
+.chat-compose__attach:hover { background:#E5E7EB; color:#111827; transform:translateY(-1px); }
+.chat-compose__attach:active { transform:translateY(0); }
 .webcam-modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;}
 .webcam-modal__dialog{width:min(100%,560px);background:#111827;color:#e5e7eb;border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);}
 .webcam-modal__head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #1f2937;}
