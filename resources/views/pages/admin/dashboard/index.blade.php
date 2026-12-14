@@ -630,9 +630,47 @@
             };
         }
 
+        function niceCeil(val) {
+            if (val <= 0) return 1000000;
+            var padded = val * 1.2;
+            var pow = Math.pow(10, Math.floor(Math.log10(padded)));
+            var n = padded / pow;
+            var nice;
+            if (n <= 1) nice = 1;
+            else if (n <= 2) nice = 2;
+            else if (n <= 5) nice = 5;
+            else nice = 10;
+            return nice * pow;
+        }
+
+        function formatAxisIDR(num) {
+            var abs = Math.abs(num);
+            if (abs >= 1000000000) {
+                var b = num / 1000000000;
+                return (Number.isInteger(b) ? b : b.toFixed(1).replace(/\.0$/, '')) + 'Mld';
+            }
+            if (abs >= 1000000) {
+                var m = num / 1000000;
+                return (Number.isInteger(m) ? m : m.toFixed(1).replace(/\.0$/, '')) + 'Jt';
+            }
+            if (abs >= 1000) {
+                var k = num / 1000;
+                return (Number.isInteger(k) ? k : k.toFixed(1).replace(/\.0$/, '')) + 'Rb';
+            }
+            return String(Math.round(num));
+        }
+
         function renderChart() {
             var items = isWeekly ? weeklyTelemetry : monthlyTelemetry;
-            var maxVal = 22000000; // 22M max scale
+            var rawMax = 0;
+            (items || []).forEach(function (item) {
+                rawMax = Math.max(rawMax, Number(item.revenue || 0), Number(item.expenses || 0), Number(item.profit || 0));
+            });
+            var maxVal = niceCeil(rawMax);
+
+            var yLabels = document.querySelectorAll('.chart-y-labels text');
+            var yVals = [maxVal, maxVal * 0.75, maxVal * 0.5, maxVal * 0.25, 0];
+            yLabels.forEach(function (el, i) { if (yVals[i] !== undefined) el.textContent = formatAxisIDR(yVals[i]); });
 
             var revResult = buildSvgPathData(items, 'revenue', maxVal, 760, 280, 60, 40);
             var expResult = buildSvgPathData(items, 'expenses', maxVal, 760, 280, 60, 40);
