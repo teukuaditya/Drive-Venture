@@ -74,7 +74,7 @@
 </div>
 <div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap:10px;">
     <div class="small text-muted">
-        Showing {{ $carts->firstItem() ?? 0 }} to {{ $carts->lastItem() ?? 0 }} of {{ $carts->total() }} entries
+        {{ __('ui.showing_entries', ['from' => $carts->firstItem() ?? 0, 'to' => $carts->lastItem() ?? 0, 'total' => $carts->total()]) }}
     </div>
     @if($carts->hasPages())
         <div>{{ $carts->links() }}</div>

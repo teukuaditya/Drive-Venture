@@ -201,4 +201,9 @@ return [
     'select_conversation' => 'Select a conversation to start replying.',
     'search_user_name' => 'Search user name...',
     'enter_tracking_number' => 'Enter tracking number',
+    'weight' => 'Weight',
+    'out_of_stock_short' => 'Out',
+    'pieces' => 'pcs',
+    'showing_entries' => 'Showing :from to :to of :total entries',
+    'try_change_filter' => 'Try changing the filter or search keyword.',
 ];

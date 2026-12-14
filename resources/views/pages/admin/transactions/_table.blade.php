@@ -100,7 +100,7 @@
 </div>
 <div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap:10px;">
     <div class="small text-muted">
-        Showing {{ $transactions->firstItem() ?? 0 }} to {{ $transactions->lastItem() ?? 0 }} of {{ $transactions->total() }} entries
+        {{ __('ui.showing_entries', ['from' => $transactions->firstItem() ?? 0, 'to' => $transactions->lastItem() ?? 0, 'total' => $transactions->total()]) }}
     </div>
     @if($transactions->hasPages())
         <div>{{ $transactions->links() }}</div>

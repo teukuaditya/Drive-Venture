@@ -201,4 +201,9 @@ return [
     'select_conversation' => 'Pilih percakapan untuk mulai membalas.',
     'search_user_name' => 'Cari nama user...',
     'enter_tracking_number' => 'Masukkan nomor resi',
+    'weight' => 'Berat',
+    'out_of_stock_short' => 'Habis',
+    'pieces' => 'pcs',
+    'showing_entries' => 'Menampilkan :from sampai :to dari :total data',
+    'try_change_filter' => 'Coba ubah filter atau kata kunci pencarian.',
 ];

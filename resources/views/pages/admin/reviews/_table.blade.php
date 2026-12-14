@@ -80,7 +80,7 @@
 </div>
 <div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-md-center" style="gap:10px;">
     <div class="small text-muted">
-        Showing {{ $reviews->firstItem() ?? 0 }} to {{ $reviews->lastItem() ?? 0 }} of {{ $reviews->total() }} entries
+        {{ __('ui.showing_entries', ['from' => $reviews->firstItem() ?? 0, 'to' => $reviews->lastItem() ?? 0, 'total' => $reviews->total()]) }}
     </div>
     @if($reviews->hasPages())
         <div>{{ $reviews->links() }}</div>

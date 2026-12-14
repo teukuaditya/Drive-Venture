@@ -69,7 +69,7 @@
                                     <td>
                                         <div class="dropdown adm-action-dropdown">
                                             <button class="btn btn-adm-action dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                <i class="fas fa-ellipsis-h"></i> Actions
+                                                <i class="fas fa-ellipsis-h"></i> {{ __("ui.actions") }}
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-right">
                                                 <a class="dropdown-item text-warning" data-toggle="modal"
@@ -77,7 +77,7 @@
                                                     data-category_name="{{ $category->category_name }}"
                                                     data-size_type="{{ $category->size_type ?? 'letter' }}"
                                                     data-image="{{ $category->image }}">
-                                                    <i class="fas fa-pen"></i> Edit
+                                                    <i class="fas fa-pen"></i> {{ __("ui.edit") }}
                                                 </a>
                                                 <form action="{{ route('admin.categories.destroy', $category->id) }}"
                                                     method="POST" class="m-0"
@@ -85,7 +85,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent">
-                                                        <i class="fas fa-trash-alt"></i> Delete
+                                                        <i class="fas fa-trash-alt"></i> {{ __("ui.delete") }}
                                                     </button>
                                                 </form>
                                             </div>
