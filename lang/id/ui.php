@@ -152,4 +152,8 @@ return [
     'message' => 'Pesan',
     'write_message' => 'Tulis pesan...',
     'contact_us' => 'Hubungi Kami',
+    'system_settings' => 'Pengaturan Sistem',
+    'save_settings' => 'Simpan Pengaturan',
+    'general_store' => 'Informasi Toko',
+    'photo_delete_on_save' => 'Foto akan dihapus saat kamu klik <strong>Simpan Pengaturan</strong>.',
 ];

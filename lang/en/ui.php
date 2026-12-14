@@ -152,4 +152,8 @@ return [
     'message' => 'Message',
     'write_message' => 'Type a message...',
     'contact_us' => 'Contact Us',
+    'system_settings' => 'System Settings',
+    'save_settings' => 'Save Settings',
+    'general_store' => 'General Store',
+    'photo_delete_on_save' => 'Photo will be deleted when you click <strong>Save Settings</strong>.',
 ];

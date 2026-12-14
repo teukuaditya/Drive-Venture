@@ -4,12 +4,12 @@
 <div class="container-fluid px-0">
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4 gap-3">
         <div>
-            <h1 class="h3 mb-1 font-clash" style="font-weight:800;color:#0F172A;">System Settings</h1>
+            <h1 class="h3 mb-1 font-clash" style="font-weight:800;color:#0F172A;">{{ __('ui.system_settings') }}</h1>
             <p class="mb-0 text-muted" style="font-size:.9rem;">Kelola pengaturan toko. Konfigurasi sensitif (API key, secret, password) tetap dikelola lewat <code>.env</code>.</p>
         </div>
         <div class="flex-shrink-0">
             <button type="submit" form="settingsForm" class="btn adm-modal-btn-save px-4">
-                <i class="fas fa-save mr-1"></i> Simpan Pengaturan
+                <i class="fas fa-save mr-1"></i> {{ __('ui.save_settings') }}
             </button>
         </div>
     </div>
@@ -28,7 +28,7 @@
             <div class="col-lg-7 mb-4">
                 <div class="card border-0 shadow-sm mb-3" style="border-radius:14px;">
                     <div class="card-body p-3 p-md-4">
-                        <h5 class="mb-3 font-clash" style="font-weight:700;font-size:1rem;"><i class="fas fa-store text-primary mr-2"></i>General Store</h5>
+                        <h5 class="mb-3 font-clash" style="font-weight:700;font-size:1rem;"><i class="fas fa-store text-primary mr-2"></i>{{ __('ui.general_store') }}</h5>
                         @foreach(['store_name','store_tagline','store_email','store_phone','store_whatsapp','store_address','operating_hours'] as $key)
                             @php $meta = $defaults[$key]; @endphp
                             <div class="form-group mb-2">
@@ -117,7 +117,7 @@
 
                                 <div class="adm-branding-delete-note d-none" id="{{ $key }}_delete_note" style="margin-bottom:10px;">
                                     <div style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:10px;padding:8px 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                                        <span><i class="fas fa-exclamation-circle mr-1"></i>Foto akan dihapus saat kamu klik <strong>Simpan Pengaturan</strong>.</span>
+                                        <span><i class="fas fa-exclamation-circle mr-1"></i>{!! __('ui.photo_delete_on_save') !!}</span>
                                         <button type="button" class="btn btn-sm btn-light adm-branding-undo" data-target="{{ $key }}" style="border-radius:8px;font-size:11px;font-weight:600;padding:4px 10px;border:1px solid #E5E7EB;">Batalkan</button>
                                     </div>
                                 </div>

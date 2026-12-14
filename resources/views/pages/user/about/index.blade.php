@@ -18,10 +18,10 @@
             <nav class="about-crumb" aria-label="breadcrumb">
                 <a href="{{ route('user.home') }}">Home</a>
                 <span>›</span>
-                <span>Tentang Kami</span>
+                <span>{{ __("ui.about_us") }}</span>
             </nav>
 
-            <p class="about-eyebrow">Tentang Kami</p>
+            <p class="about-eyebrow">{{ __("ui.about_us") }}</p>
             <h1 class="about-title">
                 Dirancang untuk jadi <span>esensial</span><br>
                 di lemari Anda.
