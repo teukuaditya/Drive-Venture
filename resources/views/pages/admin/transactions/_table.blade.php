@@ -23,9 +23,9 @@
                 @endphp
                 <tr>
                     <td class="adm-num adm-id" data-order="{{ $transaction->id }}">#{{ $transaction->id }}</td>
-                    <td>
+                    <td class="adm-nowrap">
                         <div class="adm-text-strong adm-num">{{ $transaction->order_id ?? '—' }}</div>
-                        <div class="adm-text-sm">Invoice / Order</div>
+                        <div class="adm-text-sm">{{ app()->getLocale()==='en' ? 'Invoice / Order' : 'Faktur / Pesanan' }}</div>
                     </td>
                     <td>
                         <div class="adm-text-strong">{{ $transaction->customer_name ?? '—' }}</div>
