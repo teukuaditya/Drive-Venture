@@ -27,7 +27,7 @@
                         <div class="layer-slick1 animated visible-false" data-appear="slideInUp" data-delay="1600">
                             <a href="{{ route('user.products.index') }}"
                                 class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04">
-                                Shop Now
+                                {{ __('ui.shop_now') }}
                             </a>
                         </div>
                     </div>
@@ -52,7 +52,7 @@
                         <div class="layer-slick1 animated visible-false" data-appear="zoomIn" data-delay="1600">
                             <a href="{{ route('user.products.index') }}"
                                 class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04">
-                                Shop Now
+                                {{ __('ui.shop_now') }}
                             </a>
                         </div>
                     </div>
@@ -75,11 +75,11 @@
         <div class="d-flex align-items-end justify-content-between flex-wrap" style="gap:16px; margin-bottom: 36px;">
             <div>
                 <span class="home-sec-eyebrow">Paling Diminati</span>
-                <h2 class="home-sec-title" style="margin:0; font-size: clamp(28px, 4vw, 42px); line-height:1.1; color:#111827;">Best Sellers</h2>
+                <h2 class="home-sec-title" style="margin:0; font-size: clamp(28px, 4vw, 42px); line-height:1.1; color:#111827;">{{ __("ui.best_sellers") }}</h2>
                 <p style="margin:10px 0 0; color:#64748B; max-width:560px;">Produk favorit yang paling banyak dipilih. Pilihan aman buat kamu yang mau tampil on-point.</p>
             </div>
             <a href="{{ route('user.products.index') }}" class="home-newarrivals-link stext-101 cl2 hov-cl1 trans-04 m-tb-10">
-                Lihat Semua Produk <i class="zmdi zmdi-arrow-right m-l-4"></i>
+                {{ __('ui.view_all_products') }} <i class="zmdi zmdi-arrow-right m-l-4"></i>
             </a>
         </div>
 
@@ -95,7 +95,7 @@
             <div class="col-6 col-md-3 p-b-35 product-item {{ strtolower($catName) }}" data-reveal style="--rv-delay: {{ ($loop->index % 4) * 70 }}ms">
                 <div class="block2 home-product-card" style="position:relative;">
                     <div class="block2-pic hov-img0 home-prod-pic img-skel">
-                        <span style="position:absolute;top:12px;left:12px;z-index:4;background:{{ $rank === 1 ? 'linear-gradient(135deg,#F59E0B,#F97316)' : ($rank === 2 ? 'linear-gradient(135deg,#64748B,#475569)' : ($rank === 3 ? 'linear-gradient(135deg,#B45309,#92400E)' : '#111827')) }};color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;box-shadow:0 8px 20px rgba(15,23,42,.18);">#{{ $rank }} Best Seller</span>
+                        <span style="position:absolute;top:12px;left:12px;z-index:4;background:{{ $rank === 1 ? 'linear-gradient(135deg,#F59E0B,#F97316)' : ($rank === 2 ? 'linear-gradient(135deg,#64748B,#475569)' : ($rank === 3 ? 'linear-gradient(135deg,#B45309,#92400E)' : '#111827')) }};color:#fff;font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;box-shadow:0 8px 20px rgba(15,23,42,.18);">#{{ $rank }} {{ __('ui.best_seller_badge') }}</span>
                         <a href="{{ route('user.products.show', $product->id) }}">
                             <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" loading="lazy" decoding="async" class="home-prod-img">
                         </a>
@@ -217,7 +217,7 @@
                 <span class="home-sec-accent home-sec-accent--left" aria-hidden="true"></span>
             </div>
             <a href="{{ route('user.products.index') }}" class="home-newarrivals-link stext-101 cl2 hov-cl1 trans-04 m-tb-10">
-                Lihat Semua Produk <i class="zmdi zmdi-arrow-right m-l-4"></i>
+                {{ __('ui.view_all_products') }} <i class="zmdi zmdi-arrow-right m-l-4"></i>
             </a>
         </div>
 
@@ -241,7 +241,7 @@
                 <p class="home-editorial__desc">Dari jalanan ke arena, temukan gear yang siap menemani setiap langkah dan gaya lo.</p>
                 <div class="home-editorial__actions">
                     <a href="{{ route('user.products.index') }}" class="home-editorial__btn home-editorial__btn--primary">Explore Collection</a>
-                    <a href="{{ route('user.categories.index') }}" class="home-editorial__btn home-editorial__btn--ghost">Lihat Kategori</a>
+                    <a href="{{ route('user.categories.index') }}" class="home-editorial__btn home-editorial__btn--ghost">{{ __('ui.view_categories') }}</a>
                 </div>
             </div>
         </div>
@@ -288,7 +288,7 @@
     <div class="promo-track">
         @for ($i = 0; $i < 6; $i++)
             <span class="promo-item">
-                New Drop <span class="promo-dot">&bull;</span> Free Ongkir Min. Belanja Rp 300.000 <span class="promo-dot">&bull;</span> Streetwear &amp; Sportswear
+                {!! __('ui.promo_banner') !!}
             </span>
         @endfor
     </div>

@@ -168,4 +168,9 @@ return [
     'out_of_stock' => 'Stok Habis',
     'cart_totals' => 'Total Keranjang',
     'summary' => 'Ringkasan',
+    'best_sellers' => 'Terlaris',
+    'best_seller_badge' => 'Terlaris',
+    'view_all_products' => 'Lihat Semua Produk',
+    'view_categories' => 'Lihat Kategori',
+    'promo_banner' => 'Drop Baru <span class="promo-dot">&bull;</span> Gratis Ongkir Min. Belanja Rp 300.000 <span class="promo-dot">&bull;</span> Streetwear &amp; Sportswear',
 ];

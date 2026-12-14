@@ -168,4 +168,9 @@ return [
     'out_of_stock' => 'Out of Stock',
     'cart_totals' => 'Cart Totals',
     'summary' => 'Summary',
+    'best_sellers' => 'Best Sellers',
+    'best_seller_badge' => 'Best Seller',
+    'view_all_products' => 'View All Products',
+    'view_categories' => 'View Categories',
+    'promo_banner' => 'New Drop <span class="promo-dot">&bull;</span> Free Shipping Min. Spend Rp 300,000 <span class="promo-dot">&bull;</span> Streetwear &amp; Sportswear',
 ];
