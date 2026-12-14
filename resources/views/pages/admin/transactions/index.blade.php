@@ -75,7 +75,7 @@
                 @csrf
                 @method('PATCH')
                 <div class="modal-header">
-                    <h5 class="modal-title" id="shippingModalLabel">Update Status Pengiriman</h5>
+                    <h5 class="modal-title" id="shippingModalLabel">{{ __('ui.update_shipping_status') }}</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -95,7 +95,7 @@
                     </div>
                     <div class="form-group mb-0">
                         <label for="shipping_resi">Nomor Resi (opsional)</label>
-                        <input type="text" name="shipping_resi" id="shipping_resi" class="form-control" maxlength="100" placeholder="Masukkan nomor resi">
+                        <input type="text" name="shipping_resi" id="shipping_resi" class="form-control" maxlength="100" placeholder="{{ __('ui.enter_tracking_number') }}">
                     </div>
                 </div>
                 <div class="modal-footer">

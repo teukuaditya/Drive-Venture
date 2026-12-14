@@ -57,7 +57,7 @@
                                 </a>
                                 <form action="{{ route('admin.users.destroy', $user->id) }}"
                                     method="POST" class="m-0"
-                                    data-confirm="Are you sure you want to delete this user?" data-confirm-title="Hapus User">
+                                    data-confirm="{{ app()->getLocale()==='en' ? 'Are you sure you want to delete this user?' : 'Yakin ingin menghapus user ini?' }}" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.user') }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent">
@@ -73,7 +73,7 @@
                     <td colspan="6">
                         <div class="adm-empty">
                             <i class="fas fa-inbox"></i>
-                            <strong>Tidak ada user ditemukan</strong>
+                            <strong>{{ __('ui.no_users_found') }}</strong>
                             <p>Coba ubah filter atau kata kunci pencarian.</p>
                         </div>
                     </td>

@@ -305,7 +305,7 @@
                             </div>
                             <div id="reviewFilterEmpty" style="display:none;text-align:center;padding:24px 12px;color:#6B7280;">
                                 <div style="font-size:32px;color:#D1D5DB;margin-bottom:8px;"><i class="far fa-comment-dots"></i></div>
-                                <p style="font-size:14px;font-weight:600;color:#374151;margin:0 0 4px;">Tidak ada ulasan yang sesuai</p>
+                                <p style="font-size:14px;font-weight:600;color:#374151;margin:0 0 4px;">{{ __('ui.no_reviews_filter') }}</p>
                                 <p style="font-size:13px;margin:0;">Coba ubah filter ulasan.</p>
                             </div>
 
@@ -364,7 +364,7 @@
                                                             @endif
 
                                                             <div class="p-t-10">
-                                                                <label class="stext-107 cl2 m-b-6" style="display:block;">Tambah Foto (maks 5, opsional)</label>
+                                                                <label class="stext-107 cl2 m-b-6" style="display:block;">{{ app()->getLocale()==='en' ? 'Add Photos (max 5, optional)' : 'Tambah Foto (maks 5, opsional)' }}</label>
                                                                 <div class="pdp-upload">
                                                                     <input type="file" name="images[]" id="reviewImages" class="pdp-upload__input" accept="image/jpeg,image/png,image/jpg,image/webp" multiple>
                                                                     <label for="reviewImages" class="pdp-upload__btn">
@@ -416,7 +416,7 @@
                                             @error('comment') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
 
                                             <div class="p-t-10">
-                                                <label class="stext-107 cl2 m-b-6" style="display:block;">Tambah Foto (maks 5, opsional)</label>
+                                                <label class="stext-107 cl2 m-b-6" style="display:block;">{{ app()->getLocale()==='en' ? 'Add Photos (max 5, optional)' : 'Tambah Foto (maks 5, opsional)' }}</label>
                                                 <div class="pdp-upload">
                                                     <input type="file" name="images[]" id="reviewImages" class="pdp-upload__input" accept="image/jpeg,image/png,image/jpg,image/webp" multiple>
                                                     <label for="reviewImages" class="pdp-upload__btn">

@@ -123,8 +123,8 @@
                                 </div>
 
                                 <div class="adm-file-picker">
-                                    <label for="{{ $key }}" class="adm-file-btn"><i class="fas fa-cloud-upload-alt"></i> Pilih File</label>
-                                    <span class="adm-file-name" id="{{ $key }}_file_name" data-file-name-for="{{ $key }}">{{ $val ? basename($val) : 'Belum ada file dipilih' }}</span>
+                                    <label for="{{ $key }}" class="adm-file-btn"><i class="fas fa-cloud-upload-alt"></i> {{ __('ui.choose_file') }}</label>
+                                    <span class="adm-file-name" id="{{ $key }}_file_name" data-file-name-for="{{ $key }}">{{ $val ? basename($val) : (app()->getLocale()==='en' ? 'No file chosen' : 'Belum ada file dipilih') }}</span>
                                     <input type="file" name="{{ $key }}" id="{{ $key }}" class="adm-file-input" accept="image/*{{ $key === 'store_favicon' ? ',.ico' : '' }}">
                                 </div>
                                 <small class="text-muted d-block mt-1" style="font-size:11px;line-height:1.3;">{{ $meta['desc'] }}</small>

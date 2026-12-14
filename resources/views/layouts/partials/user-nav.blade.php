@@ -10,17 +10,17 @@
     <div class="account-sidebar__group">
         <div class="account-sidebar__label">My Details</div>
         <a href="{{ route('user.profile.edit') }}" class="account-sidebar__link {{ request()->routeIs('user.profile.edit') || request()->routeIs('user.edit') ? 'is-active' : '' }}">
-            <span class="account-sidebar__icon"><i class="fas fa-user"></i></span><span>My Profile</span>
+            <span class="account-sidebar__icon"><i class="fas fa-user"></i></span><span>{{ __("ui.my_profile") }}</span>
         </a>
         <a href="{{ route('user.address.edit') }}" class="account-sidebar__link {{ request()->routeIs('user.address.edit') ? 'is-active' : '' }}">
-            <span class="account-sidebar__icon"><i class="fas fa-map-marker-alt"></i></span><span>My Address</span>
+            <span class="account-sidebar__icon"><i class="fas fa-map-marker-alt"></i></span><span>{{ __("ui.my_address") }}</span>
         </a>
     </div>
 
     <div class="account-sidebar__group">
         <div class="account-sidebar__label">My Purchases</div>
         <a href="{{ route('user.order.index') }}" class="account-sidebar__link {{ request()->routeIs('user.order.index') ? 'is-active' : '' }}">
-            <span class="account-sidebar__icon"><i class="fas fa-shopping-bag"></i></span><span>Order History</span>
+            <span class="account-sidebar__icon"><i class="fas fa-shopping-bag"></i></span><span>{{ __("ui.order_history") }}</span>
         </a>
     </div>
 
@@ -34,7 +34,7 @@
     <div class="account-sidebar__group" style="margin-bottom:0;">
         <div class="account-sidebar__label">Account</div>
         <a href="#" class="account-sidebar__link" onclick="event.preventDefault(); window.confirmLogout ? window.confirmLogout('logout-form') : document.getElementById('logout-form').submit();">
-            <span class="account-sidebar__icon"><i class="fas fa-sign-out-alt"></i></span><span>Sign Out</span>
+            <span class="account-sidebar__icon"><i class="fas fa-sign-out-alt"></i></span><span>{{ __("ui.logout") }}</span>
         </a>
         <a href="#" class="account-sidebar__link account-sidebar__link--danger" data-toggle="modal" data-target="#deleteAccountModal">
             <span class="account-sidebar__icon"><i class="fas fa-user-times"></i></span><span>Hapus Akun Saya</span>

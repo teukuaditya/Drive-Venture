@@ -147,7 +147,7 @@
 
     <div class="actions">
         <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
-        <a class="btn" href="{{ route('user.order.index') }}">Kembali ke Pesanan</a>
+        <a class="btn" href="{{ route('user.order.index') }}">{{ __('ui.back') }}</a>
     </div>
     <div class="footer-note">Ini adalah invoice yang dibuat secara otomatis oleh Drive Venture.</div>
     </div>

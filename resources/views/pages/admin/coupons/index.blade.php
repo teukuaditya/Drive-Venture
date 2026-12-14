@@ -5,11 +5,11 @@
     <div class="adm-page-header">
         <div>
             <div class="adm-page-header__eyebrow"><i class="fas fa-ticket-alt"></i> Marketing</div>
-            <h1 class="adm-page-header__title">Manage Coupons</h1>
+            <h1 class="adm-page-header__title">{{ __('ui.manage_coupons') }}</h1>
             <p class="adm-page-header__sub">Buat dan kelola kode kupon diskon.</p>
         </div>
         <div class="adm-page-header__actions">
-            <button type="button" class="adm-btn adm-btn-primary" data-toggle="modal" data-target="#couponModal" id="addCouponBtn"><i class="fas fa-plus"></i> Add Coupon</button>
+            <button type="button" class="adm-btn adm-btn-primary" data-toggle="modal" data-target="#couponModal" id="addCouponBtn"><i class="fas fa-plus"></i> {{ __('ui.add_coupon') }}</button>
         </div>
     </div>
     <x-flash-alert />
@@ -21,7 +21,7 @@
     @endif
     <div class="adm-table-card">
         <div class="adm-table-card__header">
-            <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-tags"></i></span> Coupon List</h2>
+            <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-tags"></i></span> {{ __('ui.coupon_list') }}</h2>
             <span class="adm-table-card__meta">{{ $coupons->total() }} coupons</span>
         </div>
         <div class="adm-table-card__body"><div class="table-responsive">
@@ -38,16 +38,16 @@
                         <td>{{ $coupon->is_active ? 'Ya' : 'Tidak' }}</td>
                         <td>
                             <div class="dropdown adm-action-dropdown">
-                                <button class="btn btn-adm-action dropdown-toggle" type="button" data-toggle="dropdown"><i class="fas fa-ellipsis-h"></i> Actions</button>
+                                <button class="btn btn-adm-action dropdown-toggle" type="button" data-toggle="dropdown"><i class="fas fa-ellipsis-h"></i>{{ __("ui.actions") }}</button>
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <a class="dropdown-item text-warning edit-coupon" href="#" data-id="{{ $coupon->id }}" data-code="{{ $coupon->code }}" data-type="{{ $coupon->type }}" data-value="{{ $coupon->value }}" data-min_order="{{ $coupon->min_order }}" data-max_discount="{{ $coupon->max_discount }}" data-max_uses="{{ $coupon->max_uses }}" data-starts_at="{{ optional($coupon->starts_at)->format('Y-m-d\TH:i') }}" data-ends_at="{{ optional($coupon->ends_at)->format('Y-m-d\TH:i') }}" data-active="{{ $coupon->is_active ? 1 : 0 }}"><i class="fas fa-pen"></i> Edit</a>
-                                    <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" class="m-0" data-confirm="Hapus kupon ini?" data-confirm-title="Hapus Kupon">@csrf @method('DELETE')<button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent"><i class="fas fa-trash-alt"></i> Delete</button></form>
+                                    <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" class="m-0" data-confirm="Hapus kupon ini?" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.coupon') }}">@csrf @method('DELETE')<button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent"><i class="fas fa-trash-alt"></i> Delete</button></form>
                                 </div>
                             </div>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7"><div class="adm-empty"><i class="fas fa-inbox"></i><strong>Belum ada kupon</strong><p>Buat kupon untuk promosi.</p></div></td></tr>
+                    <tr><td colspan="7"><div class="adm-empty"><i class="fas fa-inbox"></i><strong>{{ __('ui.no_coupons') }}</strong><p>{{ __('ui.create_coupon_hint') }}</p></div></td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -66,7 +66,7 @@
                 <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;border-radius:16px 16px 0 0;">
                     <div>
                         <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">{{ __("ui.coupon") }}</p>
-                        <h5 class="modal-title" id="couponModalTitle" style="margin-top:4px;font-weight:700;">Add Coupon</h5>
+                        <h5 class="modal-title" id="couponModalTitle" style="margin-top:4px;font-weight:700;">{{ __('ui.add_coupon') }}</h5>
                     </div>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Tutup" style="opacity:.6;font-size:28px;line-height:1;padding:0;margin:-4px 0 0;">
                         <span aria-hidden="true">&times;</span>
@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', function(){
   typeEl.addEventListener('change', syncCouponValueUi);
   syncCouponValueUi();
   document.getElementById('addCouponBtn').addEventListener('click', function(){
-    form.action='{{ route('admin.coupons.store') }}'; method.value='POST'; title.textContent='Add Coupon'; form.reset(); document.getElementById('coupon_id').value=''; document.getElementById('coupon_is_active').value='1'; clearDateLimits(); startsPicker.clear(); endsPicker.clear(); syncCouponValueUi();
+    form.action='{{ route('admin.coupons.store') }}'; method.value='POST'; title.textContent='{{ __('ui.add_coupon') }}'; form.reset(); document.getElementById('coupon_id').value=''; document.getElementById('coupon_is_active').value='1'; clearDateLimits(); startsPicker.clear(); endsPicker.clear(); syncCouponValueUi();
   });
   document.querySelectorAll('.edit-coupon').forEach(function(btn){
     btn.addEventListener('click', function(e){ e.preventDefault();
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function(){
   @if($errors->any() && old('code'))
     form.action='{{ old('_method') === 'PUT' ? url('admin/coupons/'.old('coupon_id')) : route('admin.coupons.store') }}';
     method.value='{{ old('_method', 'POST') }}';
-    title.textContent='{{ old('_method') === 'PUT' ? 'Edit Coupon' : 'Add Coupon' }}';
+    title.textContent='{{ old('_method') === 'PUT' ? 'Edit Coupon' : '{{ __('ui.add_coupon') }}' }}';
     document.getElementById('coupon_code').value=@json(old('code'));
     document.getElementById('coupon_type').value=@json(old('type', 'fixed'));
     syncCouponValueUi();

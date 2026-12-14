@@ -63,7 +63,7 @@
                     <td colspan="6">
                         <div class="adm-empty">
                             <i class="fas fa-inbox"></i>
-                            <strong>Tidak ada keranjang ditemukan</strong>
+                            <strong>{{ __('ui.no_carts_found') }}</strong>
                             <p>Coba ubah kata kunci pencarian.</p>
                         </div>
                     </td>

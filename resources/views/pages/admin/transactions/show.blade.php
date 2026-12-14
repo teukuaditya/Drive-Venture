@@ -261,7 +261,7 @@
                         @empty
                             <li>
                                 <span class="adm-timeline__dot"></span>
-                                <div class="adm-timeline__title">Belum ada riwayat status</div>
+                                <div class="adm-timeline__title">{{ __('ui.no_status_history') }}</div>
                                 <div class="adm-timeline__meta">Log akan muncul saat status berubah.</div>
                             </li>
                         @endforelse
@@ -316,7 +316,7 @@
 
             <div class="adm-detail-card mb-4">
                 <div class="adm-detail-card__head">
-                    <h2 class="adm-detail-card__title"><i class="fas fa-shipping-fast"></i> Update Pengiriman</h2>
+                    <h2 class="adm-detail-card__title"><i class="fas fa-shipping-fast"></i> {{ __('ui.update_shipping') }}</h2>
                 </div>
                 <div class="adm-detail-card__body">
                     @if(!$transaction->isPaid())
@@ -342,7 +342,7 @@
                             <label for="shipping_resi" style="font-size:.8rem;font-weight:700;">Nomor Resi (opsional)</label>
                             <input type="text" name="shipping_resi" id="shipping_resi" class="form-control adm-mono" maxlength="100" value="{{ old('shipping_resi', $transaction->shipping_resi) }}" placeholder="Masukkan nomor resi">
                         </div>
-                        <button type="submit" class="adm-btn adm-btn-primary" id="shippingStatusSubmit"><i class="fas fa-save"></i> Simpan Status</button>
+                        <button type="submit" class="adm-btn adm-btn-primary" id="shippingStatusSubmit"><i class="fas fa-save"></i> {{ __('ui.save') }}</button>
                     </form>
                 </div>
             </div>
@@ -369,7 +369,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <button type="submit" class="adm-btn adm-btn-primary"><i class="fas fa-save"></i> Simpan Refund</button>
+                        <button type="submit" class="adm-btn adm-btn-primary"><i class="fas fa-save"></i> {{ __('ui.save') }}</button>
                     </form>
                 </div>
             </div>

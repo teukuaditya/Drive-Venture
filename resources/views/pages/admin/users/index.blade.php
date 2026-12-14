@@ -8,12 +8,12 @@
         <div class="adm-page-header">
             <div>
                 <div class="adm-page-header__eyebrow"><i class="fas fa-users"></i> User Management</div>
-                <h1 class="adm-page-header__title">Manage Users</h1>
+                <h1 class="adm-page-header__title">{{ __('ui.manage_users') }}</h1>
                 <p class="adm-page-header__sub">Kelola akun pengguna, peran, dan akses admin.</p>
             </div>
             <div class="adm-page-header__actions">
                 <button type="button" class="adm-btn adm-btn-primary" data-toggle="modal" data-target="#userModal">
-                    <i class="fas fa-plus"></i> Add User
+                    <i class="fas fa-plus"></i> {{ __('ui.add_user') }}
                 </button>
             </div>
         </div>
@@ -67,7 +67,7 @@
                     <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;">
                         <div>
                             <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">User Management</p>
-                            <h5 class="modal-title" id="userModalLabel" style="margin-top:4px;color:#111827;font-weight:700;">Add User</h5>
+                            <h5 class="modal-title" id="userModalLabel" style="margin-top:4px;color:#111827;font-weight:700;">{{ __('ui.add_user') }}</h5>
                         </div>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                     </div>
@@ -93,12 +93,12 @@
                         </div>
                         <div class="form-group" id="passwordField" style="margin-bottom:0;">
                             <label for="password" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.password") }}</label>
-                            <input type="password" id="password" name="password" class="form-control" placeholder="Masukkan password (kosongkan untuk tetap)" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
+                            <input type="password" id="password" name="password" class="form-control" placeholder="{{ app()->getLocale()=='en' ? 'Enter password (leave blank to keep)' : 'Masukkan password (kosongkan untuk tetap)' }}" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
                     </div>
                     <div class="modal-footer" style="padding:14px 20px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:8px;">
                         <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">{{ __("ui.cancel") }}</button>
-                        <button type="submit" class="btn adm-modal-btn-save" id="submitBtn">Simpan User</button>
+                        <button type="submit" class="btn adm-modal-btn-save" id="submitBtn">{{ __('ui.save') }}</button>
                     </div>
                 </form>
             </div>
@@ -152,7 +152,7 @@
             var role = button.data('role');
 
             var modal = $(this);
-            modal.find('.modal-title').text(id ? 'Edit User' : 'Add User');
+            modal.find('.modal-title').text(id ? 'Edit User' : '{{ __('ui.add_user') }}');
             modal.find('#user_id').val(id); // Set ID untuk Edit
             modal.find('#name').val(name);
             modal.find('#email').val(email);

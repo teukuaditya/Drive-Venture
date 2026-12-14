@@ -41,7 +41,7 @@
                             type="text"
                             id="liveSearchInput"
                             name="query"
-                            placeholder="Cari produk..."
+                            placeholder="{{ __('ui.search_products') }}"
                             value="{{ $query ?? '' }}"
                             autocomplete="off"
                             style="border-radius: 999px; height: 44px; width: min(280px, calc(100vw - 170px)); min-width: 0; transition: all 0.25s ease;">

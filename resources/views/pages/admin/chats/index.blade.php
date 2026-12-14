@@ -21,7 +21,7 @@
                 </div>
                 <div class="chat-list-search">
                     <i class="fas fa-search chat-list-search__icon"></i>
-                    <input type="text" id="chatUserSearch" class="chat-list-search__input" placeholder="Cari nama user..." autocomplete="off">
+                    <input type="text" id="chatUserSearch" class="chat-list-search__input" placeholder="{{ __('ui.search_user_name') }}" autocomplete="off">
                 </div>
                 <div class="chat-list" id="chatList">
                     @forelse($conversations as $c)
@@ -66,7 +66,7 @@
                 <div class="adm-table-card__header">
                     <h2 class="adm-table-card__title">
                         <span class="adm-table-card__title-icon"><i class="fas fa-user"></i></span>
-                        <span id="chatHeaderName">{{ $selected?->user?->name ?? 'Pilih percakapan' }}</span>
+                        <span id="chatHeaderName">{{ $selected?->user?->name ?? __('ui.select_conversation') }}</span>
                     </h2>
                     <div style="display:flex;align-items:center;gap:10px;">
                         <span class="adm-table-card__meta" id="chatHeaderEmail" @if(!$selected) style="display:none;" @endif>{{ $selected->user->email ?? '' }}</span>
@@ -121,7 +121,7 @@
                             <div class="chat-empty" id="chatEmpty"><i class="fas fa-comments"></i><p>{{ __('ui.no_messages') }}</p></div>
                         @endforelse
                     @else
-                        <div class="chat-empty"><i class="fas fa-comments"></i><p>Pilih percakapan untuk mulai membalas.</p></div>
+                        <div class="chat-empty"><i class="fas fa-comments"></i><p>{{ __('ui.select_conversation') }}</p></div>
                     @endif
                 </div>
 
@@ -134,7 +134,7 @@
                     <form id="chatForm" enctype="multipart/form-data" autocomplete="off">
                         @csrf
                         <div class="chat-compose__row">
-                            <label for="chatImage" class="chat-compose__attach" title="Pilih gambar"><i class="fas fa-image"></i></label>
+                            <label for="chatImage" class="chat-compose__attach" title="{{ app()->getLocale()==='en' ? 'Choose image' : 'Pilih gambar' }}"><i class="fas fa-image"></i></label>
                             <input type="file" id="chatImage" accept="image/*" style="display:none;">
                             <button type="button" id="chatCameraBtn" class="chat-compose__attach" title="Ambil dari kamera"><i class="fas fa-camera"></i></button>
                             <input type="file" id="chatCamera" accept="image/*" capture="environment" style="display:none;">

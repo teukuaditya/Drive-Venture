@@ -89,7 +89,7 @@
                     <td colspan="10">
                         <div class="adm-empty">
                             <i class="fas fa-inbox"></i>
-                            <strong>Tidak ada transaksi ditemukan</strong>
+                            <strong>{{ __('ui.no_transactions_found') }}</strong>
                             <p>Coba ubah filter atau kata kunci pencarian Anda.</p>
                         </div>
                     </td>

@@ -33,7 +33,7 @@
                 type="text"
                 id="liveSearchInput"
                 name="query"
-                placeholder="Cari produk lain..."
+                placeholder="{{ app()->getLocale()=='en' ? 'Search other products...' : 'Cari produk lain...' }}"
                 value="{{ request('query', $query) }}"
                 autocomplete="off"
                 style="border-radius: 999px; height: 44px; width: 320px;">

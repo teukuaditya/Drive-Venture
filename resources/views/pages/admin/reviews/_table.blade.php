@@ -73,7 +73,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="9"><div class="adm-empty"><i class="fas fa-inbox"></i><strong>Tidak ada ulasan ditemukan</strong><p>Coba ubah filter atau kata kunci.</p></div></td></tr>
+                <tr><td colspan="9"><div class="adm-empty"><i class="fas fa-inbox"></i><strong>{{ __('ui.no_reviews_found') }}</strong><p>{{ app()->getLocale()==='en' ? 'Try changing filter or keyword.' : 'Coba ubah filter atau kata kunci.' }}</p></div></td></tr>
             @endforelse
         </tbody>
     </table>

@@ -81,7 +81,7 @@
                                                 </a>
                                                 <form action="{{ route('admin.categories.destroy', $category->id) }}"
                                                     method="POST" class="m-0"
-                                                    data-confirm="Are you sure you want to delete this category?" data-confirm-title="Hapus Kategori">
+                                                    data-confirm="{{ app()->getLocale()==='en' ? 'Are you sure you want to delete this category?' : 'Yakin ingin menghapus kategori ini?' }}" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.category') }}">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent">

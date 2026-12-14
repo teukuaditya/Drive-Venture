@@ -8,12 +8,12 @@
         <div class="adm-page-header">
             <div>
                 <div class="adm-page-header__eyebrow"><i class="fas fa-box-open"></i> Catalog</div>
-                <h1 class="adm-page-header__title">Manage Products</h1>
+                <h1 class="adm-page-header__title">{{ __('ui.manage_products') }}</h1>
                 <p class="adm-page-header__sub">Kelola produk, harga, stok, dan detail katalog.</p>
             </div>
             <div class="adm-page-header__actions">
                 <button type="button" class="adm-btn adm-btn-primary" data-toggle="modal" data-target="#productModal">
-                    <i class="fas fa-plus"></i> Add Product
+                    <i class="fas fa-plus"></i> {{ __('ui.add_product') }}
                 </button>
             </div>
         </div>
@@ -69,7 +69,7 @@
 
                     <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#F8FAFC;">
                         <div>
-                            <h5 class="modal-title" id="productModalLabel" style="font-size:1.1rem;font-weight:700;color:#0F172A;margin:0;">Add Product</h5>
+                            <h5 class="modal-title" id="productModalLabel" style="font-size:1.1rem;font-weight:700;color:#0F172A;margin:0;">{{ __('ui.add_product') }}</h5>
                             <p style="margin:2px 0 0;color:#64748B;font-size:12px;">Isi detail produk, ukuran, stok, dan gambar.</p>
                         </div>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="opacity:.55;font-size:24px;line-height:1;padding:0;margin:0;">
@@ -123,7 +123,7 @@
                             <div class="form-group" id="productSizeSection" style="margin:0;grid-column:1 / -1;">
                                 <input type="hidden" name="size_mode" id="size_mode" value="letter">
                                 <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;display:block;">Ukuran & Stok</label>
-                                <small id="sizeTypeHint" class="text-muted d-block mb-2" style="font-size:11px;">Pilih kategori untuk menentukan tipe ukuran.</small>
+                                <small id="sizeTypeHint" class="text-muted d-block mb-2" style="font-size:11px;">{{ __('ui.select_category_size_hint') }}</small>
 
                                 <div id="sizeTypeNone" class="size-type-panel" style="display:none;">
                                     <label for="stock" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">Stok Total</label>

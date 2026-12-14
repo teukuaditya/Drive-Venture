@@ -77,7 +77,7 @@
                                 </a>
                                 <form action="{{ route('admin.products.destroy', $product->id) }}"
                                     method="POST" class="m-0"
-                                    data-confirm="Apakah Anda yakin ingin menghapus produk ini?" data-confirm-title="Hapus Produk">
+                                    data-confirm="Apakah Anda yakin ingin menghapus produk ini?" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.product') }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent">
@@ -93,7 +93,7 @@
                     <td colspan="8">
                         <div class="adm-empty">
                             <i class="fas fa-inbox"></i>
-                            <strong>Tidak ada produk ditemukan</strong>
+                            <strong>{{ __('ui.no_products_found') }}</strong>
                             <p>Coba ubah filter atau kata kunci pencarian.</p>
                         </div>
                     </td>
