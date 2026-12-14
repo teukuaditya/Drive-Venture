@@ -7,7 +7,7 @@
 
         <div class="adm-page-header">
             <div>
-                <div class="adm-page-header__eyebrow"><i class="fas fa-tags"></i> Catalog</div>
+                <div class="adm-page-header__eyebrow"><i class="fas fa-tags"></i> {{ __('ui.eyebrow_catalog') }}</div>
                 <h1 class="adm-page-header__title">{{ __("ui.categories") }}</h1>
                 <p class="adm-page-header__sub">Atur kategori produk agar katalog tetap rapi dan mudah dijelajahi.</p>
             </div>

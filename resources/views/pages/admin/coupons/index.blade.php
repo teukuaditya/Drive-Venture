@@ -4,7 +4,7 @@
 <div class="container-fluid">
     <div class="adm-page-header">
         <div>
-            <div class="adm-page-header__eyebrow"><i class="fas fa-ticket-alt"></i> Marketing</div>
+            <div class="adm-page-header__eyebrow"><i class="fas fa-ticket-alt"></i> {{ __('ui.eyebrow_marketing') }}</div>
             <h1 class="adm-page-header__title">{{ __('ui.manage_coupons') }}</h1>
             <p class="adm-page-header__sub">Buat dan kelola kode kupon diskon.</p>
         </div>

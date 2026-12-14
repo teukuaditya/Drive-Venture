@@ -7,7 +7,7 @@
 
         <div class="adm-page-header">
             <div>
-                <div class="adm-page-header__eyebrow"><i class="fas fa-users"></i> User Management</div>
+                <div class="adm-page-header__eyebrow"><i class="fas fa-users"></i> {{ __('ui.eyebrow_user_management') }}</div>
                 <h1 class="adm-page-header__title">{{ __('ui.manage_users') }}</h1>
                 <p class="adm-page-header__sub">Kelola akun pengguna, peran, dan akses admin.</p>
             </div>
@@ -66,7 +66,7 @@
 
                     <div class="modal-header" style="padding:16px 20px;border-bottom:1px solid #EEF2F7;background:#FCFDFF;">
                         <div>
-                            <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">User Management</p>
+                            <p style="margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;font-weight:700;">{{ __('ui.eyebrow_user_management') }}</p>
                             <h5 class="modal-title" id="userModalLabel" style="margin-top:4px;color:#111827;font-weight:700;">{{ __('ui.add_user') }}</h5>
                         </div>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>

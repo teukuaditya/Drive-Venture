@@ -214,4 +214,12 @@ return [
     'add_number' => '+ Tambah Angka',
     'product_images' => 'Gambar Produk',
     'image_n' => 'Gambar :n',
+    'eyebrow_catalog' => 'Katalog',
+    'eyebrow_sales' => 'Penjualan',
+    'eyebrow_sales_transaction' => 'Penjualan / Transaksi',
+    'eyebrow_user_management' => 'Manajemen Pengguna',
+    'eyebrow_review_management' => 'Manajemen Ulasan',
+    'eyebrow_marketing' => 'Pemasaran',
+    'eyebrow_operations' => 'Operasional',
+    'eyebrow_support' => 'Dukungan',
 ];

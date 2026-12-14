@@ -23,7 +23,7 @@
 <div class="container-fluid">
     <div class="adm-page-header">
         <div>
-            <div class="adm-page-header__eyebrow"><i class="fas fa-star"></i> Review Management</div>
+            <div class="adm-page-header__eyebrow"><i class="fas fa-star"></i> {{ __('ui.eyebrow_review_management') }}</div>
             <h1 class="adm-page-header__title">{{ __("ui.reviews") }}</h1>
             <p class="adm-page-header__sub">Kelola ulasan pembeli dan balasan admin.</p>
         </div>

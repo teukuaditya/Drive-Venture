@@ -7,7 +7,7 @@
 
         <div class="adm-page-header">
             <div>
-                <div class="adm-page-header__eyebrow"><i class="fas fa-shopping-cart"></i> Operations</div>
+                <div class="adm-page-header__eyebrow"><i class="fas fa-shopping-cart"></i> {{ __('ui.eyebrow_operations') }}</div>
                 <h1 class="adm-page-header__title">{{ __("ui.cart") }}</h1>
                 <p class="adm-page-header__sub">Pantau item yang masih ada di keranjang pengguna.</p>
             </div>

@@ -77,7 +77,7 @@
 <div class="container-fluid">
     <div class="adm-page-header">
         <div>
-            <div class="adm-page-header__eyebrow"><i class="fas fa-receipt"></i> Sales / Transaction</div>
+            <div class="adm-page-header__eyebrow"><i class="fas fa-receipt"></i> {{ __('ui.eyebrow_sales_transaction') }}</div>
             <h1 class="adm-page-header__title adm-mono">{{ $transaction->order_id }}</h1>
             <p class="adm-page-header__sub">
                 Dibuat {{ optional($transaction->created_at)->format('d M Y, H:i') }} · ID #{{ $transaction->id }}

@@ -214,4 +214,12 @@ return [
     'add_number' => '+ Add Number',
     'product_images' => 'Product Images',
     'image_n' => 'Image :n',
+    'eyebrow_catalog' => 'Catalog',
+    'eyebrow_sales' => 'Sales',
+    'eyebrow_sales_transaction' => 'Sales / Transaction',
+    'eyebrow_user_management' => 'User Management',
+    'eyebrow_review_management' => 'Review Management',
+    'eyebrow_marketing' => 'Marketing',
+    'eyebrow_operations' => 'Operations',
+    'eyebrow_support' => 'Support',
 ];
