@@ -173,4 +173,6 @@ return [
     'view_all_products' => 'Lihat Semua Produk',
     'view_categories' => 'Lihat Kategori',
     'promo_banner' => 'Drop Baru <span class="promo-dot">&bull;</span> Gratis Ongkir Min. Belanja Rp 300.000 <span class="promo-dot">&bull;</span> Streetwear &amp; Sportswear',
+    'just_dropped' => 'Baru Tiba',
+    'new_arrivals' => 'Produk Terbaru',
 ];

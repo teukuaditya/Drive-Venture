@@ -210,9 +210,9 @@
     <div class="container">
         <div class="flex-w flex-sb-m p-b-52 align-items-end home-newarrivals-head" data-reveal>
             <div class="home-sec-head home-sec-head--left m-b-0">
-                <span class="home-sec-eyebrow">Just Dropped</span>
+                <span class="home-sec-eyebrow">{{ __('ui.just_dropped') }}</span>
                 <h3 class="ltext-103 cl5 home-sec-title m-b-0">
-                    New Arrivals
+                    {{ __('ui.new_arrivals') }}
                 </h3>
                 <span class="home-sec-accent home-sec-accent--left" aria-hidden="true"></span>
             </div>
