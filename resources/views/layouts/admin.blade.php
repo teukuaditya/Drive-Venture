@@ -871,6 +871,25 @@
     </script>
     @stack('scripts')
 
+<script>
+(function () {
+  var KEY = 'drvn:scrollY';
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.action) return;
+    if (form.action.indexOf('/locale') !== -1) {
+      try { sessionStorage.setItem(KEY, String(window.scrollY || window.pageYOffset || 0)); } catch (err) {}
+    }
+  }, true);
+  try {
+    var y = sessionStorage.getItem(KEY);
+    if (y !== null) {
+      sessionStorage.removeItem(KEY);
+      window.addEventListener('load', function () { window.scrollTo(0, parseInt(y, 10) || 0); });
+    }
+  } catch (err) {}
+})();
+</script>
 </body>
 
 </html>
