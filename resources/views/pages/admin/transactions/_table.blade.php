@@ -56,8 +56,8 @@
                             <div class="adm-text-sm" style="margin-top:4px;">Resi: <span class="adm-num">{{ $transaction->shipping_resi }}</span></div>
                         @endif
                     </td>
-                    <td class="adm-nowrap" style="min-width:180px;">
-                        <div class="d-flex align-items-center flex-nowrap" style="gap:4px;">
+                    <td style="width:1%; white-space:nowrap;">
+                        <div class="d-inline-flex align-items-center" style="gap:4px; flex-wrap:nowrap; white-space:nowrap;">
                             <a href="{{ route('admin.transactions.show', $transaction) }}" class="btn btn-sm btn-outline-primary px-2" title="{{ app()->getLocale()==='en' ? 'View transaction detail' : 'Lihat detail transaksi' }}"  style="white-space:nowrap;">
                                 <i class="fas fa-eye"></i> {{ __('ui.detail') }}
                             </a>
