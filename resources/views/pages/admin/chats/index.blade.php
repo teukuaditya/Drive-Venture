@@ -46,7 +46,7 @@
                                         @if($lastIsMine)
                                             <span class="chat-list__tick {{ $lastIsRead ? 'is-read' : '' }}"><svg width="14" height="10" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                                         @endif
-                                        @if($isPhotoPrev)<i class="fas fa-camera" style="margin-right:4px;font-size:11px;flex:0 0 auto;"></i><span style="overflow:hidden;text-overflow:ellipsis;">Foto</span>@else<span style="overflow:hidden;text-overflow:ellipsis;">{{ \Illuminate\{{ __('ui.eyebrow_support') }}\Str::limit($prev, 45) }}</span>@endif
+                                        @if($isPhotoPrev)<i class="fas fa-camera" style="margin-right:4px;font-size:11px;flex:0 0 auto;"></i><span style="overflow:hidden;text-overflow:ellipsis;">Foto</span>@else<span style="overflow:hidden;text-overflow:ellipsis;">{{ \Illuminate\Support\Str::limit($prev, 45) }}</span>@endif
                                     </span>
                                     @if(($c->unread_count ?? 0) > 0)
                                         <span class="chat-list__badge">{{ $c->unread_count }}</span>
