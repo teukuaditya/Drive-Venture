@@ -97,7 +97,7 @@
                                     <td colspan="5">
                                         <div class="adm-empty">
                                             <i class="fas fa-inbox"></i>
-                                            <strong>Belum ada data</strong>
+                                            <strong>{{ __("ui.no_data") }}</strong>
                                             <p>Data kategori akan tampil di sini begitu tersedia.</p>
                                         </div>
                                     </td>

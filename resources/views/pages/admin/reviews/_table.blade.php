@@ -3,14 +3,14 @@
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Produk</th>
+                <th>{{ __("ui.product") }}</th>
                 <th>Pembeli</th>
                 <th>Rating</th>
                 <th>Komentar</th>
                 <th>Media</th>
                 <th>Balasan Admin</th>
                 <th>Waktu</th>
-                <th data-orderable="false">Aksi</th>
+                <th data-orderable="false">{{ __("ui.action") }}</th>
             </tr>
         </thead>
         <tbody>

@@ -7,7 +7,7 @@
     <div class="container">
         <div class="p-b-30">
             <span class="stext-106 cl6 d-inline-block" style="letter-spacing:0.18em; text-transform:uppercase; font-size:11px; margin-bottom:8px;">Your Saved Items</span>
-            <h2 class="ltext-103 cl5" style="margin:0;">Wishlist</h2>
+            <h2 class="ltext-103 cl5" style="margin:0;">{{ __("ui.wishlist") }}</h2>
             <span style="display:block;width:48px;height:3px;background:#222;margin-top:14px;"></span>
         </div>
 

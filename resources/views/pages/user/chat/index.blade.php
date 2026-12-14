@@ -116,7 +116,7 @@
                                 <i class="fas fa-camera"></i>
                             </button>
                             <input type="file" id="chatCamera" accept="image/*" capture="environment" style="display:none;">
-                                <textarea id="chatBody" name="body" class="chat-compose__input" rows="1" placeholder="Tulis pesan..." maxlength="2000">{{ !empty($askPrefill) ? $askPrefill : '' }}</textarea>
+                                <textarea id="chatBody" name="body" class="chat-compose__input" rows="1" placeholder="{{ __('ui.write_message') }}" maxlength="2000">{{ !empty($askPrefill) ? $askPrefill : '' }}</textarea>
                                 <button type="submit" class="chat-compose__send" id="chatSendBtn">
                                     <i class="fas fa-paper-plane"></i>
                                 </button>
@@ -133,7 +133,7 @@
                                     <canvas id="webcamCanvas" style="display:none;"></canvas>
                                 </div>
                                 <div class="webcam-modal__foot">
-                                    <button type="button" id="webcamCancel" class="webcam-btn webcam-btn--ghost">Batal</button>
+                                    <button type="button" id="webcamCancel" class="webcam-btn webcam-btn--ghost">{{ __("ui.cancel") }}</button>
                                     <button type="button" id="webcamCapture" class="webcam-btn webcam-btn--primary"><i class="fas fa-camera"></i> Ambil Foto</button>
                                 </div>
                             </div>

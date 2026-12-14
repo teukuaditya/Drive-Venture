@@ -86,7 +86,7 @@
                     <div style="font-size:.72rem;color:#94a3b8;margin-top:4px;">Kosongkan dan simpan untuk menghapus balasan.</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">{{ __("ui.cancel") }}</button>
                     <button type="submit" class="btn btn-primary">Simpan Balasan</button>
                 </div>
             </form>

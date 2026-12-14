@@ -26,7 +26,7 @@
         </div>
         <div class="adm-table-card__body"><div class="table-responsive">
             <table class="table adm-table" width="100%">
-                <thead><tr><th scope="col">Kode</th><th scope="col">Tipe</th><th scope="col">Nilai</th><th scope="col">Min Order</th><th scope="col">Pakai</th><th scope="col">Aktif</th><th scope="col" style="width:110px">Aksi</th></tr></thead>
+                <thead><tr><th scope="col">Kode</th><th scope="col">Tipe</th><th scope="col">Nilai</th><th scope="col">Min Order</th><th scope="col">Pakai</th><th scope="col">Aktif</th><th scope="col" style="width:110px">{{ __("ui.action") }}</th></tr></thead>
                 <tbody>
                 @forelse($coupons as $coupon)
                     <tr>
@@ -146,7 +146,7 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-group" style="margin-bottom:0;">
-                                <label for="coupon_is_active" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Status</label>
+                                <label for="coupon_is_active" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">{{ __("ui.status") }}</label>
                                 <select class="form-control" name="is_active" id="coupon_is_active" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
                                     <option value="1">Aktif</option>
                                     <option value="0">Nonaktif</option>
@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     var footer = document.createElement('div');
     footer.className = 'drvn-fp-footer';
-    footer.innerHTML = '<button type="button" class="drvn-fp-btn drvn-fp-btn-clear" data-fp-action="clear">Hapus</button><button type="button" class="drvn-fp-btn drvn-fp-btn-now" data-fp-action="today">Hari ini</button>';
+    footer.innerHTML = '<button type="button" class="drvn-fp-btn drvn-fp-btn-clear" data-fp-action="clear">{{ __("ui.delete") }}</button><button type="button" class="drvn-fp-btn drvn-fp-btn-now" data-fp-action="today">Hari ini</button>';
     footer.addEventListener('click', function(e){
       var btn = e.target.closest('[data-fp-action]');
       if(!btn) return;

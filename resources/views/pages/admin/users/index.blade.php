@@ -77,7 +77,7 @@
                             <input type="text" class="form-control" name="name" id="name" required style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
                         <div class="form-group" style="margin-bottom:14px;">
-                            <label for="email" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">Email</label>
+                            <label for="email" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.email") }}</label>
                             <input type="email" class="form-control" name="email" id="email" required style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
                         <div class="form-group" style="margin-bottom:14px;">
@@ -97,7 +97,7 @@
                         </div>
                     </div>
                     <div class="modal-footer" style="padding:14px 20px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:8px;">
-                        <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">Batal</button>
+                        <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">{{ __("ui.cancel") }}</button>
                         <button type="submit" class="btn adm-modal-btn-save" id="submitBtn">Simpan User</button>
                     </div>
                 </form>

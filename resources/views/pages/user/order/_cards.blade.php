@@ -63,7 +63,7 @@
 
         <div class="order-card__foot">
             <div>
-                <span class="order-card__total-label">Total Pembayaran</span>
+                <span class="order-card__total-label">{{ __("ui.total_payment") }}</span>
                 <p class="order-card__total">Rp {{ number_format($transaction->gross_amount, 0, ',', '.') }}</p>
             </div>
             <div class="order-card__action" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">

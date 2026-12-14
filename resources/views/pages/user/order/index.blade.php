@@ -70,7 +70,7 @@
                     <div style="margin-top:8px;font-size:12px;color:#6B7280;">Jelaskan alasan Anda dengan jelas agar admin dapat memproses permintaan.</div>
                 </div>
                 <div style="padding:14px 20px;border-top:1px solid #EEF2F7;display:flex;justify-content:flex-end;gap:10px;background:#FCFDFF;">
-                    <button type="button" id="refundModalCancel" class="account-btn" style="padding:10px 16px;font-size:13px;">Batal</button>
+                    <button type="button" id="refundModalCancel" class="account-btn" style="padding:10px 16px;font-size:13px;">{{ __("ui.cancel") }}</button>
                     <button type="submit" class="account-btn account-btn-primary" style="padding:10px 16px;font-size:13px;">Kirim Permintaan</button>
                 </div>
             </form>

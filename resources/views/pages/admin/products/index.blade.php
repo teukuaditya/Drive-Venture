@@ -36,7 +36,7 @@
                             <input type="text" id="productsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Judul / brand / kategori">
                         </div>
                         <div class="col-md-4 mb-2">
-                            <label class="small text-muted mb-1" for="productsFilterCategory">Kategori</label>
+                            <label class="small text-muted mb-1" for="productsFilterCategory">{{ __("ui.category") }}</label>
                             <select id="productsFilterCategory" name="category" class="form-control form-control-sm">
                                 <option value="">Semua</option>
                                 @foreach($categories as $cat)

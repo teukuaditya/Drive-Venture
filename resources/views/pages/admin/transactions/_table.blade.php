@@ -5,13 +5,13 @@
                 <th>ID</th>
                 <th>Order</th>
                 <th>Customer</th>
-                <th>Total</th>
+                <th>{{ __("ui.total") }}</th>
                 <th>Kurir</th>
                 <th>Payment</th>
                 <th>Waktu</th>
                 <th>Status Bayar</th>
                 <th>Status Pengiriman</th>
-                <th data-orderable="false" data-searchable="false">Aksi</th>
+                <th data-orderable="false" data-searchable="false">{{ __("ui.action") }}</th>
             </tr>
         </thead>
         <tbody>

@@ -4,7 +4,7 @@
             <tr>
                 <th>ID</th>
                 <th>User</th>
-                <th>Email</th>
+                <th>{{ __("ui.email") }}</th>
                 <th>Phone</th>
                 <th>Role</th>
                 <th style="width:110px;">Actions</th>

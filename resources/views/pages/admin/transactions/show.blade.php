@@ -153,7 +153,7 @@
                         <table class="table adm-table mb-0">
                             <thead>
                                 <tr>
-                                    <th>Produk</th>
+                                    <th>{{ __("ui.product") }}</th>
                                     <th>Varian</th>
                                     <th class="text-right">Qty</th>
                                     <th class="text-right">Harga Satuan</th>
@@ -278,7 +278,7 @@
                 <div class="adm-detail-card__body">
                     <div class="adm-summary-row"><span>Subtotal item</span><span class="val">{{ $rp($storedSubtotal) }}</span></div>
                     <div class="adm-summary-row"><span>Ongkir</span><span class="val">{{ $rp($shippingCost) }}</span></div>
-                    <div class="adm-summary-row"><span>Diskon</span><span class="val">-{{ $rp($discount) }}</span></div>
+                    <div class="adm-summary-row"><span>{{ __("ui.discount") }}</span><span class="val">-{{ $rp($discount) }}</span></div>
                     <div class="adm-summary-row"><span>Biaya layanan</span><span class="val">{{ $rp($serviceFee) }}</span></div>
                     <div class="adm-summary-row total"><span>Grand total</span><span class="val">{{ $rp($grandTotal) }}</span></div>
                     @if($transaction->is_cost_estimated)
@@ -302,7 +302,7 @@
                     <div class="adm-kv">
                         <div class="adm-kv__k">Metode</div>
                         <div class="adm-kv__v">{{ strtoupper($transaction->payment_type ?? '-') }}</div>
-                        <div class="adm-kv__k">Status</div>
+                        <div class="adm-kv__k">{{ __("ui.status") }}</div>
                         <div class="adm-kv__v"><span class="adm-badge {{ $payClass }}">{{ $payLabel }}</span></div>
                         <div class="adm-kv__k">Waktu bayar</div>
                         <div class="adm-kv__v">{{ optional($transaction->paid_at)->format('d M Y, H:i') ?: '-' }}</div>

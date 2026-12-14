@@ -269,7 +269,7 @@
                                                     <textarea name="admin_reply" rows="3" class="w-full stext-107 cl6 bor8 p-all-12 pdp-textarea" placeholder="Tulis balasan admin..." style="font-size:13px;">{{ $rv->admin_reply }}</textarea>
                                                     <div class="flex-w m-t-8" style="gap:8px;">
                                                         <button type="submit" class="flex-c-m stext-101 cl0 bg1 bor1 hov-btn1 p-lr-15" style="height:36px;border-radius:8px;font-size:12px;">Simpan Balasan</button>
-                                                        <button type="button" class="flex-c-m stext-101 cl2 bg0 bor1 p-lr-15 js-admin-reply-cancel" data-target="adminReplyForm-{{ $rv->id }}" style="height:36px;border-radius:8px;font-size:12px;border:1px solid #d1d5db;background:#fff;color:#374151;">Batal</button>
+                                                        <button type="button" class="flex-c-m stext-101 cl2 bg0 bor1 p-lr-15 js-admin-reply-cancel" data-target="adminReplyForm-{{ $rv->id }}" style="height:36px;border-radius:8px;font-size:12px;border:1px solid #d1d5db;background:#fff;color:#374151;">{{ __("ui.cancel") }}</button>
                                                     </div>
                                                     <div class="stext-107 cl6" style="font-size:11px;margin-top:6px;">Kosongkan dan simpan untuk menghapus balasan.</div>
                                                 </form>
@@ -284,7 +284,7 @@
                                                 <form action="{{ route('user.reviews.destroy', $rv->id) }}" method="POST" class="d-inline" data-confirm="Hapus review Anda?" data-confirm-title="Hapus Review">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-link btn-sm text-danger">Hapus</button>
+                                                    <button type="submit" class="btn btn-link btn-sm text-danger">{{ __("ui.delete") }}</button>
                                                 </form>
                                             </small>
                                         </div>
@@ -379,7 +379,7 @@
                                                             </div>
 
                                                             <div class="flex-w p-t-15" style="gap:10px;justify-content:flex-end;">
-                                                                <button type="button" class="flex-c-m stext-101 cl2 size-105 bg0 bor1 p-lr-15" data-dismiss="modal" style="border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:10px;height:42px;">Batal</button>
+                                                                <button type="button" class="flex-c-m stext-101 cl2 size-105 bg0 bor1 p-lr-15" data-dismiss="modal" style="border:1px solid #d1d5db;background:#fff;color:#374151;border-radius:10px;height:42px;">{{ __("ui.cancel") }}</button>
                                                                 <button type="submit" class="flex-c-m stext-101 cl0 size-105 bg1 bor1 hov-btn1 p-lr-15" style="border-radius:10px;height:42px;">Perbarui Review</button>
                                                             </div>
                                                         </form>
@@ -441,7 +441,7 @@
                                 </div>
                             @else
                                 <div class="bor8 bg-light p-all-15 mt-3 stext-107 cl6">
-                                    <a href="{{ route('login') }}" class="stext-107 cl2">Login</a>
+                                    <a href="{{ route('login') }}" class="stext-107 cl2">{{ __("ui.sign_in") }}</a>
                                     untuk menulis review.
                                 </div>
                             @endif

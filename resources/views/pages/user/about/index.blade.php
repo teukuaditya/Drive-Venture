@@ -201,7 +201,7 @@
                     <div class="about-contact__item">
                         <div class="about-contact__icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
                         <div>
-                            <h3>Alamat</h3>
+                            <h3>{{ __("ui.address") }}</h3>
                             <p>{{ $address }}</p>
                         </div>
                     </div>

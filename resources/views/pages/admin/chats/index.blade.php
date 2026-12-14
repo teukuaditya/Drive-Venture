@@ -153,7 +153,7 @@
                                 <canvas id="webcamCanvas" style="display:none;"></canvas>
                             </div>
                             <div class="webcam-modal__foot">
-                                <button type="button" id="webcamCancel" class="webcam-btn webcam-btn--ghost">Batal</button>
+                                <button type="button" id="webcamCancel" class="webcam-btn webcam-btn--ghost">{{ __("ui.cancel") }}</button>
                                 <button type="button" id="webcamCapture" class="webcam-btn webcam-btn--primary"><i class="fas fa-camera"></i> Ambil Foto</button>
                             </div>
                         </div>

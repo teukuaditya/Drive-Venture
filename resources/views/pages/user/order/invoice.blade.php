@@ -97,7 +97,7 @@
                 <th>Varian</th>
                 <th class="right">Harga</th>
                 <th class="right">Qty</th>
-                <th class="right">Subtotal</th>
+                <th class="right">{{ __("ui.subtotal") }}</th>
             </tr>
         </thead>
         <tbody>

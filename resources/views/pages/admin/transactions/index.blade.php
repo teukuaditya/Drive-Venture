@@ -99,8 +99,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-dark" id="shippingSubmitBtn">Simpan</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">{{ __("ui.cancel") }}</button>
+                    <button type="submit" class="btn btn-dark" id="shippingSubmitBtn">{{ __("ui.save") }}</button>
                 </div>
             </form>
         </div>
