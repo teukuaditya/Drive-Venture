@@ -155,14 +155,15 @@ class Transaction extends Model
 
     public function paymentStatusLabel(): string
     {
+        $en = app()->getLocale() === 'en';
         return match (strtolower((string) $this->transaction_status)) {
-            'settlement', 'capture', 'paid', 'completed', 'success' => 'Berhasil',
-            'pending' => 'Pending',
-            'expire', 'expired' => 'Kedaluwarsa',
-            'cancel', 'cancelled' => 'Dibatalkan',
-            'deny', 'denied' => 'Ditolak',
-            'failure', 'failed' => 'Gagal',
-            default => ucfirst((string) ($this->transaction_status ?: 'Unknown')),
+            'settlement', 'capture', 'paid', 'completed', 'success' => $en ? 'Success' : 'Berhasil',
+            'pending' => $en ? 'Pending' : 'Menunggu',
+            'expire', 'expired' => $en ? 'Expired' : 'Kedaluwarsa',
+            'cancel', 'cancelled' => $en ? 'Cancelled' : 'Dibatalkan',
+            'deny', 'denied' => $en ? 'Denied' : 'Ditolak',
+            'failure', 'failed' => $en ? 'Failed' : 'Gagal',
+            default => ucfirst((string) ($this->transaction_status ?: ($en ? 'Unknown' : 'Tidak diketahui'))),
         };
     }
 
@@ -190,12 +191,16 @@ class Transaction extends Model
 
     public function shippingStatusLabel(): string
     {
+        $en = app()->getLocale() === 'en';
         $status = $this->shipping_status;
         if (! $status) {
-            return $this->isPaid() ? 'Diproses' : 'Menunggu Pembayaran';
+            return $this->isPaid() ? ($en ? 'Processing' : 'Diproses') : ($en ? 'Waiting for Payment' : 'Menunggu Pembayaran');
         }
 
-        return self::SHIPPING_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', $status));
+        $map = $en
+            ? ['diproses' => 'Processing', 'dikemas' => 'Packed', 'dikirim' => 'Shipped', 'sampai' => 'Delivered', 'dibatalkan' => 'Cancelled']
+            : (self::SHIPPING_STATUSES ?? []);
+        return $map[$status] ?? (self::SHIPPING_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', $status)));
     }
 
     public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
