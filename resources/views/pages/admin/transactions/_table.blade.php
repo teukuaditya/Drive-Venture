@@ -58,13 +58,13 @@
                     </td>
                     <td class="adm-nowrap" style="min-width:190px;">
                         <div class="d-flex align-items-center flex-wrap" style="gap:6px;">
-                            <a href="{{ route('admin.transactions.show', $transaction) }}" class="btn btn-sm btn-outline-primary" title="Lihat detail transaksi" style="white-space:nowrap;">
-                                <i class="fas fa-eye"></i> Lihat
+                            <a href="{{ route('admin.transactions.show', $transaction) }}" class="btn btn-sm btn-outline-primary" title="{{ app()->getLocale()==='en' ? 'View transaction detail' : 'Lihat detail transaksi' }}"  style="white-space:nowrap;">
+                                <i class="fas fa-eye"></i> {{ __('ui.detail') }}
                             </a>
                             @php
                                 $canUpdateShipping = $transaction->isPaid() || $transaction->shipping_status === 'dibatalkan';
                                 $updateReason = $transaction->isPaid()
-                                    ? 'Update status pengiriman'
+                                    ? (app()->getLocale()==='en' ? 'Update shipping status' : 'Update status pengiriman')
                                     : 'Aktif setelah pembayaran settlement. Gunakan halaman detail untuk pembatalan.';
                             @endphp
                             <span class="d-inline-block" @if(!$canUpdateShipping) tabindex="0" data-toggle="tooltip" title="{{ $updateReason }}" @endif>
@@ -78,7 +78,7 @@
                                     data-update-url="{{ route('admin.transactions.shipping.update', $transaction) }}"
                                     {{ !$canUpdateShipping ? 'disabled style=pointer-events:none;' : '' }}
                                     @if($canUpdateShipping) title="{{ $updateReason }}" @endif style="white-space:nowrap;">
-                                    <i class="fas fa-shipping-fast"></i> Update
+                                    <i class="fas fa-shipping-fast"></i> {{ __('ui.update') }}
                                 </button>
                             </span>
                         </div>
