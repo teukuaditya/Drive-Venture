@@ -16,16 +16,16 @@
                 <div class="menu-desktop">
                     <ul class="main-menu">
                         <li class="{{ Route::currentRouteName() == 'user.home' ? 'active-menu' : '' }}">
-                            <a href="{{ route('user.home') }}">Home</a>
+                            <a href="{{ route('user.home') }}">{{ __('ui.home') }}</a>
                         </li>
 
                         <li class="{{ Route::currentRouteName() == 'user.products.index' ? 'active-menu' : '' }}">
-                            <a href="{{ route('user.products.index') }}">Product</a>
+                            <a href="{{ route('user.products.index') }}">{{ __('ui.product') }}</a>
                         </li>
 
                         <li class="nav-mega {{ Route::currentRouteName() == 'user.categories.index' ? 'active-menu' : '' }}" id="navMegaCategory">
                             <a href="{{ route('user.categories.index') }}" class="nav-mega__trigger" aria-haspopup="true" aria-expanded="false" aria-controls="megaMenuPanel">
-                                Category
+                                {{ __('ui.category') }}
                                 <i class="zmdi zmdi-chevron-down nav-mega__caret" aria-hidden="true"></i>
                             </a>
 
@@ -33,7 +33,7 @@
                                 <div class="mega-menu__inner">
                                     {{-- LEFT: categories --}}
                                     <div class="mega-menu__left" aria-label="Daftar kategori">
-                                        <div class="mega-menu__left-head">Kategori</div>
+                                        <div class="mega-menu__left-head">{{ __('ui.category') }}</div>
                                         <ul class="mega-menu__catlist">
                                             @foreach ($categories as $category)
                                                 @php
@@ -84,7 +84,7 @@
                                                         <h3 class="mega-menu__mid-title">{{ $catName }}</h3>
                                                     </div>
                                                     <a href="{{ route('user.products.index', ['category' => $catName]) }}" class="mega-menu__shopall">
-                                                        Lihat semua {{ $catName }} <i class="zmdi zmdi-arrow-right"></i>
+                                                        {{ __('ui.view_all') }} {{ $catName }} <i class="zmdi zmdi-arrow-right"></i>
                                                     </a>
                                                 </div>
 
@@ -152,7 +152,7 @@
                         </li>
 
                         <li class="{{ request()->routeIs('user.about.*') ? 'active-menu' : '' }}">
-                            <a href="{{ route('user.about.index') }}">About</a>
+                            <a href="{{ route('user.about.index') }}">{{ __('ui.about') }}</a>
                         </li>
 
 
@@ -161,6 +161,13 @@
 
                 <!-- Icon header -->
                 <div class="wrap-icon-header flex-w flex-r-m">
+                    <form action="{{ route('locale.switch') }}" method="POST" class="m-0 d-inline-flex align-items-center p-l-10 p-r-10">
+                        @csrf
+                        <input type="hidden" name="locale" value="{{ app()->getLocale() === 'id' ? 'en' : 'id' }}">
+                        <button type="submit" class="cl2 hov-cl1 trans-04" style="background:none;border:1px solid #e5e7eb;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;line-height:1;cursor:pointer;" title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia' }}" aria-label="Switch language">
+                            {{ strtoupper(app()->getLocale() === 'id' ? 'EN' : 'ID') }}
+                        </button>
+                    </form>
                     <a href="{{ route('user.cart.index') }}">
                         <div class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11 icon-header-noti js-show-cart"
                             data-notify="{{ $cartCount }}">
@@ -183,12 +190,12 @@
                     <a href="{{ route('login') }}"
                         class="flex-c-m stext-110 cl0 size-127 bg1 ml-4 bor14 hov-btn5 p-lr-15 trans-04 pointer"
                         style="font-size: 14px; min-width: 10%; height: 30px">
-                        Sign In
+                        {{ __('ui.sign_in') }}
                     </a>
                     <a href="{{ route('register') }}"
                         class="flex-c-m stext-110 size-127 tu-btn-outline ml-2 bor14 p-lr-15 trans-04 pointer"
                         style="font-size: 14px; min-width: 10%; height: 30px">
-                        Register
+                        {{ __('ui.register') }}
                     </a>
                     @else
                     <!-- Dropdown User Info (mandiri — tidak bergantung data-toggle Bootstrap/modal) -->
@@ -206,7 +213,7 @@
                             </h6>
                             <a class="dropdown-item stext-104" href="{{ route('user.profile.edit') }}">
                                 <i class="fas fa-user fa-fw m-r-10 mb-2"></i>
-                                My Profile
+                                {{ __('ui.my_profile') }}
                             </a>
                             <a class="dropdown-item stext-104" href="{{ route('user.address.edit') }}">
                                 <i class="fas fa-map-marker-alt fa-fw m-r-10 mb-2"></i>
@@ -221,7 +228,7 @@
                             @if(Auth::user()->role == 'admin')
                             <a class="dropdown-item stext-104" href="{{ route('admin.products.index') }}">
                                 <i class="fas fa-user-cog fa-fw m-r-10 mt-2"></i>
-                                Admin
+                                {{ __('ui.admin_panel') }}
                             </a>
                             @endif
 
@@ -230,7 +237,7 @@
                             <a class="dropdown-item" href="{{ route('logout') }}"
                                 onclick="event.preventDefault(); window.confirmLogout ? window.confirmLogout('logout-form') : document.getElementById('logout-form').submit();">
                                 <i class="fas fa-sign-out-alt fa-fw mr-2 text-gray-400"></i>
-                                Sign Out
+                                {{ __('ui.logout') }}
                             </a>
                         </div>
                     </div>

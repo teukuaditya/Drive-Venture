@@ -46,6 +46,19 @@
             <iconify-icon icon="lucide:rotate-cw" id="refreshIcon" width="18" height="18"></iconify-icon>
         </button>
 
+        <!-- Language Switch -->
+        <form action="{{ route('locale.switch') }}" method="POST" class="m-0">
+            @csrf
+            <input type="hidden" name="locale" value="{{ app()->getLocale() === 'id' ? 'en' : 'id' }}">
+            <button type="submit"
+                    class="btn p-2 d-flex align-items-center justify-content-center text-slate-600 bg-white border border-slate-200 btn-press smooth-all font-mono-code"
+                    style="width: 42px; height: 42px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); font-size: 0.72rem; font-weight: 700;"
+                    title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia' }}"
+                    aria-label="Switch language">
+                {{ strtoupper(app()->getLocale() === 'id' ? 'EN' : 'ID') }}
+            </button>
+        </form>
+
         <!-- Dark Mode Toggle -->
         <button type="button"
                 id="btnAdminDarkToggle"
