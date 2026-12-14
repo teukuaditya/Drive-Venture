@@ -36,7 +36,7 @@
                                 </div>
                             @else
                                 <div class="account-info-item account-info-item--full" style="text-align:center;padding:32px 20px;">
-                                    <p id="no-address-text" class="account-info-value" style="color:#6B7280;">Belum ada alamat. Tambahkan alamat pengirimanmu.</p>
+                                    <p id="no-address-text" class="account-info-value" style="color:#6B7280;">{{ __('ui.no_address') }}</p>
                                 </div>
                             @endif
                         </div>

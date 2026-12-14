@@ -36,7 +36,7 @@
                                 </div>
                                 <div class="chat-list__bottom">
                                     @php
-                                        $prev = $c->last_message_preview ?? 'Belum ada pesan';
+                                        $prev = $c->last_message_preview ?? '{{ __('ui.no_messages') }}';
                                         $isPhotoPrev = in_array($prev, ['Foto', '[Gambar]']);
                                         $lastMsg = $c->latestMessage;
                                         $lastIsMine = $lastMsg ? (bool) $lastMsg->is_admin : false;
@@ -55,7 +55,7 @@
                             </div>
                         </a>
                     @empty
-                        <div class="p-4 text-center text-muted">Belum ada percakapan.</div>
+                        <div class="p-4 text-center text-muted">{{ __('ui.no_conversation') }}</div>
                     @endforelse
                 </div>
             </div>
@@ -118,7 +118,7 @@
                                 </div>
                             </div>
                         @empty
-                            <div class="chat-empty" id="chatEmpty"><i class="fas fa-comments"></i><p>Belum ada pesan dalam percakapan ini.</p></div>
+                            <div class="chat-empty" id="chatEmpty"><i class="fas fa-comments"></i><p>{{ __('ui.no_messages') }}</p></div>
                         @endforelse
                     @else
                         <div class="chat-empty"><i class="fas fa-comments"></i><p>Pilih percakapan untuk mulai membalas.</p></div>
@@ -516,7 +516,7 @@
                 if (data.messages && data.messages.length) {
                     data.messages.forEach(renderMessage);
                 } else {
-                    messagesEl.innerHTML = '<div class="chat-empty" id="chatEmpty"><i class="fas fa-comments"></i><p>Belum ada pesan dalam percakapan ini.</p></div>';
+                    messagesEl.innerHTML = '<div class="chat-empty" id="chatEmpty"><i class="fas fa-comments"></i><p>{{ __('ui.no_messages') }}</p></div>';
                 }
                 if (data.conversation && data.conversation.user_last_read_at) updateReadTicks(data.conversation.user_last_read_at);
                 scrollBottom();
@@ -561,7 +561,7 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
   function render(items){
     var selectedId = window.__adminChatSelectedId;
-    if(!items.length){ listEl.innerHTML='<div class="p-4 text-center text-muted">Belum ada percakapan.</div>'; return; }
+    if(!items.length){ listEl.innerHTML='<div class="p-4 text-center text-muted">{{ __('ui.no_conversation') }}</div>'; return; }
     listEl.innerHTML = items.map(function(c){
       var active = selectedId && parseInt(c.id,10)===parseInt(selectedId,10);
       var badge = c.unread_count>0 ? '<span class="chat-list__badge">'+esc(c.unread_count)+'</span>' : '';

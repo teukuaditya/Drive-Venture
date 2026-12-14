@@ -156,4 +156,11 @@ return [
     'save_settings' => 'Simpan Pengaturan',
     'general_store' => 'Informasi Toko',
     'photo_delete_on_save' => 'Foto akan dihapus saat kamu klik <strong>Simpan Pengaturan</strong>.',
+    'no_messages' => 'Belum ada pesan.',
+    'no_conversation' => 'Belum ada percakapan.',
+    'no_reviews' => 'Belum ada ulasan',
+    'no_reviews_filter' => 'Tidak ada ulasan yang sesuai',
+    'no_address' => 'Belum ada alamat. Tambahkan alamat pengirimanmu.',
+    'start_chat' => 'Mulai chat sekarang, kami siap membantu.',
+    'no_products_category' => 'Belum ada produk di kategori ini.',
 ];

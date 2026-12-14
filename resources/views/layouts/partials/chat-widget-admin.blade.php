@@ -227,7 +227,7 @@
         msgsEl.innerHTML=''; lastId=0; lastDateKey=null;
         if(d.conversation){ titleEl.textContent=d.conversation.name||name||'Pelanggan'; subEl.textContent=d.conversation.email||email||''; }
         (d.messages||[]).forEach(renderMsg);
-        if(!(d.messages||[]).length) msgsEl.innerHTML='<div class="drvn-acw__empty">Belum ada pesan.</div>';
+        if(!(d.messages||[]).length) msgsEl.innerHTML='<div class="drvn-acw__empty">{{ __('ui.no_messages') }}.</div>';
         if(d.conversation && d.conversation.user_last_read_at) updateReadTicks(d.conversation.user_last_read_at);
         scrollBottom();
         loadList();
@@ -254,7 +254,7 @@
             +'<div class="drvn-acw__item-avatar">'+esc(c.initial||'U')+'</div>'
             +'<div class="drvn-acw__item-body"><div class="drvn-acw__item-top"><div class="drvn-acw__item-name">'+esc(c.name)+'</div><div class="drvn-acw__item-time">'+esc(c.time||'')+'</div></div>'
             +'<div class="drvn-acw__item-bottom"><div class="drvn-acw__item-preview">'+(c.last_is_mine?'<span class="drvn-acw__item-tick '+(c.last_is_read?'is-read':'')+'"><svg width="14" height="10" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'')+((c.preview==='Foto'||c.preview==='[Gambar]')?'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px;flex:0 0 auto;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Foto</span>':('<span style="overflow:hidden;text-overflow:ellipsis;">'+esc(c.preview||'')+'</span>'))+'</div>'+((c.unread_count>0)?'<span class="drvn-acw__item-badge">'+esc(c.unread_count)+'</span>':'')+'</div></div></div>';
-        }).join('') : '<div class="drvn-acw__empty">Belum ada percakapan.</div>';
+        }).join('') : '<div class="drvn-acw__empty">{{ __('ui.no_conversation') }}</div>';
         setBadge(total);
         loadedList=true;
       }).catch(function(){});

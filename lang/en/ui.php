@@ -156,4 +156,11 @@ return [
     'save_settings' => 'Save Settings',
     'general_store' => 'General Store',
     'photo_delete_on_save' => 'Photo will be deleted when you click <strong>Save Settings</strong>.',
+    'no_messages' => 'No messages yet.',
+    'no_conversation' => 'No conversations yet.',
+    'no_reviews' => 'No reviews yet',
+    'no_reviews_filter' => 'No matching reviews',
+    'no_address' => 'No address yet. Add your shipping address.',
+    'start_chat' => 'Start chatting now, we are here to help.',
+    'no_products_category' => 'No products in this category yet.',
 ];

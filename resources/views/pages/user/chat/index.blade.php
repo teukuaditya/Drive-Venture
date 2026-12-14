@@ -67,7 +67,7 @@
                         @empty
                             <div class="chat-empty" id="chatEmpty">
                                 <i class="fas fa-comments"></i>
-                                <p>Belum ada pesan. Mulai chat dengan penjual.</p>
+                                <p>{{ __('ui.no_messages') }}</p>
                             </div>
                         @endforelse
                     </div>

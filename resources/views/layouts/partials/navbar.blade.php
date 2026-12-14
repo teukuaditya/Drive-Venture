@@ -103,7 +103,7 @@
                                                 @else
                                                     <div class="mega-menu__empty">
                                                         <i class="zmdi zmdi-shopping-basket" style="font-size:28px;color:#C7C9D1;"></i>
-                                                        <p>Belum ada produk di kategori ini.</p>
+                                                        <p>{{ __('ui.no_products_category') }}</p>
                                                     </div>
                                                 @endif
                                             </div>

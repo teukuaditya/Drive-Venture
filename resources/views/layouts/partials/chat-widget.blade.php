@@ -29,8 +29,8 @@
                 <div class="drvn-cw__messages" id="drvnCwMessages" aria-live="polite">
                     <div class="drvn-cw__empty" id="drvnCwEmpty">
                         <div class="drvn-cw__empty-icon">💬</div>
-                        <div class="drvn-cw__empty-title">Belum ada pesan</div>
-                        <div class="drvn-cw__empty-text">Mulai chat sekarang, kami siap membantu.</div>
+                        <div class="drvn-cw__empty-title">{{ __('ui.no_messages') }}</div>
+                        <div class="drvn-cw__empty-text">{{ __('ui.start_chat') }}</div>
                     </div>
                 </div>
                 <div class="drvn-cw__preview" id="drvnCwPreview" style="display:none;">
@@ -277,7 +277,7 @@
       .then(function(r){return r.json();})
       .then(function(data){
         if(messagesEl){
-          messagesEl.innerHTML = '<div class="drvn-cw__empty" id="drvnCwEmpty"><div class="drvn-cw__empty-icon">💬</div><div class="drvn-cw__empty-title">Belum ada pesan</div><div class="drvn-cw__empty-text">Mulai chat sekarang, kami siap membantu.</div></div>';
+          messagesEl.innerHTML = '<div class="drvn-cw__empty" id="drvnCwEmpty"><div class="drvn-cw__empty-icon">💬</div><div class="drvn-cw__empty-title">{{ __('ui.no_messages') }}</div><div class="drvn-cw__empty-text">{{ __('ui.start_chat') }}</div></div>';
           emptyEl = document.getElementById('drvnCwEmpty');
           lastId = 0; lastDateKey = null;
         }
