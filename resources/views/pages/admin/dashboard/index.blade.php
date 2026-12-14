@@ -169,11 +169,11 @@
          - Earnings Overview (2/3 width)
          - Category Mix (1/3 width)
          ==================================================================== -->
-    <div class="row g-4 mb-4 pb-2 align-items-start">
+    <div class="row g-4 mb-4 pb-2">
 
         <!-- 1. Earnings Overview (2/3 width) -->
         <div class="col-12 col-lg-8">
-            <div class="adm-glass-card p-4 p-md-5 position-relative">
+            <div class="adm-glass-card p-4 p-md-5 h-100 position-relative">
 
                 <!-- Header & Controls -->
                 <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
@@ -326,7 +326,7 @@
 
         <!-- 2. Category Mix (1/3 width, REAL DATA) -->
         <div class="col-12 col-lg-4">
-            <div class="adm-glass-card p-4 p-md-5 d-flex flex-column position-relative">
+            <div class="adm-glass-card p-4 p-md-5 h-100 d-flex flex-column justify-content-between position-relative">
 
                 <!-- Header -->
                 <div>
@@ -380,7 +380,7 @@
 
                 <!-- Legend with Colored Dot Indicators -->
                 <div class="d-flex flex-column gap-2 mt-2 pt-2 border-top border-slate-100" id="donutLegendContainer">
-                    @forelse($categoryList as $c)
+                    @foreach($categoryList as $c)
                         <div class="d-flex align-items-center justify-content-between p-2 rounded-xl smooth-all" style="background: rgba(15, 23, 42, 0.02); border-radius: 12px;">
                             <div class="d-flex align-items-center gap-2.5">
                                 <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: {{ $c['color'] }}; box-shadow: 0 0 6px {{ $c['color'] }};"></span>
@@ -391,9 +391,7 @@
                                 <span class="text-slate-400 font-mono-code" style="font-size: 0.72rem;">{{ $c['percentage'] }}%</span>
                             </div>
                         </div>
-                    @empty
-                        <div class="text-slate-500 font-jakarta py-2" style="font-size:0.82rem;">Belum ada data kategori.</div>
-                    @endforelse
+                    @endforeach
                 </div>
 
             </div>
@@ -601,9 +599,6 @@
         function formatIDR(num) {
             return 'Rp ' + Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
-        function escapeHtml(str) {
-            return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-        }
 
         // SVG Coordinate Generator from Real Data
         function buildSvgPathData(items, key, maxVal, width, height, padX, padY) {
@@ -801,34 +796,8 @@
             renderChart();
 
             // Update Donut Chart
-            if (data.totalItems !== undefined && data.totalItems !== null && document.getElementById('donutTotalCount')) {
+            if (data.totalItems && document.getElementById('donutTotalCount')) {
                 document.getElementById('donutTotalCount').textContent = data.totalItems;
-            }
-            if (Array.isArray(data.categoryList)) {
-                var segGroup = document.getElementById('donutSegmentsGroup');
-                if (segGroup) {
-                    var segHtml = '';
-                    data.categoryList.forEach(function (c) {
-                        segHtml += '<circle class="donut-segment" cx="100" cy="100" r="70" fill="none" stroke="' + c.color + '" stroke-width="18" stroke-dasharray="' + c.dasharray + '" stroke-dashoffset="600" style="--target-dashoffset: ' + c.dashoffset + '; transform-origin: center; transform: rotate(-90deg);" filter="url(#donutGlow)" />';
-                    });
-                    segGroup.innerHTML = segHtml;
-                }
-                var legend = document.getElementById('donutLegendContainer');
-                if (legend) {
-                    var legendHtml = '';
-                    data.categoryList.forEach(function (c) {
-                        legendHtml += '<div class="d-flex align-items-center justify-content-between p-2 rounded-xl smooth-all" style="background: rgba(15, 23, 42, 0.02); border-radius: 12px;">'
-                            + '<div class="d-flex align-items-center gap-2.5">'
-                            + '<span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: ' + c.color + '; box-shadow: 0 0 6px ' + c.color + ';"></span>'
-                            + '<span class="font-jakarta text-slate-800" style="font-size: 0.85rem; font-weight: 600;">' + escapeHtml(c.name) + '</span>'
-                            + '</div>'
-                            + '<div class="d-flex align-items-center gap-2">'
-                            + '<span class="badge font-mono-code font-weight-bold" style="background: rgba(99, 102, 241, 0.1); color: #334155; font-size: 0.75rem; border-radius: 8px;">' + c.count + ' items</span>'
-                            + '<span class="text-slate-400 font-mono-code" style="font-size: 0.72rem;">' + c.percentage + '%</span>'
-                            + '</div></div>';
-                    });
-                    legend.innerHTML = legendHtml || '<div class="text-slate-500 font-jakarta" style="font-size:0.82rem;">Belum ada data kategori.</div>';
-                }
             }
 
             // Update Activity Feed
