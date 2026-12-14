@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function(){
   @if($errors->any() && old('code'))
     form.action='{{ old('_method') === 'PUT' ? url('admin/coupons/'.old('coupon_id')) : route('admin.coupons.store') }}';
     method.value='{{ old('_method', 'POST') }}';
-    title.textContent='{{ old('_method') === 'PUT' ? 'Edit Coupon' : '{{ __('ui.add_coupon') }}' }}';
+    title.textContent=@json(old('_method') === 'PUT' ? __('ui.edit') . ' ' . __('ui.coupon') : __('ui.add_coupon'));
     document.getElementById('coupon_code').value=@json(old('code'));
     document.getElementById('coupon_type').value=@json(old('type', 'fixed'));
     syncCouponValueUi();
