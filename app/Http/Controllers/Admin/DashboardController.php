@@ -145,6 +145,74 @@ class DashboardController extends Controller
     }
 
     /**
+     * Build category mix for donut/list (Top 6 + Lainnya).
+     *
+     * @return array{0:int,1:array<int,array<string,mixed>>}
+     */
+    private function buildCategoryMix(): array
+    {
+        $categories = Category::withCount('products')->get();
+        $totalItems = (int) $categories->sum('products_count');
+
+        $palette = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4'];
+        $otherColor = '#94A3B8';
+
+        $nonZero = $categories
+            ->filter(fn ($cat) => (int) $cat->products_count > 0)
+            ->sortByDesc('products_count')
+            ->values();
+
+        $top = $nonZero->take(6);
+        $rest = $nonZero->slice(6);
+        $items = [];
+
+        foreach ($top as $idx => $cat) {
+            $count = (int) $cat->products_count;
+            $items[] = [
+                'name' => $cat->category_name,
+                'count' => $count,
+                'percentage' => $totalItems > 0 ? round(($count / $totalItems) * 100, 1) : 0,
+                'color' => $palette[$idx % count($palette)],
+            ];
+        }
+
+        if ($rest->isNotEmpty()) {
+            $restCount = (int) $rest->sum('products_count');
+            $restCategories = $rest->count();
+            $items[] = [
+                'name' => 'Lainnya (' . $restCategories . ' kategori)',
+                'count' => $restCount,
+                'percentage' => $totalItems > 0 ? round(($restCount / $totalItems) * 100, 1) : 0,
+                'color' => $otherColor,
+            ];
+        }
+
+        // Normalize percentages so total is exactly 100% (or 0 when no items)
+        if ($totalItems > 0 && !empty($items)) {
+            $sum = round(array_sum(array_column($items, 'percentage')), 1);
+            $diff = round(100 - $sum, 1);
+            $lastIndex = count($items) - 1;
+            $items[$lastIndex]['percentage'] = round($items[$lastIndex]['percentage'] + $diff, 1);
+            if ($items[$lastIndex]['percentage'] < 0) {
+                $items[$lastIndex]['percentage'] = 0.0;
+            }
+        }
+
+        // Compute SVG stroke lengths (Circumference of r=70 is ~440)
+        $circumference = 440;
+        $accumulatedOffset = 0;
+        foreach ($items as &$cItem) {
+            $dashLength = round(($cItem['percentage'] / 100) * $circumference, 1);
+            $cItem['dasharray'] = "{$dashLength} {$circumference}";
+            $cItem['dashoffset'] = -$accumulatedOffset;
+            $accumulatedOffset += $dashLength;
+        }
+        unset($cItem);
+
+        return [$totalItems, $items];
+    }
+
+    /**
      * Compute telemetry metrics from live database records.
      */
     protected function collectTelemetryData(): array
@@ -215,42 +283,8 @@ class DashboardController extends Controller
             ];
         }
 
-        // 4. Real Category Mix
-        $categoriesQuery = Category::withCount('products')->get();
-        $totalItems = $categoriesQuery->sum('products_count');
-
-        // If categories are empty, fallback to prompt baseline
-        if ($totalItems <= 0) {
-            $totalItems = 95;
-            $categoryList = [
-                ['name' => 'Baju Pria', 'count' => 65, 'percentage' => 68.4, 'color' => '#6366F1'],
-                ['name' => 'Celana', 'count' => 20, 'percentage' => 21.1, 'color' => '#10B981'],
-                ['name' => 'Aksesoris', 'count' => 10, 'percentage' => 10.5, 'color' => '#F59E0B'],
-            ];
-        } else {
-            $palette = ['#6366F1', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4'];
-            $categoryList = [];
-            foreach ($categoriesQuery as $idx => $cat) {
-                $pct = round(($cat->products_count / $totalItems) * 100, 1);
-                $categoryList[] = [
-                    'name' => $cat->category_name,
-                    'count' => $cat->products_count,
-                    'percentage' => $pct,
-                    'color' => $palette[$idx % count($palette)],
-                ];
-            }
-        }
-
-        // Compute SVG stroke lengths (Circumference of r=70 is ~440)
-        $circumference = 440;
-        $accumulatedOffset = 0;
-        foreach ($categoryList as &$cItem) {
-            $dashLength = round(($cItem['percentage'] / 100) * $circumference, 1);
-            $cItem['dasharray'] = "{$dashLength} {$circumference}";
-            $cItem['dashoffset'] = -$accumulatedOffset;
-            $accumulatedOffset += $dashLength;
-        }
-        unset($cItem);
+        // 4. Real Category Mix (Top 6 + Lainnya)
+        [$totalItems, $categoryList] = $this->buildCategoryMix();
 
         // 5. Real Live Activities
         $recentTransactions = Transaction::latest('transaction_time')->limit(5)->get();
@@ -394,7 +428,7 @@ class DashboardController extends Controller
         $earningsPerMonth = collect($monthlyTelemetry)->map(function ($item, $idx) {
             return (object) ['month' => $idx + 1, 'total' => $item['revenue']];
         });
-        $productCountsByCategory = $categoriesQuery;
+        $productCountsByCategory = Category::withCount('products')->get();
 
         $latestTx = Transaction::latest('id')->first();
         $latestTransaction = $latestTx ? [
