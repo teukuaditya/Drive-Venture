@@ -11,7 +11,7 @@
                 DRVN<span style="color: #818CF8;">.</span><span style="background: linear-gradient(135deg, #A5B4FC 0%, #6366F1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">STORE</span>
             </div>
             <div class="font-mono-code" style="font-size: 0.62rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #64748B; margin-top: 4px;">
-                Admin Panel
+                {{ __('ui.admin_panel') }}
             </div>
         </div>
     </a>
@@ -20,64 +20,64 @@
     <nav class="d-flex flex-column py-3 flex-grow-1 adm-nav-scroll" style="overflow-y: auto; scrollbar-width:none; -ms-overflow-style:none;">
 
         <!-- Section: Menu Utama -->
-        <div class="adm-nav-heading">MENU UTAMA</div>
+        <div class="adm-nav-heading">{{ __('ui.menu_main') }}</div>
 
         <a href="{{ route('admin.dashboard.index') }}" class="adm-nav-link {{ Request::is('admin/dashboard') ? 'active' : '' }}">
             <iconify-icon icon="lucide:layout-dashboard"></iconify-icon>
-            <span>Dashboard</span>
+            <span>{{ __('ui.dashboard') }}</span>
         </a>
 
         <a href="{{ route('admin.categories.index') }}" class="adm-nav-link {{ Request::is('admin/categories*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:layers"></iconify-icon>
-            <span>Category</span>
+            <span>{{ __('ui.category') }}</span>
         </a>
 
         <a href="{{ route('admin.products.index') }}" class="adm-nav-link {{ Request::is('admin/products*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:package"></iconify-icon>
-            <span>Product</span>
+            <span>{{ __('ui.product') }}</span>
         </a>
 
         <a href="{{ route('admin.coupons.index') }}" class="adm-nav-link {{ Request::is('admin/coupons*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:ticket-percent"></iconify-icon>
-            <span>Coupon</span>
+            <span>{{ __('ui.coupon') }}</span>
         </a>
 
         <!-- Section: Transaksi -->
-        <div class="adm-nav-heading mt-2">TRANSAKSI</div>
+        <div class="adm-nav-heading mt-2">{{ __('ui.menu_transaction') }}</div>
 
         <a href="{{ route('admin.transactions.index') }}" class="adm-nav-link {{ Request::is('admin/transactions') || Request::is('admin/transactions/*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:receipt"></iconify-icon>
-            <span>Transaction</span>
+            <span>{{ __('ui.transaction') }}</span>
         </a>
 
         <!-- Section: Pengguna -->
-        <div class="adm-nav-heading mt-2">PENGGUNA</div>
+        <div class="adm-nav-heading mt-2">{{ __('ui.menu_user') }}</div>
 
         <a href="{{ route('admin.users.index') }}" class="adm-nav-link {{ Request::is('admin/users*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:users"></iconify-icon>
-            <span>User</span>
+            <span>{{ __('ui.user') }}</span>
         </a>
 
         <a href="{{ route('admin.carts.index') }}" class="adm-nav-link {{ Request::is('admin/carts*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:shopping-cart"></iconify-icon>
-            <span>Cart</span>
+            <span>{{ __('ui.cart') }}</span>
         </a>
 
         <a href="{{ route('admin.reviews.index') }}" class="adm-nav-link {{ Request::is('admin/reviews*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:star"></iconify-icon>
-            <span>Reviews</span>
+            <span>{{ __('ui.reviews') }}</span>
         </a>
 
         <a href="{{ route('admin.chats.index') }}" class="adm-nav-link {{ Request::is('admin/chats*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:messages-square"></iconify-icon>
-            <span>Chat</span>
+            <span>{{ __('ui.chat') }}</span>
         </a>
 
-        <div class="adm-nav-heading mt-2">SISTEM</div>
+        <div class="adm-nav-heading mt-2">{{ __('ui.menu_system') }}</div>
 
         <a href="{{ route('admin.settings.index') }}" class="adm-nav-link {{ Request::is('admin/settings*') ? 'active' : '' }}">
             <iconify-icon icon="lucide:settings"></iconify-icon>
-            <span>Settings</span>
+            <span>{{ __('ui.settings') }}</span>
         </a>
 
     </nav>
@@ -92,7 +92,7 @@
             </span>
         </div>
         <div class="font-mono-code" id="admSidebarClock" style="font-size: 0.78rem; color: #E2E8F0; font-weight: 600; letter-spacing: 0.02em;">--:--</div>
-        <div id="admSidebarDate" style="font-size: 0.68rem; color: #94A3B8; margin-top: 2px;">Memuat tanggal...</div>
+        <div id="admSidebarDate" style="font-size: 0.68rem; color: #94A3B8; margin-top: 2px;">{{ __('ui.loading_date') }}</div>
     </div>
     <script>
     (function(){
@@ -102,7 +102,7 @@
             var clock = document.getElementById('admSidebarClock');
             var dateEl = document.getElementById('admSidebarDate');
             if(clock) clock.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
-            if(dateEl) dateEl.textContent = now.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+            if(dateEl) dateEl.textContent = now.toLocaleDateString('{{ app()->getLocale() === 'en' ? 'en-US' : 'id-ID' }}', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
         }
         update();
         setInterval(update, 30000);

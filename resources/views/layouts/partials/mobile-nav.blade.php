@@ -11,7 +11,7 @@
             <a href="{{ route('login') }}"
                 class="flex-c-m stext-110 cl0 size-127 bg1 ml-2 mr-2 bor14 hov-btn5 p-lr-15 trans-04 pointer"
                 style="font-size: 14px">
-                Sign In
+                {{ __('ui.sign_in') }}
             </a>
             {{-- <a href="{{ route('register') }}"
                 class="flex-c-m stext-110 cl0 size-127 bg3 ml-2 bor14 hov-btn4 p-lr-15 trans-04 pointer"
@@ -24,7 +24,7 @@
             </a>
             <!-- Icon header -->
             <div class="wrap-icon-header flex-w flex-r-m">
-                <a href="{{ route('user.products.index') }}" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11" aria-label="Cari produk">
+                <a href="{{ route('user.products.index') }}" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11" aria-label="{{ __('ui.search_products') }}">
                     <i class="zmdi zmdi-search"></i>
                 </a>
 
@@ -53,21 +53,21 @@
                         </h6>
                         <a class="dropdown-item stext-104" href="{{ route('user.profile.edit') }}">
                             <i class="fas fa-user fa-fw mr-2 mb-2"></i>
-                            My Profile
+                            {{ __('ui.my_profile') }}
                         </a>
                         <a class="dropdown-item stext-104" href="{{ route('user.address.edit') }}">
                             <i class="fas fa-map-marker-alt fa-fw m-r-10 mb-2"></i>
-                            My Address
+                            {{ __('ui.my_address') }}
                         </a>
                         <a class="dropdown-item stext-104" href="{{ route('user.order.index') }}">
                             <i class="fas fa-shopping-bag fa-fw mr-2"></i>
-                            Order History
+                            {{ __('ui.order_history') }}
                         </a>
                         <!-- Menambahkan link Admin jika pengguna adalah admin -->
                         @if (Auth::user()->role == 'admin')
                             <a class="dropdown-item stext-104" href="{{ route('admin.products.index') }}">
                                 <i class="fas fa-user-cog fa-fw m-r-10 mt-2"></i>
-                                Admin
+                                {{ __('ui.admin_panel') }}
                             </a>
                         @endif
                         <div class="dropdown-divider"></div>
@@ -75,7 +75,7 @@
                             onclick="event.preventDefault();
        window.confirmLogout ? window.confirmLogout('logout-form-m') : document.getElementById('logout-form-m').submit();">
                             <i class="fas fa-sign-out-alt fa-fw mr-2 text-gray-400"></i>
-                            Sign Out
+                            {{ __('ui.logout') }}
                         </a>
                         <form id="logout-form-m" action="{{ route('logout') }}" method="POST" class="d-none">
                             @csrf
@@ -98,16 +98,16 @@
 
         <ul class="main-menu-m">
             <li class="{{ Route::currentRouteName() == 'user.home' ? 'active-menu' : '' }}">
-                <a href="{{ route('user.home') }}">Home</a>
+                <a href="{{ route('user.home') }}">{{ __('ui.home') }}</a>
             </li>
 
             <li class="{{ Route::currentRouteName() == 'user.products.index' ? 'active-menu' : '' }}">
-                <a href="{{ route('user.products.index') }}">Product</a>
+                <a href="{{ route('user.products.index') }}">{{ __('ui.product') }}</a>
             </li>
 
             <li class="mobile-mega {{ Route::currentRouteName() == 'user.categories.index' ? 'active-menu' : '' }}">
                 <a href="#" class="mobile-mega__toggle" aria-expanded="false">
-                    Category
+                    {{ __('ui.category') }}
                     <span class="mobile-mega__caret"><i class="zmdi zmdi-chevron-down"></i></span>
                 </a>
                 <ul class="sub-menu mobile-mega__list">
@@ -121,11 +121,11 @@
                                 <i class="zmdi zmdi-chevron-down"></i>
                             </button>
                             <div class="mobile-mega__products">
-                                <a href="{{ route('user.products.index', ['category' => $category->category_name]) }}" class="mobile-mega__all">Lihat semua {{ $category->category_name }}</a>
+                                <a href="{{ route('user.products.index', ['category' => $category->category_name]) }}" class="mobile-mega__all">{{ __('ui.view_all') }} {{ $category->category_name }}</a>
                                 @forelse($menuProducts->take(6) as $mp)
                                     <a href="{{ route('user.products.show', $mp->id) }}" class="mobile-mega__product">{{ $mp->title }}</a>
                                 @empty
-                                    <span class="mobile-mega__empty">Belum ada produk.</span>
+                                    <span class="mobile-mega__empty">{{ app()->getLocale()==='en' ? 'No products yet.' : 'Belum ada produk.' }}</span>
                                 @endforelse
                             </div>
                         </li>
@@ -134,7 +134,16 @@
             </li>
 
             <li class="{{ request()->routeIs('user.about.*') ? 'active-menu' : '' }}">
-                <a href="{{ route('user.about.index') }}">About</a>
+                <a href="{{ route('user.about.index') }}">{{ __('ui.about') }}</a>
+            </li>
+            <li>
+                <form action="{{ route('locale.switch') }}" method="POST" class="m-0" style="padding: 10px 20px;">
+                    @csrf
+                    <input type="hidden" name="locale" value="{{ app()->getLocale() === 'id' ? 'en' : 'id' }}">
+                    <button type="submit" style="background:none;border:1px solid #e5e7eb;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;">
+                        {{ app()->getLocale() === 'id' ? 'EN' : 'ID' }} · {{ __('ui.language') }}
+                    </button>
+                </form>
             </li>
         </ul>
     </div>

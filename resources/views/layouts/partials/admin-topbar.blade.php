@@ -17,7 +17,7 @@
             <input type="text"
                    id="admGlobalSearch"
                    class="form-control"
-                   placeholder="Search... (Ctrl + K)"
+                   placeholder="{{ __('ui.search_placeholder') }}"
                    aria-label="Global Search"
                    autocomplete="off"
                    style="padding-left: 42px; padding-right: 16px; height: 42px; width: 340px; background: #F1F5F9; border: 1px solid transparent; border-radius: 14px; font-size: 0.85rem; font-family: var(--font-body); color: #1E293B; transition: all 0.3s ease;">
@@ -41,8 +41,8 @@
                 id="btnRefreshDashboard"
                 class="btn p-2 d-flex align-items-center justify-content-center text-slate-600 bg-white border border-slate-200 btn-press smooth-all"
                 style="width: 42px; height: 42px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
-                title="Refresh Metrics"
-                aria-label="Refresh Dashboard">
+                title="{{ __('ui.refresh') }}"
+                aria-label="{{ __('ui.refresh') }}">
             <iconify-icon icon="lucide:rotate-cw" id="refreshIcon" width="18" height="18"></iconify-icon>
         </button>
 
@@ -64,8 +64,8 @@
                 id="btnAdminDarkToggle"
                 class="btn p-2 d-flex align-items-center justify-content-center text-slate-600 bg-white border border-slate-200 btn-press smooth-all"
                 style="width: 42px; height: 42px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
-                title="Toggle Dark Mode"
-                aria-label="Toggle Dark Mode">
+                title="{{ __('ui.dark_mode') }}"
+                aria-label="{{ __('ui.dark_mode') }}">
             <iconify-icon icon="lucide:moon" id="adminDarkToggleIcon" width="18" height="18"></iconify-icon>
         </button>
 
@@ -78,7 +78,7 @@
                     aria-haspopup="true"
                     aria-expanded="false"
                     style="width: 42px; height: 42px; border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);"
-                    aria-label="Notifications">
+                    aria-label="{{ __('ui.notifications') }}">
                 <iconify-icon icon="lucide:bell" width="18" height="18"></iconify-icon>
                 @php
                     $notifCount = isset($notifications) ? count($notifications) : 0;

@@ -33,41 +33,41 @@
 
             {{-- Kategori (dinamis) --}}
             <div class="col-lg-2 col-md-3 col-6 site-footer__col">
-                <h4 class="site-footer__heading">Kategori</h4>
+                <h4 class="site-footer__heading">{{ __('ui.category') }}</h4>
                 <ul class="site-footer__links">
                     @forelse (($footerCategories ?? $categories) as $category)
                         <li><a href="{{ route('user.products.index', ['category' => $category->category_name]) }}">
                             {{ $category->category_name }}
                         </a></li>
                     @empty
-                        <li><span class="site-footer__muted">Belum ada kategori</span></li>
+                        <li><span class="site-footer__muted">{{ __('ui.no_categories') }}</span></li>
                     @endforelse
-                    <li><a href="{{ route('user.categories.index') }}" class="site-footer__more-link">Lihat semua kategori <i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
+                    <li><a href="{{ route('user.categories.index') }}" class="site-footer__more-link">{{ __('ui.view_all_categories') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
                 </ul>
             </div>
 
             {{-- Jelajah --}}
             <div class="col-lg-3 col-md-3 col-6 site-footer__col">
-                <h4 class="site-footer__heading">Jelajah</h4>
+                <h4 class="site-footer__heading">{{ __('ui.explore') }}</h4>
                 <ul class="site-footer__links">
-                    <li><a href="{{ route('user.home') }}">Beranda</a></li>
-                    <li><a href="{{ route('user.products.index') }}">Semua Produk</a></li>
-                    <li><a href="{{ route('user.about.index') }}">Tentang Kami</a></li>
+                    <li><a href="{{ route('user.home') }}">{{ __('ui.home') }}</a></li>
+                    <li><a href="{{ route('user.products.index') }}">{{ __('ui.all_products') }}</a></li>
+                    <li><a href="{{ route('user.about.index') }}">{{ __('ui.about_us') }}</a></li>
                     @if (Route::has('user.cart.index'))
-                        <li><a href="{{ route('user.cart.index') }}">Keranjang</a></li>
+                        <li><a href="{{ route('user.cart.index') }}">{{ __('ui.cart') }}</a></li>
                     @endif
                     @if (Route::has('user.order.index') && auth()->check())
-                        <li><a href="{{ route('user.order.index') }}">Pesanan Saya</a></li>
+                        <li><a href="{{ route('user.order.index') }}">{{ __('ui.my_orders') }}</a></li>
                     @endif
                     @if (!auth()->check() && Route::has('login'))
-                        <li><a href="{{ route('login') }}">Login</a></li>
-                        <li><a href="{{ route('register') }}">Daftar</a></li>
+                        <li><a href="{{ route('login') }}">{{ __('ui.sign_in') }}</a></li>
+                        <li><a href="{{ route('register') }}">{{ __('ui.register') }}</a></li>
                     @endif
                     @if (auth()->check())
                         <li>
                             <form action="{{ route('logout') }}" method="POST" id="logout-form-footer">
                                 @csrf
-                                <a href="#" onclick="event.preventDefault(); if(window.confirmLogout){window.confirmLogout('logout-form-footer');}else if(confirm('Apakah kamu yakin ingin keluar dari akun ini?')){document.getElementById('logout-form-footer').submit();}">Keluar</a>
+                                <a href="#" onclick="event.preventDefault(); if(window.confirmLogout){window.confirmLogout('logout-form-footer');}else if(confirm('Apakah kamu yakin ingin keluar dari akun ini?')){document.getElementById('logout-form-footer').submit();}">{{ __('ui.logout') }}</a>
                             </form>
                         </li>
                     @endif
@@ -76,7 +76,7 @@
 
             {{-- Bantuan / kontak --}}
             <div class="col-lg-3 col-md-6 site-footer__col">
-                <h4 class="site-footer__heading">Bantuan</h4>
+                <h4 class="site-footer__heading">{{ __('ui.help') }}</h4>
                 <ul class="site-footer__links">
                     @if (!empty($company["email"]))
                         <li><a href="mailto:{{ $company['email'] }}"><i class="fas fa-envelope m-r-8"></i> {{ $company['email'] }}</a></li>
@@ -93,7 +93,7 @@
                     @if (!empty($company["operating_hours"]))
                         <li class="site-footer__muted--with-icon"><i class="fas fa-clock m-r-8"></i> {{ $company['operating_hours'] }}</li>
                     @endif
-                    <li><a href="{{ route('user.about.index') }}">Tentang &amp; Kontak</a></li>
+                    <li><a href="{{ route('user.about.index') }}">{{ __('ui.about_contact') }}</a></li>
                 </ul>
             </div>
 
@@ -114,7 +114,7 @@
                 <span class="m-all-1"><img src="{{ asset('images/icons/payments/permata.svg') }}" alt="Permata"></span>
             </div>
             <p class="site-footer__copy">
-                © {{ date('Y') }} {{ ($company['name'] ?? 'Drive Venture') }} — All rights reserved.
+                © {{ date('Y') }} {{ ($company['name'] ?? 'Drive Venture') }} — {{ __('ui.all_rights_reserved') }}
             </p>
         </div>
     </div>

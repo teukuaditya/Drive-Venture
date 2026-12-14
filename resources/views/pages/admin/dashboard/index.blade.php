@@ -166,12 +166,12 @@
 
     <!-- ====================================================================
          2. CHARTS & DATA VISUALIZATION (REAL DATA)
-         - Earnings Overview (2/3 width)
-         - Category Mix (1/3 width)
+         - {{ __('ui.earnings_overview') }} (2/3 width)
+         - {{ __('ui.category_mix') }} (1/3 width)
          ==================================================================== -->
     <div class="row g-4 mb-4 pb-2">
 
-        <!-- 1. Earnings Overview (2/3 width) -->
+        <!-- 1. {{ __('ui.earnings_overview') }} (2/3 width) -->
         <div class="col-12 col-lg-8">
             <div class="adm-glass-card p-4 p-md-5 h-100 position-relative">
 
@@ -180,14 +180,14 @@
                     <div>
                         <div class="d-flex align-items-center gap-2">
                             <h2 class="font-clash text-slate-900 mb-0" style="font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em;">
-                                Earnings Overview
+                                {{ __('ui.earnings_overview') }}
                             </h2>
                             <span class="badge font-mono-code" style="background: rgba(16, 185, 129, 0.1); color: #059669; border-radius: 6px; font-size: 0.68rem; padding: 3px 6px;">
-                                REALTIME TELEMETRY
+                                {{ __('ui.realtime_telemetry') }}
                             </span>
                         </div>
                         <p class="text-slate-500 font-jakarta mb-0 mt-1" style="font-size: 0.82rem;">
-                            Perbandingan arus Revenue, Expenses, dan Net Profit berdasarkan data aktual toko
+                            {{ __('ui.earnings_overview_desc') }}
                         </p>
                     </div>
 
@@ -197,13 +197,13 @@
                                 id="btnViewWeekly"
                                 class="btn btn-sm px-3 py-1.5 font-jakarta font-weight-bold rounded-xl smooth-all"
                                 style="border-radius: 10px; font-size: 0.78rem; background: #FFFFFF; color: #4F46E5; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
-                            Weekly View
+                            {{ __('ui.weekly_view') }}
                         </button>
                         <button type="button"
                                 id="btnViewMonthly"
                                 class="btn btn-sm px-3 py-1.5 font-jakarta font-weight-bold rounded-xl smooth-all"
                                 style="border-radius: 10px; font-size: 0.78rem; background: transparent; color: #64748B;">
-                            Monthly View
+                            {{ __('ui.monthly_view') }}
                         </button>
                     </div>
                 </div>
@@ -212,15 +212,15 @@
                 <div class="d-flex flex-wrap align-items-center gap-3 gap-sm-4 mb-4 pb-2 border-bottom border-slate-100">
                     <div class="d-flex align-items-center gap-2">
                         <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #6366F1; box-shadow: 0 0 8px rgba(99, 102, 241, 0.6);"></span>
-                        <span class="font-jakarta text-slate-700" style="font-size: 0.82rem; font-weight: 600;">Revenue</span>
+                        <span class="font-jakarta text-slate-700" style="font-size: 0.82rem; font-weight: 600;">{{ __('ui.revenue') }}</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #F59E0B; box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);"></span>
-                        <span class="font-jakarta text-slate-700" style="font-size: 0.82rem; font-weight: 600;">Expenses</span>
+                        <span class="font-jakarta text-slate-700" style="font-size: 0.82rem; font-weight: 600;">{{ __('ui.expenses') }}</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="d-inline-block rounded-circle" style="width: 10px; height: 10px; background-color: #10B981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);"></span>
-                        <span class="font-jakarta text-slate-700" style="font-size: 0.82rem; font-weight: 600;">Profit</span>
+                        <span class="font-jakarta text-slate-700" style="font-size: 0.82rem; font-weight: 600;">{{ __('ui.profit') }}</span>
                     </div>
                 </div>
 
@@ -324,7 +324,7 @@
             </div>
         </div>
 
-        <!-- 2. Category Mix (1/3 width, REAL DATA) -->
+        <!-- 2. {{ __('ui.category_mix') }} (1/3 width, REAL DATA) -->
         <div class="col-12 col-lg-4">
             <div class="adm-glass-card p-4 p-md-5 h-100 d-flex flex-column justify-content-between position-relative">
 
@@ -332,14 +332,14 @@
                 <div>
                     <div class="d-flex align-items-center justify-content-between mb-1">
                         <h2 class="font-clash text-slate-900 mb-0" style="font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em;">
-                            Category Mix
+                            {{ __('ui.category_mix') }}
                         </h2>
                         <span class="badge font-mono-code" style="background: rgba(99, 102, 241, 0.1); color: #6366F1; border-radius: 6px; font-size: 0.68rem; padding: 3px 6px;">
-                            INVENTORY
+                            {{ __('ui.inventory') }}
                         </span>
                     </div>
                     <p class="text-slate-500 font-jakarta mb-3" style="font-size: 0.82rem;">
-                        Distribusi stok dan proporsi kategori produk real
+                        {{ __('ui.category_mix_desc') }}
                     </p>
                 </div>
 
@@ -373,7 +373,7 @@
                         <!-- Center Text: Total Items Count -->
                         <g text-anchor="middle">
                             <text x="100" y="96" class="font-clash" id="donutTotalCount" font-size="28" font-weight="800" fill="#0F172A">{{ $totalItems }}</text>
-                            <text x="100" y="116" class="font-jakarta adm-label" font-size="9" font-weight="700" fill="#64748B" letter-spacing="1.5">TOTAL ITEMS</text>
+                            <text x="100" y="116" class="font-jakarta adm-label" font-size="9" font-weight="700" fill="#64748B" letter-spacing="1.5">{{ __('ui.total_items') }}</text>
                         </g>
                     </svg>
                 </div>
@@ -406,16 +406,16 @@
         <div class="d-flex align-items-center justify-content-between mb-3">
             <div>
                 <h3 class="font-clash text-slate-900 mb-0" style="font-size: 1.2rem; font-weight: 800;">
-                    Quick Actions
+                    {{ __('ui.quick_actions') }}
                 </h3>
-                <span class="text-slate-500 font-jakarta" style="font-size: 0.8rem;">Jalan pintas operasional untuk administrator</span>
+                <span class="text-slate-500 font-jakarta" style="font-size: 0.8rem;">{{ __('ui.quick_actions_desc') }}</span>
             </div>
-            <span class="adm-label text-slate-400 font-mono-code" style="font-size: 0.68rem;">COMMAND SHORTCUTS</span>
+            <span class="adm-label text-slate-400 font-mono-code" style="font-size: 0.68rem;">{{ __('ui.command_shortcuts') }}</span>
         </div>
 
         <div class="row g-3 g-md-4">
 
-            <!-- Action 1: New Product (Indigo) -->
+            <!-- Action 1: {{ __('ui.new_product') }} (Indigo) -->
             <div class="col-6 col-lg-3">
                 <a href="{{ route('admin.products.index') }}" class="adm-action-card adm-action-indigo group h-100">
                     <div class="d-flex align-items-center justify-content-center smooth-all group-hover:scale-110 shadow-xs flex-shrink-0"
@@ -424,7 +424,7 @@
                     </div>
                     <div>
                         <div class="font-clash text-slate-900 mb-0" style="font-size: 0.95rem; font-weight: 700; line-height: 1.2;">
-                            New Product
+                            {{ __('ui.new_product') }}
                         </div>
                         <span class="text-slate-500 font-jakarta d-block mt-0.5" style="font-size: 0.75rem;">
                             Tambah inventaris
@@ -433,16 +433,16 @@
                 </a>
             </div>
 
-            <!-- Action 2: Export Data (Emerald) -> Live CSV stream -->
+            <!-- Action 2: {{ __('ui.export') }} Data (Emerald) -> Live CSV stream -->
             <div class="col-6 col-lg-3">
-                <a href="{{ route('admin.dashboard.export') }}" id="btnExportData" class="adm-action-card adm-action-emerald group h-100">
+                <a href="{{ route('admin.dashboard.export') }}" id="btn{{ __('ui.export') }}Data" class="adm-action-card adm-action-emerald group h-100">
                     <div class="d-flex align-items-center justify-content-center smooth-all group-hover:scale-110 shadow-xs flex-shrink-0"
                          style="width: 46px; height: 46px; border-radius: 16px; background: rgba(16, 185, 129, 0.12); color: #059669;">
                         <iconify-icon icon="lucide:download-cloud" width="22" height="22"></iconify-icon>
                     </div>
                     <div>
                         <div class="font-clash text-slate-900 mb-0" style="font-size: 0.95rem; font-weight: 700; line-height: 1.2;">
-                            Export Data
+                            {{ __('ui.export') }} Data
                         </div>
                         <span class="text-slate-500 font-jakarta d-block mt-0.5" style="font-size: 0.75rem;">
                             CSV Telemetri Penjualan
