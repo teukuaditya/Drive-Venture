@@ -142,8 +142,9 @@
 .drvn-cw__preview img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid #374151;display:block;}
 .drvn-cw__preview-remove{position:absolute;top:4px;right:8px;width:22px;height:22px;border:none;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;cursor:pointer;line-height:1;}
 .drvn-cw__compose{display:flex;align-items:flex-end;gap:8px;padding:12px 14px;background:#111827;border-top:1px solid #1f2937;}
-.drvn-cw__attach{width:38px;height:38px;border-radius:10px;border:none;background:#202c33;color:#e9edef;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 38px;margin:0;}
-.drvn-cw__attach:hover{background:#374151;}
+.drvn-cw__attach{width:38px;height:38px;border-radius:10px;border:none;background:#202c33;color:#e9edef;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 38px;margin:0;transition:background .2s ease,color .2s ease,transform .15s ease;}
+.drvn-cw__attach:hover,.drvn-cw__attach:focus-visible{background:#2a3942;color:#00a884;transform:translateY(-1px);}
+.drvn-cw__attach:active{transform:translateY(0);}
 .drvn-cw__compose textarea.drvn-cw__input,
 .drvn-cw__input{flex:1;min-height:38px;max-height:96px;resize:none;border:1px solid #374151 !important;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.4;color:#e9edef !important;background:#202c33 !important;background-color:#202c33 !important;-webkit-text-fill-color:#e9edef !important;caret-color:#e9edef;outline:none;scrollbar-width:none;}
 .drvn-cw__input::-webkit-scrollbar{display:none;}
