@@ -117,7 +117,7 @@
                                             @endif
                                         </span>
                                         @if(!$hasSizes && (int)$product->stock <= 0)
-                                            <span class="badge" style="background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">Out of Stock</span>
+                                            <span class="badge" style="background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;">{{ __("ui.out_of_stock") }}</span>
                                         @endif
                                     </div>
                                 </div>

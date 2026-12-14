@@ -163,4 +163,9 @@ return [
     'no_address' => 'Belum ada alamat. Tambahkan alamat pengirimanmu.',
     'start_chat' => 'Mulai chat sekarang, kami siap membantu.',
     'no_products_category' => 'Belum ada produk di kategori ini.',
+    'select_all' => 'Pilih Semua',
+    'remove' => 'Hapus',
+    'out_of_stock' => 'Stok Habis',
+    'cart_totals' => 'Total Keranjang',
+    'summary' => 'Ringkasan',
 ];

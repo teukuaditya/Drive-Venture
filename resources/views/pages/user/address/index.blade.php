@@ -13,7 +13,7 @@
                 <div class="account-card">
                     <div class="account-card__header">
                         <span class="account-card__eyebrow">Shipping</span>
-                        <h2 class="account-card__title">My Address</h2>
+                        <h2 class="account-card__title">{{ __("ui.my_address") }}</h2>
                         <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Simpan alamat pengiriman agar checkout lebih cepat dan akurat.</p>
                     </div>
                     <div class="account-card__body">

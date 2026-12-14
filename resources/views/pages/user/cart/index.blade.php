@@ -5,7 +5,7 @@
     <div class="container cart-hero">
         <div class="bread-crumb flex-w p-l-25 p-r-15 p-t-30 p-lr-0-lg">
             <a href="{{ route('user.products.index') }}" class="stext-109 cl8 hov-cl1 trans-04">
-                Product
+                {{ __("ui.product") }}
                 <i class="fa fa-angle-right m-l-9 m-r-10" aria-hidden="true"></i>
             </a>
 
@@ -23,9 +23,9 @@
                         <div class="d-flex align-items-center justify-content-between bor12 p-b-20 mb-3 cart-select-bar">
                             <div class="d-flex align-items-center">
                                 <input type="checkbox" id="select-all" class="mr-2 cart-check" style="cursor:pointer;accent-color:#4F46E5;transform:scale(1.2);">
-                                <label for="select-all" class="stext-102 cl2 m-0">Select All</label>
+                                <label for="select-all" class="stext-102 cl2 m-0">{{ __("ui.select_all") }}</label>
                             </div>
-                            <button type="button" class="stext-102 cl2 hov-cl2" id="remove-selected">Remove</button>
+                            <button type="button" class="stext-102 cl2 hov-cl2" id="remove-selected">{{ __("ui.remove") }}</button>
                         </div>
 
                         <div class="cart-items">
@@ -44,7 +44,7 @@
                                             {{ $isOutOfStock ? 'disabled' : '' }}
                                             style="cursor:pointer;accent-color:#4F46E5;transform:scale(1.2);">
                                         @if ($isOutOfStock)
-                                            <span class="badge bg-danger ms-2" style="font-size:11px;padding:4px 8px;">Out of Stock</span>
+                                            <span class="badge bg-danger ms-2" style="font-size:11px;padding:4px 8px;">{{ __("ui.out_of_stock") }}</span>
                                         @endif
                                     </div>
 
@@ -94,7 +94,7 @@
                             @empty
                                 <div style="text-align:center;padding:48px 16px;color:#6B7280;">
                                     <div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-shopping-bag"></i></div>
-                                    <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">Keranjang Anda kosong</p>
+                                    <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">{{ __("ui.empty_cart") }}</p>
                                     <p style="font-size:14px;margin:0 0 16px;">Yuk, temukan produk favorit Anda.</p>
                                     <a href="{{ route('user.products.index') }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;background:#111827;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">
                                         <i class="zmdi zmdi-shopping-cart"></i> Belanja Sekarang
@@ -108,7 +108,7 @@
                 <!-- Cart Totals -->
                 <div class="col-lg-4 m-b-50">
                     <div class="bor10 p-lr-40 p-t-30 p-b-40 m-lr-0-xl p-lr-15-sm">
-                        <h4 class="mtext-109 cl2 p-b-30">Cart Totals</h4>
+                        <h4 class="mtext-109 cl2 p-b-30">{{ __("ui.cart_totals") }}</h4>
 
                         <!-- Selected Item Count -->
                         <div class="d-flex justify-content-between bor12 p-b-13 mb-3">

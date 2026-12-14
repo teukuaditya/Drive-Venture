@@ -163,4 +163,9 @@ return [
     'no_address' => 'No address yet. Add your shipping address.',
     'start_chat' => 'Start chatting now, we are here to help.',
     'no_products_category' => 'No products in this category yet.',
+    'select_all' => 'Select All',
+    'remove' => 'Remove',
+    'out_of_stock' => 'Out of Stock',
+    'cart_totals' => 'Cart Totals',
+    'summary' => 'Summary',
 ];

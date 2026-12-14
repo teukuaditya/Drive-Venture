@@ -12,7 +12,7 @@
                 <div class="account-card">
                     <div class="account-card__header">
                         <span class="account-card__eyebrow">Purchases</span>
-                        <h2 class="account-card__title">Order History</h2>
+                        <h2 class="account-card__title">{{ __("ui.order_history") }}</h2>
                         <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Lacak status pesanan dan lanjutkan pembayaran yang tertunda.</p>
                     </div>
                     <div class="account-card__body">

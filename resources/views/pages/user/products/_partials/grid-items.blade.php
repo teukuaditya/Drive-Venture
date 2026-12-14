@@ -17,7 +17,7 @@
                 <span style="position:absolute;top:12px;left:12px;z-index:3;background:#111827;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:.02em;">{{ $cardBadge }}</span>
             @endif
             @if($isOutOfStock)
-                <span style="position:absolute;top:12px;left:12px;z-index:3;background:#DC2626;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:.02em;">Out of Stock</span>
+                <span style="position:absolute;top:12px;left:12px;z-index:3;background:#DC2626;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:.02em;">{{ __("ui.out_of_stock") }}</span>
             @endif
 
             <div class="home-prod-actions" aria-label="Aksi cepat">
