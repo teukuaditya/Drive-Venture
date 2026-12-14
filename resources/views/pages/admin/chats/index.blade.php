@@ -36,7 +36,7 @@
                                 </div>
                                 <div class="chat-list__bottom">
                                     @php
-                                        $prev = $c->last_message_preview ?? '{{ __('ui.no_messages') }}';
+                                        $prev = $c->last_message_preview ?? __('ui.no_messages');
                                         $isPhotoPrev = in_array($prev, ['Foto', '[Gambar]']);
                                         $lastMsg = $c->latestMessage;
                                         $lastIsMine = $lastMsg ? (bool) $lastMsg->is_admin : false;
