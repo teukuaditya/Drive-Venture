@@ -47,7 +47,7 @@
         </button>
 
         <!-- Language Switch -->
-        <form action="{{ route('locale.switch') }}" method="POST" class="m-0">
+        <form action="{{ route('locale.switch') }}" method="POST" data-no-loading="1" class="m-0">
             @csrf
             <input type="hidden" name="locale" value="{{ app()->getLocale() === 'id' ? 'en' : 'id' }}">
             <button type="submit"

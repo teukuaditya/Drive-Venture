@@ -161,7 +161,7 @@
 
                 <!-- Icon header -->
                 <div class="wrap-icon-header flex-w flex-r-m">
-                    <form action="{{ route('locale.switch') }}" method="POST" class="m-0 d-inline-flex align-items-center p-l-10 p-r-10">
+                    <form action="{{ route('locale.switch') }}" method="POST" data-no-loading="1" class="m-0 d-inline-flex align-items-center p-l-10 p-r-10">
                         @csrf
                         <input type="hidden" name="locale" value="{{ app()->getLocale() === 'id' ? 'en' : 'id' }}">
                         <button type="submit" class="cl2 hov-cl1 trans-04" style="background:none;border:1px solid #e5e7eb;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;line-height:1;cursor:pointer;" title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia' }}" aria-label="Switch language">
