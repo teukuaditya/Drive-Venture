@@ -169,11 +169,11 @@
          - Earnings Overview (2/3 width)
          - Category Mix (1/3 width)
          ==================================================================== -->
-    <div class="row g-4 mb-4 pb-2 align-items-start">
+    <div class="row g-4 mb-4 pb-2 align-items-stretch">
 
         <!-- 1. Earnings Overview (2/3 width) -->
         <div class="col-12 col-lg-8">
-            <div class="adm-glass-card p-4 p-md-5 position-relative">
+            <div class="adm-glass-card p-4 p-md-5 position-relative h-100 d-flex flex-column">
 
                 <!-- Header & Controls -->
                 <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3 mb-4">
@@ -225,14 +225,14 @@
                 </div>
 
                 <!-- Animated SVG Line Chart Container -->
-                <div class="position-relative adm-chart-scroll" style="min-height: 280px; width: 100%;">
+                <div class="position-relative adm-chart-scroll adm-earnings-chart-wrap" style="min-height: 280px; width: 100%; flex: 1 1 auto;">
                     <!-- Chart Tooltip Overlay -->
                     <div id="chartTooltip" class="chart-tooltip">Rp 0</div>
 
                     <svg id="earningsSvgChart"
                          viewBox="0 0 760 280"
                          preserveAspectRatio="none"
-                         style="width: 100%; height: 280px; overflow: visible;">
+                         style="width: 100%; height: 100%; min-height: 280px; overflow: visible; display:block;">
                         <defs>
                             <!-- Linear Gradient for Area Fill under Revenue -->
                             <linearGradient id="revenueAreaGrad" x1="0" y1="0" x2="0" y2="1">
@@ -326,7 +326,7 @@
 
         <!-- 2. Category Mix (1/3 width, REAL DATA) -->
         <div class="col-12 col-lg-4">
-            <div class="adm-glass-card p-4 p-md-5 d-flex flex-column position-relative">
+            <div class="adm-glass-card p-4 p-md-5 d-flex flex-column position-relative h-100">
 
                 <!-- Header -->
                 <div>
@@ -571,8 +571,12 @@
   background-size: 200% 100%; animation: admTelemetryShimmer 1.2s linear infinite; pointer-events:none;
 }
 @keyframes admTelemetryShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (max-width: 1023.98px) {
+  .adm-earnings-chart-wrap { flex: 0 0 auto !important; min-height: 280px !important; height: 280px; }
+  #earningsSvgChart { height: 280px !important; min-height: 280px !important; }
+}
 @media (max-width: 767.98px) {
-  #earningsSvgChart { min-width: 560px; height: 240px !important; }
+  #earningsSvgChart { min-width: 560px; }
   .adm-chart-scroll { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
 }
 </style>
