@@ -175,4 +175,8 @@ return [
     'promo_banner' => 'Drop Baru <span class="promo-dot">&bull;</span> Gratis Ongkir Min. Belanja Rp 300.000 <span class="promo-dot">&bull;</span> Streetwear &amp; Sportswear',
     'just_dropped' => 'Baru Tiba',
     'new_arrivals' => 'Produk Terbaru',
+    'size_type' => 'Tipe Ukuran',
+    'size_letter' => 'Huruf',
+    'size_number' => 'Angka',
+    'size_none' => 'Tanpa Ukuran',
 ];

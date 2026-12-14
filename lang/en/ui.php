@@ -175,4 +175,8 @@ return [
     'promo_banner' => 'New Drop <span class="promo-dot">&bull;</span> Free Shipping Min. Spend Rp 300,000 <span class="promo-dot">&bull;</span> Streetwear &amp; Sportswear',
     'just_dropped' => 'Just Dropped',
     'new_arrivals' => 'New Arrivals',
+    'size_type' => 'Size Type',
+    'size_letter' => 'Letter',
+    'size_number' => 'Number',
+    'size_none' => 'No Size',
 ];

@@ -8,12 +8,12 @@
         <div class="adm-page-header">
             <div>
                 <div class="adm-page-header__eyebrow"><i class="fas fa-tags"></i> Catalog</div>
-                <h1 class="adm-page-header__title">Manage Categories</h1>
+                <h1 class="adm-page-header__title">{{ __("ui.categories") }}</h1>
                 <p class="adm-page-header__sub">Atur kategori produk agar katalog tetap rapi dan mudah dijelajahi.</p>
             </div>
             <div class="adm-page-header__actions">
                 <button type="button" class="adm-btn adm-btn-primary" data-toggle="modal" data-target="#categoryModal">
-                    <i class="fas fa-plus"></i> Add Category
+                    <i class="fas fa-plus"></i> {{ __("ui.add") }} {{ __("ui.category") }}
                 </button>
             </div>
         </div>
@@ -24,7 +24,7 @@
             <div class="adm-table-card__header">
                 <h2 class="adm-table-card__title">
                     <span class="adm-table-card__title-icon"><i class="fas fa-folder-open"></i></span>
-                    Category List
+                    {{ __('ui.categories') }}
                 </h2>
                 <span class="adm-table-card__meta">{{ $categories->count() }} categories</span>
             </div>
@@ -35,7 +35,7 @@
                             <tr>
                                 <th>ID</th>
                                 <th>{{ __("ui.category") }}</th>
-                                <th>Tipe Ukuran</th>
+                                <th>{{ __('ui.size_type') }}</th>
                                 <th>{{ __("ui.products") }}</th>
                                 <th style="width:110px;">{{ __("ui.actions") }}</th>
                             </tr>
@@ -60,7 +60,7 @@
                                     <td>
                                         @php $st = $category->size_type ?? 'letter'; @endphp
                                         <span class="adm-badge {{ $st==='none' ? 'adm-badge--secondary' : ($st==='number' ? 'adm-badge--warning' : 'adm-badge--info') }} adm-badge--no-dot">
-                                            {{ $st==='none' ? 'Tanpa Ukuran' : ($st==='number' ? 'Angka' : 'Huruf') }}
+                                            {{ $st==='none' ? __('ui.size_none') : ($st==='number' ? __('ui.size_number') : __('ui.size_letter')) }}
                                         </span>
                                     </td>
                                     <td>
@@ -123,7 +123,7 @@
 
                     <div class="modal-header" style="padding: 24px 28px 18px; border-bottom: 1px solid #EEF2F7; background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
                         <div>
-                            <h5 class="modal-title" id="categoryModalLabel" style="font-size: 1.35rem; font-weight: 700; color: #0F172A; margin: 0;">Add Category</h5>
+                            <h5 class="modal-title" id="categoryModalLabel" style="font-size: 1.35rem; font-weight: 700; color: #0F172A; margin: 0;">{{ __('ui.add') }} {{ __('ui.category') }}</h5>
                             <p style="margin:6px 0 0; color:#64748B; font-size:13px;">Atur nama dan gambar kategori dengan tampilan yang rapi.</p>
                         </div>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="opacity:.6; font-size: 28px; line-height: 1; padding: 0; margin: -4px 0 0;">
@@ -133,27 +133,27 @@
 
                     <div class="modal-body" style="padding: 24px 28px;">
                         <div class="form-group" style="margin-bottom: 20px;">
-                            <label for="category_name" style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">Category Name</label>
+                            <label for="category_name" style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">{{ __("ui.category_name") }}</label>
                             <input type="text" class="form-control" name="category_name" id="category_name" required
                                 placeholder="Contoh: Sneakers"
                                 style="height: 46px; border-radius: 12px; border: 1px solid #DDE5F0; padding: 10px 14px; box-shadow: none;">
                         </div>
 
                         <div class="form-group" style="margin-bottom: 20px;">
-                            <label for="size_type" style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">Tipe Ukuran</label>
+                            <label for="size_type" style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">{{ __('ui.size_type') }}</label>
                             <select class="form-control" name="size_type" id="size_type" style="height: 46px; border-radius: 12px; border: 1px solid #DDE5F0; padding: 10px 14px; box-shadow: none;">
-                                <option value="letter">Huruf (S, M, L, XL, XXL)</option>
-                                <option value="number">Angka (contoh: 38-44)</option>
-                                <option value="none">Tanpa Ukuran</option>
+                                <option value="letter">{{ __('ui.size_letter') }} (S, M, L, XL, XXL)</option>
+                                <option value="number">{{ __('ui.size_number') }} (38-44)</option>
+                                <option value="none">{{ __('ui.size_none') }}</option>
                             </select>
                             <small class="text-muted d-block mt-1" style="font-size:11px;">Menentukan jenis input ukuran pada produk di kategori ini.</small>
                         </div>
 
                         <div class="form-group" style="margin-bottom: 0;">
-                            <label style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">Category Image</label>
+                            <label style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">{{ __("ui.image") }}</label>
                             <div class="adm-file-picker">
-                                <label for="image" class="adm-file-btn"><i class="fas fa-cloud-upload-alt"></i> Choose File</label>
-                                <span class="adm-file-name" data-file-name-for="image">No file chosen</span>
+                                <label for="image" class="adm-file-btn"><i class="fas fa-cloud-upload-alt"></i> {{ __("ui.choose") }}</label>
+                                <span class="adm-file-name" data-file-name-for="image">{{ __("ui.no_data") }}</span>
                                 <input type="file" class="adm-file-input" name="image" id="image" accept="image/*">
                             </div>
                             <div style="font-size: 12px; color:#64748B; margin-top:8px;">PNG/JPG, disarankan rasio gambar konsisten.</div>
@@ -164,7 +164,7 @@
 
                     <div class="modal-footer" style="padding: 18px 28px 24px; border-top: 1px solid #EEF2F7; background: #FCFDFF; gap: 10px;">
                         <button type="button" class="btn adm-modal-btn-cancel" data-dismiss="modal">{{ __("ui.cancel") }}</button>
-                        <button type="submit" class="btn adm-modal-btn-save">Save Category</button>
+                        <button type="submit" class="btn adm-modal-btn-save">{{ __("ui.save") }}</button>
                     </div>
                 </form>
             </div>
@@ -184,7 +184,7 @@
             var sizeType = button.data('size_type') || 'letter';
 
             var modal = $(this);
-            modal.find('.modal-title').text(id ? 'Edit Category' : 'Add Category');
+            modal.find('.modal-title').text(id ? @json(__('ui.edit') . ' ' . __('ui.category')) : @json(__('ui.add') . ' ' . __('ui.category')));
             modal.find('#category_id').val(id); // Set ID untuk Edit
             modal.find('#category_name').val(name);
             modal.find('#size_type').val(sizeType);
