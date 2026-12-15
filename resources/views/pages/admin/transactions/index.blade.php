@@ -105,7 +105,7 @@
                         </select>
                     </div>
                     <div class="form-group mb-0">
-                        <label for="shipping_resi">Nomor Resi (opsional)</label>
+                        <label for="shipping_resi">Tracking Number (opsional)</label>
                         <input type="text" name="shipping_resi" id="shipping_resi" class="form-control" maxlength="100" placeholder="{{ __('ui.enter_tracking_number') }}">
                     </div>
                 </div>

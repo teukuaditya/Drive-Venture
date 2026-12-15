@@ -14,7 +14,7 @@
                         <div>
                             <span class="account-card__eyebrow">Support</span>
                             <h2 class="account-card__title">Chat Penjual</h2>
-                            <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Tanya produk, pesanan, atau kirim gambar ke admin.</p>
+                            <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Tanya produk, pesanan, or kirim gambar ke admin.</p>
                         </div>
                         <div style="display:flex;align-items:center;gap:10px;">
                             <span class="chat-status"><span class="chat-status__dot"></span>Online</span>

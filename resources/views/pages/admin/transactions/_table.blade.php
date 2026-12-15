@@ -90,7 +90,7 @@
                         <div class="adm-empty">
                             <i class="fas fa-inbox"></i>
                             <strong>{{ __('ui.no_transactions_found') }}</strong>
-                            <p>Coba ubah filter atau kata kunci pencarian Anda.</p>
+                            <p>Coba ubah filter or kata kunci pencarian Anda.</p>
                         </div>
                     </td>
                 </tr>

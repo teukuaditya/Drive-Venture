@@ -56,7 +56,7 @@
         </div>
     </div>
 
-    <!-- Modal untuk Create dan Edit Product -->
+    <!-- Modal for Create dan Edit Product -->
     <div class="modal fade" id="productModal" tabindex="-1" role="dialog" aria-labelledby="productModalLabel"
         aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
@@ -362,13 +362,13 @@
 
         $('#productModal').on('show.bs.modal', function(event) {
             var button = $(event.relatedTarget); // Button yang membuka modal
-            var action = '{{ route('admin.products.store') }}'; // Default untuk menambah produk
-            var method = 'POST'; // Default untuk menambah produk
+            var action = '{{ route('admin.products.store') }}'; // Default for menambah produk
+            var method = 'POST'; // Default for menambah produk
 
             // Cek apakah kita sedang mengedit produk yang sudah ada
             if (button.data('id')) {
                 action = '{{ route('admin.products.update', ':id') }}'.replace(':id', button.data('id'));
-                method = 'PUT'; // Gunakan PUT untuk mengedit produk
+                method = 'PUT'; // Gunakan PUT for mengedit produk
             }
 
             // Set action dan method form secara dinamis
@@ -376,7 +376,7 @@
             $('#productForm').find('input[name="_method"]').val(method); // Set method dinamis
 
             // Set nilai form
-            $('#product_id').val(button.data('id') || ''); // Set ID produk (kosong untuk produk baru)
+            $('#product_id').val(button.data('id') || ''); // Set ID produk (kosong for produk baru)
             $('#category_id').val(button.data('category_id') || $('#category_id option:first').val()); // Set kategori produk
             $('#brand').val(button.data('brand')); // Set brand produk
             $('#title').val(button.data('title')); // Set nama produk
@@ -412,7 +412,7 @@
             $(this).find('#weight').val(button.data('id') ? (button.data('weight') ?? 0) : '');
         });
 
-        // Fungsi untuk menghapus gambar
+        // Fungsi for menghapus gambar
         $('[id^="deleteImage"]').click(function() {
             var imageToDelete = $(this).data('image');
             if (imageToDelete) {

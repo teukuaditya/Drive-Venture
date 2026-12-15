@@ -1,5 +1,5 @@
 {{-- Alert flash sukses bersama (Tahap 7) — satu sumber markup & auto-hide,
-    dipakai panel admin dan halaman user. Perilaku identik dengan versi
+    dipakai panel admin dan halaman user. Perilaku identik with versi
     inline sebelumnya: id "success-alert", fade 0.5s setelah 2 detik. --}}
 @props(['class' => ''])
 

@@ -493,7 +493,7 @@
                                 }
 
                                 if (!hasResults) {
-                                    html = '<div class="p-3 text-center text-muted font-jakarta" style="font-size: 0.82rem;">Tidak ditemukan hasil untuk "' + query + '"</div>';
+                                    html = '<div class="p-3 text-center text-muted font-jakarta" style="font-size: 0.82rem;">Tidak ditemukan hasil for "' + query + '"</div>';
                                 }
 
                                 searchResultsContent.innerHTML = html;
@@ -737,7 +737,7 @@
                                 updateTopbarNotifications(data.notifications);
                             }
 
-                            // 3. Deteksi transaksi baru atau perubahan status
+                            // 3. Deteksi transaksi baru or perubahan status
                             var latest = data.latestTransaction;
                             if (latest) {
                                 if (!isFirstPoll) {

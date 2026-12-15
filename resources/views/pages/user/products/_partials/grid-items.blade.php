@@ -32,7 +32,7 @@
                         <i class="zmdi {{ $isWished ? 'zmdi-favorite' : 'zmdi-favorite-outline' }}"></i>
                     </button>
                 @else
-                    <a href="{{ route('login') }}" class="home-prod-action-btn" title="Login untuk Wishlist" aria-label="Login untuk menyimpan {{ $product->title }}">
+                    <a href="{{ route('login') }}" class="home-prod-action-btn" title="Login for Wishlist" aria-label="Login for menyimpan {{ $product->title }}">
                         <i class="zmdi zmdi-favorite-outline"></i>
                     </a>
                 @endauth
@@ -60,7 +60,7 @@
                             <i class="zmdi zmdi-shopping-cart"></i>
                         </button>
                     @else
-                        <a href="{{ route('user.products.show', $product->id) }}" class="home-prod-action-btn" title="Lihat Detail" aria-label="View {{ $product->title }}">
+                        <a href="{{ route('user.products.show', $product->id) }}" class="home-prod-action-btn" title="View Detail" aria-label="View {{ $product->title }}">
                             <i class="zmdi zmdi-shopping-cart"></i>
                         </a>
                     @endif
@@ -68,7 +68,7 @@
             </div>
 
             <a href="{{ route('user.products.show', $product->id) }}" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04 home-prod-quickview">
-                Lihat Detail
+                View Detail
             </a>
         </div>
 
@@ -105,7 +105,7 @@
     </div>
     <h4 class="mtext-109 cl2 mb-2 font-weight-bold">Products Tidak Ditemukan</h4>
     <p class="stext-102 cl6 mb-4">
-        No produk yang cocok dengan kata kunci atau filter saat ini.
+        No produk yang cocok with kata kunci or filter saat ini.
     </p>
     <button type="button" class="btn btn-primary px-4 py-2 font-weight-bold btn-reset-search" style="border-radius: 12px; background: #6366F1; border-color: #4F46E5;">
         Show All Products

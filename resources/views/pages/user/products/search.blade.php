@@ -72,7 +72,7 @@
         var $pagination = $('#paginationBlock');
 
         // Animasi masuk kartu (staggered) setelah AJAX mengganti isi grid —
-        // sama dengan halaman catalog, supaya search terasa halus.
+        // sama with halaman catalog, supaya search terasa halus.
         function playGridEnter() {
             var $play = $('#productGrid .product-grid-item');
             $play.removeClass('grid-enter');
@@ -147,8 +147,8 @@
   .product-grid-transition.is-loading { opacity: 0.35; pointer-events: none; transform: scale(0.99); }
 
   /* ---- Filter HALUS: kartu masuk fade-up bertahap (staggered) —
-     sama dengan halaman catalog. CSS inline animation-delay di partial
-     dipakai untuk load pertama; playGridEnter mengatur ulang saat AJAX. */
+     sama with halaman catalog. CSS inline animation-delay di partial
+     dipakai for load pertama; playGridEnter mengatur ulang saat AJAX. */
   .product-grid-item.grid-enter {
     animation: productGridEnter 0.6s cubic-bezier(0.16, 0.84, 0.44, 1) both;
   }
@@ -162,7 +162,7 @@
     .product-grid-item.grid-enter { animation: none; }
   }
 
-  /* 4 produk per baris mulai md samaris dengan halaman catalog (permintaan user) */
+  /* 4 produk per baris mulai md samaris with halaman catalog (permintaan user) */
   @media (min-width: 768px) {
     #productGrid .product-grid-item,
     .isotope-grid .product-grid-item {

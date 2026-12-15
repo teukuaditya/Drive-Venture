@@ -160,7 +160,7 @@
 
             let selectedItems = [];
 
-            // Fungsi untuk menghitung total harga dan jumlah barang yang dipilih
+            // Fungsi for menghitung total harga dan jumlah barang yang dipilih
             const updateTotals = () => {
                 let totalPrice = 0;
                 let selectedQuantity = 0;
@@ -191,7 +191,7 @@
                 cartTotalDataInput.value = totalPrice;
             };
 
-            // Event untuk mengubah status semua checkbox berdasarkan *select all*
+            // Event for mengubah status semua checkbox berdasarkan *select all*
             selectAllCheckbox.addEventListener('change', () => {
                 const isChecked = selectAllCheckbox.checked;
                 itemCheckboxes.forEach(checkbox => {
@@ -203,7 +203,7 @@
                 updateTotals();
             });
 
-            // Event untuk memperbarui status *select all* jika ada perubahan di item checkbox
+            // Event for memperbarui status *select all* jika ada perubahan di item checkbox
             itemCheckboxes.forEach(checkbox => {
                 checkbox.addEventListener('change', () => {
                     updateTotals();
@@ -217,7 +217,7 @@
                 });
             });
 
-            // Event untuk form checkout saat disubmit
+            // Event for form checkout saat disubmit
             checkoutForm.addEventListener('submit', (event) => {
                 // Cek apakah ada checkbox yang dicentang
                 const isAnyItemChecked = Array.from(itemCheckboxes).some(checkbox => checkbox.checked);
@@ -228,7 +228,7 @@
                 }
             });
 
-            // Event untuk mengupdate kuantitas menggunakan input manual
+            // Event for mengupdate kuantitas menggunakan input manual
             document.querySelectorAll('.num-product').forEach(input => {
                 input.addEventListener('change', (event) => {
                     const itemId = event.target.getAttribute('data-item-id');
@@ -239,7 +239,7 @@
                         newQuantity = 1;
                     }
 
-                    // Send data ke server untuk memperbarui kuantitas
+                    // Send data ke server for memperbarui kuantitas
                     fetch(`{{ route('user.cart.update', ':cartId') }}`.replace(':cartId',
                             itemId), {
                             method: 'PUT', // Pastikan menggunakan PUT
@@ -264,14 +264,14 @@
                 });
             });
 
-            // Event untuk mengubah kuantitas dengan tombol plus/minus
+            // Event for mengubah kuantitas with tombol plus/minus
             document.querySelectorAll('.btn-num-product-up, .btn-num-product-down').forEach(button => {
                 button.addEventListener('click', (event) => {
                     const quantityInput = event.target.closest('.cart-item-quantity').querySelector(
                         '.num-product');
                     let currentQuantity = parseInt(quantityInput.value, 10);
 
-                    // Tentukan perubahan kuantitas (+1 atau -1)
+                    // Tentukan perubahan kuantitas (+1 or -1)
                     if (event.target.closest('.btn-num-product-up')) {
                         currentQuantity += 0; // Add 1
                     } else if (event.target.closest('.btn-num-product-down')) {
@@ -291,7 +291,7 @@
                     // Update nilai input kuantitas
                     quantityInput.value = currentQuantity;
 
-                    // Send data ke server untuk memperbarui kuantitas
+                    // Send data ke server for memperbarui kuantitas
                     const itemId = quantityInput.getAttribute('data-item-id');
                     fetch(`{{ route('user.cart.update', ':cartId') }}`.replace(':cartId',
                             itemId), {
@@ -317,14 +317,14 @@
                 });
             });
 
-            // Event untuk menghapus item yang dipilih
+            // Event for menghapus item yang dipilih
             removeSelectedButton.addEventListener('click', () => {
                 const selectedIds = Array.from(itemCheckboxes)
                     .filter(checkbox => checkbox.checked)
                     .map(checkbox => checkbox.value);
 
                 if (selectedIds.length === 0) {
-                    Swal.fire({ icon: 'info', title: 'Select item', text: 'No item yang dipilih untuk dihapus.', confirmButtonColor: '#111827' });
+                    Swal.fire({ icon: 'info', title: 'Select item', text: 'No item yang dipilih for dihapus.', confirmButtonColor: '#111827' });
                     return;
                 }
 

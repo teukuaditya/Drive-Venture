@@ -1,4 +1,4 @@
-{{-- Partial: skeleton / shimmer loader untuk grid produk.
+{{-- Partial: skeleton / shimmer loader for grid produk.
      Dipakai selama request AJAX (filter kategori, search, pagination) berlangsung.
      Strukturnya meniru kartu produk agar tidak terjadi layout shift. --}}
 @for ($i = 0; $i < 8; $i++)

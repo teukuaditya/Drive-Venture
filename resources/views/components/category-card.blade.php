@@ -1,7 +1,7 @@
 {{--
     x-category-card — kartu kategori.
     Kelas block1/block1-txt/block1-name/block1-txt-child2/block1-link dipertahankan
-    agar kompatibel dengan CSS lama, dengan override khusus halaman kategori.
+    agar kompatibel with CSS lama, with override khusus halaman kategori.
 --}}
 @props(['category', 'position' => 0, 'showCount' => true])
 

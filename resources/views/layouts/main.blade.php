@@ -193,7 +193,7 @@
             var id = formId || 'logout-form';
             var form = document.getElementById(id);
             if (!form) return;
-            // tutup dropdown/profile menu yang masih terbuka agar tidak menumpuk dengan modal
+            // tutup dropdown/profile menu yang masih terbuka agar tidak menumpuk with modal
             document.querySelectorAll('.tu-dd .dropdown-menu.show, .dropdown-menu.show').forEach(function (el) {
                 el.classList.remove('show');
             });

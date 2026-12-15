@@ -8,7 +8,7 @@
         <span class="drvn-cw__badge" id="drvnCwBadge" style="display:none;">0</span>
     </button>
 
-    <div class="drvn-cw__panel" id="drvnCwPanel" role="dialog" aria-label="Chat dengan penjual" aria-modal="false" aria-hidden="true">
+    <div class="drvn-cw__panel" id="drvnCwPanel" role="dialog" aria-label="Chat with penjual" aria-modal="false" aria-hidden="true">
         <div class="drvn-cw__header">
             <div class="drvn-cw__header-info">
                 <div class="drvn-cw__avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
@@ -63,7 +63,7 @@
             @else
                 <div class="drvn-cw__guest">
                     <div class="drvn-cw__empty-icon">🔒</div>
-                    <div class="drvn-cw__empty-title">Login untuk mulai chat</div>
+                    <div class="drvn-cw__empty-title">Login for mulai chat</div>
                     <div class="drvn-cw__empty-text">Sign in to your account agar bisa mengirim pesan ke admin DRVN.STORE.</div>
                     <a href="{{ route('login') }}" class="drvn-cw__login-btn">Login</a>
                 </div>

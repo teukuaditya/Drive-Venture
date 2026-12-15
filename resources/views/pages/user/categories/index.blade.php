@@ -131,7 +131,7 @@
 .cat-page {
     background: #fff;
     overflow-x: hidden;          /* cegah scroll horizontal dari marquee */
-    padding-top: 23px;           /* sejajar dengan halaman produk */
+    padding-top: 23px;           /* sejajar with halaman produk */
 }
 
 /* Container max-w-7xl (80rem) sesuai spesifikasi */

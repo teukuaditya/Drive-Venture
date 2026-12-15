@@ -82,8 +82,8 @@
                         <div><strong>Pembeli:</strong> <span id="replyCustomer"></span></div>
                     </div>
                     <label class="font-weight-600" style="font-size:.82rem;">Balasan Admin</label>
-                    <textarea name="admin_reply" id="replyText" class="form-control" rows="4" maxlength="1000" placeholder="Tulis balasan untuk ulasan ini..."></textarea>
-                    <div style="font-size:.72rem;color:#94a3b8;margin-top:4px;">Kosongkan dan simpan untuk menghapus balasan.</div>
+                    <textarea name="admin_reply" id="replyText" class="form-control" rows="4" maxlength="1000" placeholder="Tulis balasan for ulasan ini..."></textarea>
+                    <div style="font-size:.72rem;color:#94a3b8;margin-top:4px;">Kosongkan dan simpan for menghapus balasan.</div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-dismiss="modal">{{ __("ui.cancel") }}</button>

@@ -10,7 +10,7 @@
                     <span>{{ strtoupper($company['name'] ?? 'DRVN') }} STORE</span>
                 </div>
                 <p class="site-footer__desc">
-                    {{ $company['footer_text'] ?? 'Pakaian esensial yang bertahan. Produksi lokal, bahan pilihan, harga jujur — semuanya untuk lemari harian Anda.' }}
+                    {{ $company['footer_text'] ?? 'Pakaian esensial yang bertahan. Produksi lokal, bahan pilihan, harga jujur — semuanya for lemari harian Anda.' }}
                 </p>
                 <div class="site-footer__social">
                     @if (!empty($company["email"]))

@@ -67,7 +67,7 @@
                     <p style="margin:0 0 12px;font-size:13px;color:#6B7280;">Order: <strong id="refundModalOrder" style="color:#111827;"></strong></p>
                     <label for="refundReasonInput" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:8px;">Alasan refund/retur</label>
                     <textarea id="refundReasonInput" name="reason" rows="4" required maxlength="1000" class="form-control" placeholder="Contoh: barang rusak, tidak sesuai deskripsi, dll." style="width:100%;border:1px solid #D1D5DB;border-radius:10px;padding:12px;font-size:14px;resize:vertical;"></textarea>
-                    <div style="margin-top:8px;font-size:12px;color:#6B7280;">Jelaskan alasan Anda dengan jelas agar admin dapat memproses permintaan.</div>
+                    <div style="margin-top:8px;font-size:12px;color:#6B7280;">Jelaskan alasan Anda with jelas agar admin dapat memproses permintaan.</div>
                 </div>
                 <div style="padding:14px 20px;border-top:1px solid #EEF2F7;display:flex;justify-content:flex-end;gap:10px;background:#FCFDFF;">
                     <button type="button" id="refundModalCancel" class="account-btn" style="padding:10px 16px;font-size:13px;">{{ __("ui.cancel") }}</button>
@@ -85,15 +85,15 @@
     data-client-key="{{ config('midtrans.client_key') }}"></script>
 <script>
 $(document).ready(function() {
-    // Handler untuk tombol Continue Payment
+    // Handler for tombol Continue Payment
     $(document).on('click', '.continue-payment', function() {
         var orderId = $(this).data('order-id');  // Ambil order_id dari tombol yang diklik
 
-        // Ambil snap_token dari server untuk melanjutkan pembayaran
+        // Ambil snap_token dari server for melanjutkan pembayaran
         $.ajax({
-            url: '/user/orders/snap-token', // Endpoint untuk mendapatkan Snap Token
+            url: '/user/orders/snap-token', // Endpoint for mendapatkan Snap Token
             type: 'GET',
-            data: { order_id: orderId }, // Sendkan order_id untuk mengambil snap_token
+            data: { order_id: orderId }, // Sendkan order_id for mengambil snap_token
             success: function(response) {
                 if (response.snap_token) {
                     console.log('Snap Token retrieved:', response.snap_token);

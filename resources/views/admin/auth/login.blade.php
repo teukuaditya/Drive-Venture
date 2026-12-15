@@ -311,7 +311,7 @@
                 <div class="admin-login__row">
                     <label class="admin-login__remember" for="remember">
                         <input type="checkbox" id="remember" name="remember" {{ old('remember') ? 'checked' : '' }}>
-                        <span>Ingat saya</span>
+                        <span>Remember me</span>
                     </label>
                 </div>
 

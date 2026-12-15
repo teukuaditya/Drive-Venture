@@ -108,7 +108,7 @@
                             </div>
                         </div>
 
-                        <!-- Dropdown untuk memilih layanan pengiriman berdasarkan kurir -->
+                        <!-- Dropdown to select shipping service by courier -->
                         <div class="size-204 respon6-next mt-3">
                             <label for="shipping-service" class="stext-102 cl2">Shipping Service</label>
                             <div class="rs1-select2 bor8 bg0">
@@ -123,7 +123,7 @@
                     </div>
                 </div>
 
-                <!-- Kolom Kanan: Your Order dan Order Summary -->
+                <!-- Right Column: Your Order and Order Summary -->
                 <div class="col-lg-5">
                     <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm">
                         <h4 class="mtext-109 cl2 p-b-30">Your Order</h4>
@@ -241,7 +241,7 @@
     </div>
 
     {{-- ============================================================
-         MODAL EDIT ADDRESS (hanya bila sudah ada alamat)
+         MODAL EDIT ADDRESS (only if address exists)
          ============================================================ --}}
     @if (auth()->user()->address)
         <div class="modal fade" id="editAddressModal" tabindex="-1" role="dialog" aria-labelledby="editAddressModalLabel" aria-hidden="true">
@@ -304,12 +304,12 @@
 @endpush
 
 @push('scripts')
-    {{-- jQuery UI untuk autocomplete destinasi alamat --}}
+    {{-- jQuery UI for destination autocomplete --}}
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
-    {{-- Midtrans Snap SDK — hanya di halaman yang memanggil snap.pay --}}
+    {{-- Midtrans Snap SDK — only on pages that call snap.pay --}}
     <script src="{{ config('midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
         data-client-key="{{ config('midtrans.client_key') }}"></script>
-    {{-- select2: lib + init ( dipindahrakan dari layout agar tak dibeload semua page ) --}}
+    {{-- select2: lib + init (moved from layout so it is not loaded on every page) --}}
     <script src="{{ asset('vendor/select2/select2.min.js') }}"></script>
     <script>
         $(".js-select2").each(function() {
@@ -322,7 +322,7 @@
     <script>
         // Menghitung total berat produk dalam keranjang
         $(document).ready(function() {
-            // PENTING: pindahkan modal ke <body> agar lolos dari stacking context
+            // IMPORTANT: move modal to <body> to escape stacking context
             // ancestor (navbar glass / animasi <main> punya transform & backdrop-filter).
             // Tanpa ini, backdrop tampil tapi modal tersembunyi di baliknya → layar gelap.
             $('#addAddressModal, #editAddressModal').appendTo('body');
@@ -331,7 +331,7 @@
             });
 
             const origin = {{ (int) config('rajaongkir.origin', 17549) }}; // ID kota asal toko (config/rajaongkir.php)
-            const userCityId = $('#destination_id').val(); // ID Kota pengguna
+            const userCityId = $('#destination_id').val(); // User city ID
             let totalWeight = 0;
 
             @foreach ($cartItems as $item)
@@ -400,8 +400,8 @@
                 }
             });
 
-            // Jika user mengetik ulang destinasi (bukan memilih dari autocomplete),
-            // kosongkan ID lama supaya tidak memakai ID yang tidak cocok dengan nama baru.
+            // If user retypes destination (instead of selecting autocomplete),
+            // clear old ID so it does not use an ID that mismatches the new name.
             $('#new-destination-name').on('input', function() {
                 $('#new-destination-id').val('');
             });
@@ -420,7 +420,7 @@
                 const destinationId = $('#new-destination-id').val();
 
                 if (name && phone && address && destinationName && !destinationId) {
-                    window.tuToast('Destinasi belum valid', 'Select destinasi dari dropdown autocomplete agar ongkir bisa dihitung.', 'warning');
+                    window.tuToast('Invalid destination', 'Select a destination from the autocomplete dropdown so shipping cost can be calculated.', 'warning');
                     return;
                 }
 
@@ -447,14 +447,14 @@
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            window.tuToast('Terjadi kesalahan', 'Please coba lagi.', 'error');
+                            window.tuToast('Something went wrong', 'Please coba lagi.', 'error');
                         },
                         complete: function() {
                             $('#save-address-btn').html('Save Address').attr('disabled', false);
                         }
                     });
                 } else {
-                    window.tuToast('Lengkapi data', 'Please isi semua field yang diperlukan.', 'warning');
+                    window.tuToast('Incomplete data', 'Please fill in all required fields.', 'warning');
                 }
             });
 
@@ -468,7 +468,7 @@
                 const destinationId = $('#edit-destination-id').val();
 
                 if (name && phone && address && destinationName && !destinationId) {
-                    window.tuToast('Destinasi belum valid', 'Select destinasi dari dropdown autocomplete agar ongkir bisa dihitung.', 'warning');
+                    window.tuToast('Invalid destination', 'Select a destination from the autocomplete dropdown so shipping cost can be calculated.', 'warning');
                     return;
                 }
 
@@ -495,7 +495,7 @@
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            window.tuToast('Terjadi kesalahan', 'Please coba lagi.', 'error');
+                            window.tuToast('Something went wrong', 'Please coba lagi.', 'error');
                         },
                         complete: function() {
                             $('#save-edit-address-btn').html('Save Changes').attr('disabled',
@@ -503,17 +503,17 @@
                         }
                     });
                 } else {
-                    window.tuToast('Lengkapi data', 'Please isi semua field yang diperlukan.', 'warning');
+                    window.tuToast('Incomplete data', 'Please fill in all required fields.', 'warning');
                 }
             });
-            // Fungsi untuk mereset status tombol dan indikator loading
+            // Function to reset button status and loading indicator
             function resetButtonState() {
                 $('#save-address-btn').html('Save Address')
                     .removeClass('saving') // Menghapus kelas 'saving'
                     .prop('disabled', false); // Mengaktifkan tombol kembali
             }
 
-            // Event listener untuk memilih kurir
+            // Event listener for courier selection
             $('#courier').on('change', function() {
                 const courier = $(this).val();
                 // Baca ulang destinasi saat kurir dipilih (bukan hanya saat load)
@@ -524,7 +524,7 @@
                 }
 
                 if (!destinationId) {
-                    window.tuToast('Destinasi belum valid', 'Klik Edit Address lalu pilih destinasi dari dropdown autocomplete.', 'warning');
+                    window.tuToast('Invalid destination', 'Click Edit Address then select a destination from the autocomplete dropdown.', 'warning');
                     return;
                 }
 
@@ -565,7 +565,7 @@
 
                         // PENTING: .trigger('change') supaya select2 me-render ulang
                         // opsi baru & status enabled. Tanpa ini dropdown terlihat
-                        // masih disabled/kosong walau <select> asli sudah terisi.
+                        // still disabled/empty even though the original <select> is filled.
                         $('#shipping-service').html(servicesOptions)
                             .prop('disabled', false).trigger('change');
                         $('#shipping-loading').removeClass('is-visible');
@@ -585,7 +585,7 @@
                 $('#save-edit-address-btn').html('Save Changes').attr('disabled', false);
             }
 
-            // Delete alamat yang tersimpan
+            // Delete saved address
             $('#delete-address-btn').on('click', function(e) {
                 e.preventDefault();
                 window.swalConfirm({
@@ -600,7 +600,7 @@
                         data: { _token: '{{ csrf_token() }}' },
                         success: function(response) {
                             if (response.success) { location.reload(); }
-                            else { Swal.fire({ icon: 'error', title: 'Failed', text: 'Terjadi kesalahan saat menghapus alamat.', confirmButtonColor: '#111827' }); }
+                            else { Swal.fire({ icon: 'error', title: 'Failed', text: 'Something went wrong saat menghapus alamat.', confirmButtonColor: '#111827' }); }
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
@@ -688,12 +688,12 @@
             updateTotal();
         });
         $(document).ready(function() {
-            // Cek jika user sudah menambahkan alamat
+            // Check if user already added an address
             if (!{{ auth()->user()->address ? 'true' : 'false' }}) {
                 $('#courier').prop('disabled', true); // Disable select if address is not added
             }
-            // Misalnya, jika alamat sudah ditambahkan, enable select
-            // Ini bisa terjadi setelah proses AJAX atau halaman di-refresh
+            // For example, if address is already added, enable select
+            // This can happen after AJAX or page refresh
             $('#add-address-btn').on('click', function() {
                 // Jika user menambahkan alamat, enable select courier
                 $('#courier').prop('disabled', false);
@@ -705,14 +705,14 @@
             const orderPrefix = @json(\App\Models\Setting::getValue('order_id_prefix', 'DRV'));
             const orderId = (orderPrefix || 'DRV') + '-' + Math.random().toString(36).substr(2, 9).toUpperCase();
             const grossAmount = parseInt("{{ $cartTotal }}".replace(/\./g, '').replace(',',
-                '.')); // Total dari keranjang
+                '.')); // Cart total
             const customerDetails = {
                 first_name: "{{ auth()->user()->name }}",
                 email: "{{ auth()->user()->email }}",
                 phone: "{{ auth()->user()->phone }}"
             };
 
-            // Menyusun array items dari produk
+            // Build items array from products
             let items = [];
             @foreach ($cartItems as $item)
                 items.push({
@@ -751,10 +751,10 @@
             // Menambahkan biaya pengiriman ke total gross_amount
             const totalAmount = grossAmount + shippingCost; // Menambahkan biaya pengiriman
 
-            // Data request untuk token Snap
+            // Request data for Snap token
             const requestData = {
                 order_id: orderId,
-                gross_amount: totalAmount, // Total yang sudah termasuk biaya pengiriman
+                gross_amount: totalAmount, // Total including shipping cost
                 customer_details: customerDetails,
                 shipping_cost: shippingCost, // Sendkan biaya pengiriman ke backend
                 courier: courier, // Sendkan kurir
@@ -767,7 +767,7 @@
 
             console.log('Request data:', requestData);
 
-            // Panggil endpoint web auth untuk mendapatkan Snap Token
+            // Call auth web endpoint to get Snap Token
             $.ajax({
                 url: '{{ route("user.checkout.snap-token") }}',
                 type: 'POST',
@@ -784,11 +784,11 @@
 
                                 // Sendkan data status pembayaran ke backend
                                 $.ajax({
-                                    url: '/user/checkout/createTransaction', // Ganti dengan endpoint createTransaction
+                                    url: '/user/checkout/createTransaction', // Create transaction endpoint
                                     type: 'POST',
                                     data: {
                                         order_id: result
-                                            .order_id, // ID order dari hasil transaksi
+                                            .order_id, // Order ID from transaction result
                                         payment_type: result
                                             .payment_type, // Jenis pembayaran (credit_card, ewallet, dll)
                                         transaction_status: result
@@ -806,7 +806,7 @@
                                         snap_token: response.token,
                                         coupon_code: (window.checkoutState && window.checkoutState.coupon) ? window.checkoutState.coupon : '',
                                         items: items,
-                                        _token: '{{ csrf_token() }}' // CSRF token untuk keamanan
+                                        _token: '{{ csrf_token() }}' // CSRF token for security
                                     },
                                     success: function(response) {
                                         // Sync status terverifikasi ke Midtrans agar tidak tetap pending di local dev
@@ -833,13 +833,13 @@
                                 console.log('Payment pending:', result);
                                 window.tuToast('Payment tertunda', 'Please selesaikan pembayaran Anda.', 'warning');
 
-                                // Sendkan data status pembayaran ke backend saat pembayaran dipilih, meskipun belum selesai
+                                // Send payment status to backend when payment is selected, even if not completed
                                 $.ajax({
-                                    url: '/user/checkout/createTransaction', // Ganti dengan endpoint createTransaction
+                                    url: '/user/checkout/createTransaction', // Create transaction endpoint
                                     type: 'POST',
                                     data: {
                                         order_id: result
-                                            .order_id, // ID order dari hasil transaksi
+                                            .order_id, // Order ID from transaction result
                                         payment_type: result
                                             .payment_type, // Jenis pembayaran (credit_card, ewallet, dll)
                                         transaction_id: result
@@ -855,7 +855,7 @@
                                         snap_token: response.token,
                                         coupon_code: (window.checkoutState && window.checkoutState.coupon) ? window.checkoutState.coupon : '',
                                         items: items,
-                                        _token: '{{ csrf_token() }}' // CSRF token untuk keamanan
+                                        _token: '{{ csrf_token() }}' // CSRF token for security
                                     },
                                     success: function(response) {
                                         console.log(
@@ -892,7 +892,7 @@
                         ? xhr.responseJSON.error
                         : 'Failed to connect to the server. Please try again.';
                     checkoutBtn.removeClass('checkout-btn-loading').prop('disabled', false).html(checkoutBtnHtml);
-                    window.tuToast('Perhatian', msg || 'Terjadi kesalahan.', 'warning');
+                    window.tuToast('Perhatian', msg || 'Something went wrong.', 'warning');
                 }
             });
         });

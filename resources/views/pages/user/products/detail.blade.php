@@ -1,4 +1,4 @@
-@extends('layouts.main') <!-- Sesuaikan dengan layout Anda -->
+@extends('layouts.main') <!-- Sesuaikan with layout Anda -->
 
 @section('content')
     <!-- breadcrumb -->
@@ -111,7 +111,7 @@
                                             @if($hasSizes)
                                                 Select a size to see stock
                                             @elseif((int)$product->stock <= 0)
-                                                Habis
+                                                Out of stock
                                             @else
                                                 {{ $product->stock }} tersedia
                                             @endif
@@ -204,11 +204,11 @@
                         <div class="col-md-8 col-lg-9">
                             <h5 class="mtext-101 cl2 p-b-15">Reviews Pembeli</h5>
 
-                            {{-- Filter ulasan --}}
+                            {{-- Filter reviews --}}
                             <div class="pdp-rfilters flex-w p-b-20" id="reviewFilters">
                                 <button type="button" class="pdp-rfilter is-active" data-filter="all">All <span class="pdp-rfilter__count">({{ $reviewCounts['all'] ?? 0 }})</span></button>
                                 @for ($s = 5; $s >= 1; $s--)
-                                    <button type="button" class="pdp-rfilter" data-filter="star-{{ $s }}">{{ $s }} Bintang <span class="pdp-rfilter__count">({{ $reviewCounts[(string)$s] ?? 0 }})</span></button>
+                                    <button type="button" class="pdp-rfilter" data-filter="star-{{ $s }}">{{ $s }} Stars <span class="pdp-rfilter__count">({{ $reviewCounts[(string)$s] ?? 0 }})</span></button>
                                 @endfor
                                 <button type="button" class="pdp-rfilter" data-filter="with_comment">Dengan Komentar <span class="pdp-rfilter__count">({{ $reviewCounts['with_comment'] ?? 0 }})</span></button>
                                 <button type="button" class="pdp-rfilter" data-filter="with_media">Dengan Media <span class="pdp-rfilter__count">({{ $reviewCounts['with_media'] ?? 0 }})</span></button>
@@ -239,7 +239,7 @@
                                         <div class="pdp-review-media flex-w p-t-10">
                                             @foreach ($rvImages as $img)
                                                 <a href="{{ asset('storage/reviews/' . $img) }}" class="pdp-review-media__item js-review-preview" data-src="{{ asset('storage/reviews/' . $img) }}">
-                                                    <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto ulasan" loading="lazy">
+                                                    <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto reviews" loading="lazy">
                                                 </a>
                                             @endforeach
                                         </div>
@@ -271,7 +271,7 @@
                                                         <button type="submit" class="flex-c-m stext-101 cl0 bg1 bor1 hov-btn1 p-lr-15" style="height:36px;border-radius:8px;font-size:12px;">Save Balasan</button>
                                                         <button type="button" class="flex-c-m stext-101 cl2 bg0 bor1 p-lr-15 js-admin-reply-cancel" data-target="adminReplyForm-{{ $rv->id }}" style="height:36px;border-radius:8px;font-size:12px;border:1px solid #d1d5db;background:#fff;color:#374151;">{{ __("ui.cancel") }}</button>
                                                     </div>
-                                                    <div class="stext-107 cl6" style="font-size:11px;margin-top:6px;">Kosongkan dan simpan untuk menghapus balasan.</div>
+                                                    <div class="stext-107 cl6" style="font-size:11px;margin-top:6px;">Kosongkan dan simpan for menghapus balasan.</div>
                                                 </form>
                                             </div>
                                         </div>
@@ -294,7 +294,7 @@
                                 <div class="text-center" style="padding:28px 12px;color:#6B7280;" id="reviewEmptyDefault">
                                     <div style="font-size:36px;color:#D1D5DB;margin-bottom:10px;"><i class="far fa-star"></i></div>
                                     <p style="font-size:15px;font-weight:600;color:#374151;margin:0 0 4px;">{{ __('ui.no_reviews') }}</p>
-                                    <p style="font-size:13px;margin:0;">Jadilah yang pertama memberi ulasan untuk produk ini.</p>
+                                    <p style="font-size:13px;margin:0;">Jadilah yang pertama memberi reviews for produk ini.</p>
                                 </div>
                             @endforelse
                             </div>
@@ -306,7 +306,7 @@
                             <div id="reviewFilterEmpty" style="display:none;text-align:center;padding:24px 12px;color:#6B7280;">
                                 <div style="font-size:32px;color:#D1D5DB;margin-bottom:8px;"><i class="far fa-comment-dots"></i></div>
                                 <p style="font-size:14px;font-weight:600;color:#374151;margin:0 0 4px;">{{ __('ui.no_reviews_filter') }}</p>
-                                <p style="font-size:13px;margin:0;">Coba ubah filter ulasan.</p>
+                                <p style="font-size:13px;margin:0;">Coba ubah filter reviews.</p>
                             </div>
 
                             {{-- Form review (auth) --}}
@@ -351,7 +351,7 @@
                                                                     <div class="pdp-review-media flex-w" id="existingReviewImages">
                                                                         @foreach ($myReview->images as $img)
                                                                             <div class="pdp-review-media__item pdp-review-media__item--editable">
-                                                                                <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto ulasan">
+                                                                                <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto reviews">
                                                                                 <label class="pdp-review-media__remove" title="Remove foto">
                                                                                     <input type="checkbox" name="remove_images[]" value="{{ $img }}">
                                                                                     <span>&times;</span>
@@ -359,7 +359,7 @@
                                                                             </div>
                                                                         @endforeach
                                                                     </div>
-                                                                    <div class="stext-107 cl6" style="font-size:12px;margin-top:4px;">Centang &times; untuk menghapus foto.</div>
+                                                                    <div class="stext-107 cl6" style="font-size:12px;margin-top:4px;">Centang &times; for menghapus foto.</div>
                                                                 </div>
                                                             @endif
 
@@ -437,12 +437,12 @@
                             @elseif (auth()->check())
                                 <div class="bor8 p-all-15 mt-3 stext-107 cl6" style="background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;">
                                     <i class="fa fa-shopping-bag" style="margin-right:6px;"></i>
-                                    Anda hanya dapat memberi ulasan setelah membeli produk ini.
+                                    Anda hanya dapat memberi reviews setelah membeli produk ini.
                                 </div>
                             @else
                                 <div class="bor8 bg-light p-all-15 mt-3 stext-107 cl6">
                                     <a href="{{ route('login') }}" class="stext-107 cl2">{{ __("ui.sign_in") }}</a>
-                                    untuk menulis review.
+                                    for menulis review.
                                 </div>
                             @endif
                         </div>
@@ -546,7 +546,7 @@
         <div class="modal-content" style="background:transparent;border:0;box-shadow:none;">
             <div class="modal-body p-0 text-center position-relative">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Tutup" style="position:absolute;top:-12px;right:-8px;z-index:2;width:38px;height:38px;border-radius:50%;background:#fff;opacity:1;font-size:28px;line-height:34px;box-shadow:0 4px 16px rgba(0,0,0,.2);"><span aria-hidden="true">&times;</span></button>
-                <img id="reviewImagePreviewModalImg" src="" alt="Preview ulasan" style="max-width:100%;max-height:80vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);background:#111;">
+                <img id="reviewImagePreviewModalImg" src="" alt="Preview reviews" style="max-width:100%;max-height:80vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);background:#111;">
             </div>
         </div>
     </div>
@@ -867,7 +867,7 @@
                 if(sizeInput) sizeInput.value = sz;
                 selectedStock = st;
                 if(sizeError) sizeError.style.display = 'none';
-                setStockDisplay(st, st > 0 ? (st + ' tersedia untuk ukuran ' + sz) : ('Stock ukuran ' + sz + ' habis'));
+                setStockDisplay(st, st > 0 ? (st + ' tersedia for ukuran ' + sz) : ('Stock ukuran ' + sz + ' habis'));
                 syncQtyMax();
                 // update chat link
                 var chat = document.querySelector('.pdp-ask-btn');

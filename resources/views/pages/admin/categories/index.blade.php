@@ -9,7 +9,7 @@
             <div>
                 <div class="adm-page-header__eyebrow"><i class="fas fa-tags"></i> {{ __('ui.eyebrow_catalog') }}</div>
                 <h1 class="adm-page-header__title">{{ __("ui.categories") }}</h1>
-                <p class="adm-page-header__sub">Atur kategori produk agar katalog tetap rapi dan mudah dijelajahi.</p>
+                <p class="adm-page-header__sub">Organize product categories to keep the catalog tidy and easy to browse.</p>
             </div>
             <div class="adm-page-header__actions">
                 <button type="button" class="adm-btn adm-btn-primary" data-toggle="modal" data-target="#categoryModal">
@@ -110,7 +110,7 @@
         </div>
     </div>
 
-    <!-- Modal untuk Create dan Edit Category -->
+    <!-- Modal for Create dan Edit Category -->
     <div class="modal fade" id="categoryModal" tabindex="-1" role="dialog" aria-labelledby="categoryModalLabel"
         aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 560px;">
@@ -124,7 +124,7 @@
                     <div class="modal-header" style="padding: 24px 28px 18px; border-bottom: 1px solid #EEF2F7; background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
                         <div>
                             <h5 class="modal-title" id="categoryModalLabel" style="font-size: 1.35rem; font-weight: 700; color: #0F172A; margin: 0;">{{ __('ui.add') }} {{ __('ui.category') }}</h5>
-                            <p style="margin:6px 0 0; color:#64748B; font-size:13px;">Atur nama dan gambar kategori dengan tampilan yang rapi.</p>
+                            <p style="margin:6px 0 0; color:#64748B; font-size:13px;">Atur nama dan gambar kategori with tampilan yang rapi.</p>
                         </div>
                         <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="opacity:.6; font-size: 28px; line-height: 1; padding: 0; margin: -4px 0 0;">
                             <span aria-hidden="true">&times;</span>
@@ -135,7 +135,7 @@
                         <div class="form-group" style="margin-bottom: 20px;">
                             <label for="category_name" style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 8px;">{{ __("ui.category_name") }}</label>
                             <input type="text" class="form-control" name="category_name" id="category_name" required
-                                placeholder="Contoh: Sneakers"
+                                placeholder="Example: Sneakers"
                                 style="height: 46px; border-radius: 12px; border: 1px solid #DDE5F0; padding: 10px 14px; box-shadow: none;">
                         </div>
 
@@ -185,7 +185,7 @@
 
             var modal = $(this);
             modal.find('.modal-title').text(id ? @json(__('ui.edit') . ' ' . __('ui.category')) : @json(__('ui.add') . ' ' . __('ui.category')));
-            modal.find('#category_id').val(id); // Set ID untuk Edit
+            modal.find('#category_id').val(id); // Set ID for Edit
             modal.find('#category_name').val(name);
             modal.find('#size_type').val(sizeType);
 
@@ -201,12 +201,12 @@
                 modal.find('#image-preview').html('');
             }
 
-            // Change form action untuk Edit atau Add
+            // Change form action for Edit or Add
             if (id) {
-                modal.find('form').attr('action', '/admin/categories/' + id); // URL untuk update
-                modal.find('form').append('@method('PUT')'); // Method spoofing untuk PUT (Edit)
+                modal.find('form').attr('action', '/admin/categories/' + id); // URL for update
+                modal.find('form').append('@method('PUT')'); // Method spoofing for PUT (Edit)
             } else {
-                modal.find('form').attr('action', '{{ route('admin.categories.store') }}'); // URL untuk store
+                modal.find('form').attr('action', '{{ route('admin.categories.store') }}'); // URL for store
                 modal.find('form').find('input[name="_method"]').remove(); // Delete method spoofing jika tambah
             }
         });

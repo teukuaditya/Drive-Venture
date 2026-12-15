@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Password Baru | DRVN')
+@section('title', 'New Password | DRVN')
 @section('hide-header', true)
 @section('hide-footer', true)
 @section('body-class', 'auth-page')
@@ -18,7 +18,7 @@
 
             <div class="app-auth__pitch">
                 <h1>Password <span>baru</span></h1>
-                <p>Tentukan password baru untuk akun Anda. Gunakan kombinasi yang kuat dan mudah Anda ingat.</p>
+                <p>Tentukan password baru for akun Anda. Gunakan kombinasi yang kuat dan mudah Anda ingat.</p>
 
                 <ul class="app-auth__points">
                     <li><i class="fa fa-check"></i> Minimal 8 karakter</li>
@@ -50,7 +50,7 @@
                 </div>
 
                 <div class="app-auth__field">
-                    <label for="password">Password Baru</label>
+                    <label for="password">New Password</label>
                     <input type="password" name="password" id="password" placeholder="Minimal 8 karakter"
                            required @error('password') class="is-invalid" @enderror>
                     @error('password')
@@ -59,7 +59,7 @@
                 </div>
 
                 <div class="app-auth__field">
-                    <label for="password-confirm">Ulangi Password Baru</label>
+                    <label for="password-confirm">Ulangi New Password</label>
                     <input type="password" name="password_confirmation" id="password-confirm" required>
                 </div>
 

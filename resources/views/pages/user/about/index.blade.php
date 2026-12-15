@@ -23,7 +23,7 @@
 
             <p class="about-eyebrow">{{ __("ui.about_us") }}</p>
             <h1 class="about-title">
-                Dirancang untuk jadi <span>esensial</span><br>
+                Dirancang for jadi <span>esensial</span><br>
                 di lemari Anda.
             </h1>
             <p class="about-lead">
@@ -97,10 +97,10 @@
                         <span>butuh kaos yang benar-benar awet</span>
                     </h2>
                     <p class="about-story__text">
-                        {{ $name }} lahir dari pengalaman banyak orang: mudah menemukan pakaian, sulit menemukan yang benar-benar berkualitas dengan harga masuk akal. Kami memulai dari kategori paling krusial — pakaian esensial — lalu membangun proses produksi di sekitarnya.
+                        {{ $name }} lahir dari pengalaman banyak orang: mudah menemukan pakaian, sulit menemukan yang benar-benar berkualitas with harga masuk akal. Kami memulai dari kategori paling krusial — pakaian esensial — lalu membangun proses produksi di sekitarnya.
                     </p>
                     <p class="about-story__text">
-                        Setiap item melewati tahap riset bahan, prototipe, produksi, dan quality control sebelum masuk ke etalase. Hasilnya: potongan minimalis dengan detail yang berfungsi nyata, bukan sekadar gaya.
+                        Setiap item melewati tahap riset bahan, prototipe, produksi, dan quality control sebelum masuk ke etalase. Hasilnya: potongan minimalis with detail yang berfungsi nyata, bukan sekadar gaya.
                     </p>
                     @if(!empty($company['about_text']))
                         <p class="about-story__text">{!! nl2br(e($company['about_text'])) !!}</p>
@@ -112,7 +112,7 @@
                                 <i class="fas fa-bullseye" aria-hidden="true"></i>
                                 <div>
                                     <h3>Misi</h3>
-                                    <p>Pakaian esensial berkualitas dengan harga terjangkau.</p>
+                                    <p>Pakaian esensial berkualitas with harga terjangkau.</p>
                                 </div>
                             </div>
                         </div>
@@ -145,7 +145,7 @@
                     <div class="about-card">
                         <div class="about-card__icon"><i class="fas fa-tshirt" aria-hidden="true"></i></div>
                         <h3>Bahan Berkualitas</h3>
-                        <p>Riset mendalam untuk memilih bahan yang nyaman dipakai
+                        <p>Riset mendalam for memilih bahan yang nyaman dipakai
                             sehari-hari dan tidak cepat berubah bentuk — kualitas yang bisa diandalkan.</p>
                     </div>
                 </div>
@@ -153,7 +153,7 @@
                     <div class="about-card">
                         <div class="about-card__icon"><i class="fas fa-award" aria-hidden="true"></i></div>
                         <h3>Productssi Lokal</h3>
-                        <p>Diproduksi secara lokal dengan pengawasan kualitas ketat pada
+                        <p>Diproduksi secara lokal with pengawasan kualitas ketat pada
                             tiap tahap — sekaligus tumbuh bersama lingkungan &amp; umpan kekomunitas.</p>
                     </div>
                 </div>
@@ -161,7 +161,7 @@
                     <div class="about-card">
                         <div class="about-card__icon"><i class="fas fa-tags" aria-hidden="true"></i></div>
                         <h3>Price Terjangkau</h3>
-                        <p>Transparent pricing untuk kualitas premium. Pakaian esensial
+                        <p>Transparent pricing for kualitas premium. Pakaian esensial
                             harusnya masuk akal — bukan mahal karena citra semata.</p>
                     </div>
                 </div>

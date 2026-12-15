@@ -288,7 +288,7 @@
                     @endif
                     @if($isMismatch)
                         <div class="alert alert-danger py-2 px-3 mt-2 mb-0" style="font-size:.78rem;">
-                            Peringatan: jumlah komponen ({{ $rp($computedTotal) }}) tidak sama dengan grand total ({{ $rp($grandTotal) }}). Selisih {{ $rp(abs($computedTotal - $grandTotal)) }}.
+                            Peringatan: jumlah komponen ({{ $rp($computedTotal) }}) tidak sama with grand total ({{ $rp($grandTotal) }}). Selisih {{ $rp(abs($computedTotal - $grandTotal)) }}.
                         </div>
                     @endif
                 </div>
@@ -339,7 +339,7 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="shipping_resi" style="font-size:.8rem;font-weight:700;">Nomor Resi (opsional)</label>
+                            <label for="shipping_resi" style="font-size:.8rem;font-weight:700;">Tracking Number (opsional)</label>
                             <input type="text" name="shipping_resi" id="shipping_resi" class="form-control adm-mono" maxlength="100" value="{{ old('shipping_resi', $transaction->shipping_resi) }}" placeholder="Enter nomor resi">
                         </div>
                         <button type="submit" class="adm-btn adm-btn-primary" id="shippingStatusSubmit"><i class="fas fa-save"></i> {{ __('ui.save') }}</button>
@@ -397,7 +397,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.admin && window.admin.confirm) {
             window.admin.confirm({
                 title: 'Perbarui Status Shipping',
-                text: 'Save perubahan status/resi untuk transaksi ini?',
+                text: 'Save perubahan status/resi for transaksi ini?',
                 icon: 'question',
                 confirmText: 'Ya, simpan',
                 cancelText: 'Cancel'

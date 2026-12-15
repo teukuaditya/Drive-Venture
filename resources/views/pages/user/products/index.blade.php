@@ -71,7 +71,7 @@
         <div id="searchInfoBar" class="p-b-20 {{ ($query ?? '') !== '' ? '' : 'd-none' }}">
             <div class="d-flex align-items-center justify-content-between p-3" style="background: #F8FAFC; border-radius: 14px; border: 1px solid #E5E7EB;">
                 <span class="stext-102 cl2 font-weight-bold" id="searchInfoText">
-                    Menampilkan hasil untuk: "<span style="color:#111827;" id="searchQueryLabel">{{ $query ?? '' }}</span>"
+                    Menampilkan hasil for: "<span style="color:#111827;" id="searchQueryLabel">{{ $query ?? '' }}</span>"
                 </span>
                 <button type="button" class="btn btn-sm text-muted font-weight-bold btn-reset-search" style="font-size: 0.8rem;">
                     Reset Filter &times;

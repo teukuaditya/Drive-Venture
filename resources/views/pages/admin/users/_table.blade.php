@@ -74,7 +74,7 @@
                         <div class="adm-empty">
                             <i class="fas fa-inbox"></i>
                             <strong>{{ __('ui.no_users_found') }}</strong>
-                            <p>Coba ubah filter atau kata kunci pencarian.</p>
+                            <p>Coba ubah filter or kata kunci pencarian.</p>
                         </div>
                     </td>
                 </tr>

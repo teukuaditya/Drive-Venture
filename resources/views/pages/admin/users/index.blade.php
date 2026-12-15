@@ -55,7 +55,7 @@
         </div>
     </div>
 
-    <!-- Modal untuk Create dan Edit User -->
+    <!-- Modal for Create dan Edit User -->
     <div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="userModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
             <div class="modal-content" style="border:0;border-radius:16px;overflow:hidden;box-shadow:0 16px 48px rgba(15,23,42,.16);">
@@ -153,25 +153,25 @@
 
             var modal = $(this);
             modal.find('.modal-title').text(id ? 'Edit User' : '{{ __('ui.add_user') }}');
-            modal.find('#user_id').val(id); // Set ID untuk Edit
+            modal.find('#user_id').val(id); // Set ID for Edit
             modal.find('#name').val(name);
             modal.find('#email').val(email);
             modal.find('#phone').val(phone);
             modal.find('#role').val(role);
 
-            // Tampilkan password field untuk edit
+            // Tampilkan password field for edit
             if (id) {
                 modal.find('#passwordField').show();
             } else {
-                modal.find('#passwordField').show(); // Selalu tampilkan untuk add user
+                modal.find('#passwordField').show(); // Selalu tampilkan for add user
             }
 
-            // Change form action untuk Edit atau Add
+            // Change form action for Edit or Add
             if (id) {
-                modal.find('form').attr('action', '/admin/users/' + id); // URL untuk update
-                modal.find('form').append('@method('PUT')'); // Method spoofing untuk PUT (Edit)
+                modal.find('form').attr('action', '/admin/users/' + id); // URL for update
+                modal.find('form').append('@method('PUT')'); // Method spoofing for PUT (Edit)
             } else {
-                modal.find('form').attr('action', '{{ route('admin.users.store') }}'); // URL untuk store
+                modal.find('form').attr('action', '{{ route('admin.users.store') }}'); // URL for store
                 modal.find('form').find('input[name="_method"]').remove(); // Delete method spoofing jika tambah
             }
         });

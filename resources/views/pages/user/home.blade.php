@@ -112,7 +112,7 @@
                                     <i class="zmdi {{ $isWished ? 'zmdi-favorite' : 'zmdi-favorite-outline' }}"></i>
                                 </button>
                             @else
-                                <a href="{{ route('login') }}" class="home-prod-action-btn" title="Login untuk Wishlist" aria-label="Login untuk menyimpan {{ $product->title }}">
+                                <a href="{{ route('login') }}" class="home-prod-action-btn" title="Login for Wishlist" aria-label="Login for menyimpan {{ $product->title }}">
                                     <i class="zmdi zmdi-favorite-outline"></i>
                                 </a>
                             @endauth
@@ -168,7 +168,7 @@
                     <div class="hpb-slide__content">
                         <span class="hpb-kicker">Limited Vibe</span>
                         <h2 class="hpb-title">STREET READY.<br>EVERY DAY.</h2>
-                        <p class="hpb-desc">Outfit simpel dengan impact kuat buat gerak harian lo.</p>
+                        <p class="hpb-desc">Outfit simpel with impact kuat buat gerak harian lo.</p>
                         <a href="{{ route('user.products.index') }}" class="hpb-btn">{{ __("ui.shop_now") }}</a>
                     </div>
                 </article>
@@ -188,7 +188,7 @@
                     <div class="hpb-slide__content">
                         <span class="hpb-kicker">Fresh Drop</span>
                         <h2 class="hpb-title">NEW LOOK.<br>SAME DRIVE.</h2>
-                        <p class="hpb-desc">Upgrade gaya lo dengan koleksi terbaru dari DRVN.</p>
+                        <p class="hpb-desc">Upgrade gaya lo with koleksi terbaru dari DRVN.</p>
                         <a href="{{ route('user.products.index') }}" class="hpb-btn">See Collection</a>
                     </div>
                 </article>
@@ -491,7 +491,7 @@
   .home-newarrivals-link i { font-size: 16px; transition: transform .2s ease; }
   .home-newarrivals-link:hover i { transform: translateX(3px); }
 
-  /* --- Category card: samakan dengan halaman kategori (x-category-card) --- */
+  /* --- Category card: samakan with halaman kategori (x-category-card) --- */
   .cat-meta {
     position: absolute;
     top: 14px;
@@ -897,8 +897,8 @@
 @push('scripts')
 <script>
     $(document).ready(function () {
-        // Toggle class scrolled pada navbar home untuk efek frosted glass
-        // (threshold 50px, sinkron dengan toggle global di navbar.blade.php)
+        // Toggle class scrolled pada navbar home for efek frosted glass
+        // (threshold 50px, sinkron with toggle global di navbar.blade.php)
         var $header = $('header.header-v4');
         function updateNavbar() {
             if ($(window).scrollTop() > 50) {
