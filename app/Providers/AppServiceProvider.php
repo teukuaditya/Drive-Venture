@@ -183,8 +183,8 @@ class AppServiceProvider extends ServiceProvider
                 );
                 view()->share('footerCategories', $footerCategories);
             }
-        } catch (\Throwable $e) {
-            // Skip view shares when DB is unavailable (e.g. during package:discover in CI).
+        } catch (\Illuminate\Database\QueryException|\PDOException $e) {
+            // Skip view-share warmup when DB is unavailable (e.g. package:discover/CI/deploy).
         }
 
         /*
