@@ -136,15 +136,6 @@
             <li class="{{ request()->routeIs('user.about.*') ? 'active-menu' : '' }}">
                 <a href="{{ route('user.about.index') }}">{{ __('ui.about') }}</a>
             </li>
-            <li>
-                <form action="{{ route('locale.switch') }}" method="POST" data-no-loading="1" class="m-0" style="padding: 10px 20px;">
-                    @csrf
-                    <input type="hidden" name="locale" value="{{ app()->getLocale() === 'id' ? 'en' : 'id' }}">
-                    <button type="submit" style="background:none;border:1px solid #e5e7eb;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer;">
-                        {{ app()->getLocale() === 'id' ? 'EN' : 'ID' }} · {{ __('ui.language') }}
-                    </button>
-                </form>
-            </li>
         </ul>
     </div>
 </header>

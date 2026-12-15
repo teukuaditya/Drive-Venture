@@ -184,7 +184,7 @@ class AuthFlowTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors(['email']);
-        $this->assertStringContainsString('Terlalu banyak percobaan login.', session('errors')->first('email'));
+        $this->assertStringContainsString('Too many login attempts.', session('errors')->first('email'));
         $this->assertGuest();
     }
 }

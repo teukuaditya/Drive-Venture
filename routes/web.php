@@ -35,13 +35,6 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/user', 302);
 Route::get('/up', fn () => response()->json(['status' => 'ok', 'time' => now()->toIso8601String()]))->name('health.up');
 
-Route::post('/locale', function (\Illuminate\Http\Request $request) {
-    $locale = $request->input('locale');
-    if (in_array($locale, ['id', 'en'], true)) {
-        session(['locale' => $locale]);
-    }
-    return redirect()->back();
-})->name('locale.switch');
 
 // Public product search (legacy route name kept for compatibility)
 Route::get('/products/search', [UserProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
