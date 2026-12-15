@@ -23,7 +23,7 @@ test.describe('Drive Venture - Detailed E2E Flow', () => {
     await expect(page.locator('body')).toBeVisible();
 
     await page.goto('/user/about');
-    await expect(page.locator('body')).toContainText(/Tentang Kami|Email|Alamat/i);
+    await expect(page.locator('body')).toContainText(/About Us|Email|Address/i);
 
     await page.goto('/login');
     await expect(page.locator('input[name="email"]')).toBeVisible();
@@ -154,7 +154,7 @@ test.describe('Drive Venture - Detailed E2E Flow', () => {
 
   test('12. About page shows contact and settings-driven info', async ({ page }) => {
     await page.goto('/user/about');
-    await expect(page.locator('body')).toContainText(/Tentang Kami|Email|Alamat/i);
+    await expect(page.locator('body')).toContainText(/About Us|Email|Address/i);
     await expect(page.locator('body')).toContainText(/DRVN|Drive Venture|driveventure|@/i);
   });
 });
