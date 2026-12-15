@@ -10,7 +10,7 @@
     <div class="app-auth__card" style="max-width:560px;grid-template-columns:1fr;">
         <div class="app-auth__form">
             <a href="{{ route('user.home') }}" class="app-auth__back" style="margin-bottom:18px;">
-                <i class="fa fa-arrow-left"></i> Kembali ke beranda
+                <i class="fa fa-arrow-left"></i> Back to home
             </a>
             <div class="app-auth__head">
                 <h2>Verifikasi email Anda</h2>
@@ -29,7 +29,7 @@
 
             <form method="POST" action="{{ route('verification.resend') }}">
                 @csrf
-                <button type="submit" class="app-auth__submit">Kirim Ulang Email Verifikasi</button>
+                <button type="submit" class="app-auth__submit">Resend Verification Email</button>
             </form>
         </div>
     </div>

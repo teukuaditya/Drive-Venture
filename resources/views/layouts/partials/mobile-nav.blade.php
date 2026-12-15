@@ -125,7 +125,7 @@
                                 @forelse($menuProducts->take(6) as $mp)
                                     <a href="{{ route('user.products.show', $mp->id) }}" class="mobile-mega__product">{{ $mp->title }}</a>
                                 @empty
-                                    <span class="mobile-mega__empty">{{ app()->getLocale()==='en' ? 'No products yet.' : 'Belum ada produk.' }}</span>
+                                    <span class="mobile-mega__empty">{{ app()->getLocale()==='en' ? 'No products yet.' : 'No products yet.' }}</span>
                                 @endforelse
                             </div>
                         </li>

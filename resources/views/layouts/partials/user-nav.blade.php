@@ -37,7 +37,7 @@
             <span class="account-sidebar__icon"><i class="fas fa-sign-out-alt"></i></span><span>{{ __("ui.logout") }}</span>
         </a>
         <a href="#" class="account-sidebar__link account-sidebar__link--danger" data-toggle="modal" data-target="#deleteAccountModal">
-            <span class="account-sidebar__icon"><i class="fas fa-user-times"></i></span><span>Hapus Akun Saya</span>
+            <span class="account-sidebar__icon"><i class="fas fa-user-times"></i></span><span>Delete My Account</span>
         </a>
     </div>
 
@@ -90,12 +90,12 @@
     }
 </style>
 
-<!-- Modal Konfirmasi Hapus Akun -->
+<!-- Modal Konfirmasi Delete Account -->
 <div class="modal fade" id="deleteAccountModal" tabindex="-1" role="dialog" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content" style="border-radius: 12px; overflow: hidden;">
             <div class="modal-header" style="border-bottom: 1px solid #eee;">
-                <h5 class="modal-title mtext-109 cl2" id="deleteAccountModalLabel" style="font-size: 18px;">Hapus Akun</h5>
+                <h5 class="modal-title mtext-109 cl2" id="deleteAccountModalLabel" style="font-size: 18px;">Delete Account</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -105,14 +105,14 @@
                 @method('DELETE')
                 <div class="modal-body" style="padding: 24px;">
                     <p class="stext-102 cl6" style="line-height: 1.7; margin-bottom: 16px;">
-                        Apakah Anda yakin ingin menghapus akun <strong>{{ auth()->user()->name }}</strong>?
-                        Semua data akun akan dihapus permanen dan Anda akan keluar dari sesi ini.
+                        Are you sure you want to delete account <strong>{{ auth()->user()->name }}</strong>?
+                        All account data will be permanently deleted and you will be signed out.
                     </p>
 
                     @if(empty(auth()->user()->google_id))
                         <div class="form-group mb-0">
                             <label class="stext-102 cl2" for="delete-account-password" style="font-weight: 600;">
-                                Masukkan password untuk konfirmasi
+                                Enter password to confirm
                             </label>
                             <input type="password"
                                    id="delete-account-password"
@@ -131,9 +131,9 @@
                     @endif
                 </div>
                 <div class="modal-footer" style="border-top: 1px solid #eee;">
-                    <button type="button" class="btn btn-light stext-102" data-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-light stext-102" data-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn stext-102" style="background: #e53935; color: #fff; font-weight: 600;">
-                        Ya, Hapus Akun Saya
+                        Ya, Delete My Account
                     </button>
                 </div>
             </form>

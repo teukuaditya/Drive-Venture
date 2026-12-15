@@ -101,12 +101,12 @@
                     @else
                         <div class="p-4 text-center text-muted font-jakarta" style="font-size: 0.82rem;">
                             <iconify-icon icon="lucide:bell-off" width="28" height="28" class="text-slate-400 mb-1 d-block mx-auto"></iconify-icon>
-                            Belum ada notifikasi pesanan
+                            No order notifications yet
                         </div>
                     @endif
                 </div>
                 <div class="p-2 text-center border-top" style="background: #F8FAFC;">
-                    <a href="{{ route('admin.transactions.index') }}" class="text-decoration-none font-weight-bold" style="font-size: 0.75rem; color: #6366F1;">Lihat Semua Transaksi</a>
+                    <a href="{{ route('admin.transactions.index') }}" class="text-decoration-none font-weight-bold" style="font-size: 0.75rem; color: #6366F1;">Lihat All Transaksi</a>
                 </div>
             </div>
         </div>
@@ -153,11 +153,11 @@
                 </a>
                 <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3 rounded-xl" href="{{ route('admin.categories.index') }}" style="border-radius: 10px; font-size: 0.82rem; color: #334155;">
                     <iconify-icon icon="lucide:layers" class="text-emerald-500" width="16" height="16"></iconify-icon>
-                    <span>Kelola Kategori</span>
+                    <span>Manage Categories</span>
                 </a>
                 <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3 rounded-xl" href="{{ route('admin.products.index') }}" style="border-radius: 10px; font-size: 0.82rem; color: #334155;">
                     <iconify-icon icon="lucide:package" class="text-amber-500" width="16" height="16"></iconify-icon>
-                    <span>Kelola Produk</span>
+                    <span>Manage Products</span>
                 </a>
                 <div class="dropdown-divider my-1"></div>
                 <a class="dropdown-item d-flex align-items-center gap-2 py-2 px-3 text-danger rounded-xl" href="#" data-toggle="modal" data-target="#logoutModal" style="border-radius: 10px; font-size: 0.82rem;">
@@ -190,10 +190,10 @@
                 </button>
             </div>
             <div class="modal-body px-4 py-3 text-slate-600 font-jakarta" style="font-size: 0.88rem;">
-                Apakah Anda yakin ingin mengakhiri sesi admin ini? Anda dapat masuk kembali kapan saja dengan akun admin.
+                Are you sure you want to end this admin session? You can sign in again anytime with an admin account.
             </div>
             <div class="modal-footer px-4 pb-4 pt-2 border-0 d-flex gap-2 justify-content-end">
-                <button class="btn btn-light px-3 py-2 font-jakarta font-weight-bold" type="button" data-dismiss="modal" style="border-radius: 12px; font-size: 0.85rem; border: 1px solid #E2E8F0;">Batal</button>
+                <button class="btn btn-light px-3 py-2 font-jakarta font-weight-bold" type="button" data-dismiss="modal" style="border-radius: 12px; font-size: 0.85rem; border: 1px solid #E2E8F0;">Cancel</button>
                 <a class="btn px-4 py-2 font-jakarta font-weight-bold text-white btn-press"
                    href="{{ route('admin.logout') }}"
                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();"

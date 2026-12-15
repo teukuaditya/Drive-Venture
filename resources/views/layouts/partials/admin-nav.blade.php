@@ -50,7 +50,7 @@
             <span>{{ __('ui.transaction') }}</span>
         </a>
 
-        <!-- Section: Pengguna -->
+        <!-- Section: User -->
         <div class="adm-nav-heading mt-2">{{ __('ui.menu_user') }}</div>
 
         <a href="{{ route('admin.users.index') }}" class="adm-nav-link {{ Request::is('admin/users*') ? 'active' : '' }}">

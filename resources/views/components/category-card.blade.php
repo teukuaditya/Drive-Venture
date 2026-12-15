@@ -33,7 +33,7 @@
 
     @if($showCount)
         <div class="cat-meta" aria-hidden="true">
-            <span class="cat-meta__count">{{ $productCount }} Produk</span>
+            <span class="cat-meta__count">{{ $productCount }} Product</span>
         </div>
     @endif
 </div>

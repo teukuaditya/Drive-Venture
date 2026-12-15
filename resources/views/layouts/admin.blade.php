@@ -248,7 +248,7 @@
                     icon: opts.icon || 'warning',
                     showCancelButton: true,
                     confirmButtonText: opts.confirmText || 'Ya, lanjutkan',
-                    cancelButtonText: opts.cancelText || 'Batal',
+                    cancelButtonText: opts.cancelText || 'Cancel',
                     reverseButtons: true,
                     focusCancel: true,
                     buttonsStyling: false,
@@ -571,7 +571,7 @@
                     }
                 }
 
-                // Tampilkan Popup Alert Pesanan Aktif di Layar
+                // Tampilkan Popup Alert Order Aktif di Layar
                 function showLiveOrderPopup(tx, isSettlement) {
                     var container = document.getElementById('adm-live-alerts');
                     if (!container) return;
@@ -579,11 +579,11 @@
                     var card = document.createElement('div');
                     card.style.cssText = 'pointer-events: auto; background: #FFFFFF; border-radius: 18px; padding: 16px 18px; box-shadow: 0 20px 40px -10px rgba(0,0,0,0.2), 0 0 0 1px ' + (isSettlement ? 'rgba(16,185,129,0.35)' : 'rgba(99,102,241,0.35)') + '; border-left: 5px solid ' + (isSettlement ? '#10B981' : '#6366F1') + '; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1); transform: translateX(110%); opacity: 0; position: relative; overflow: hidden;';
 
-                    var titleText = isSettlement ? 'Pembayaran Berhasil Diverifikasi!' : 'Pesanan Baru Masuk!';
+                    var titleText = isSettlement ? 'Payment Success Diverifikasi!' : 'Order Baru Sign In!';
                     var titleColor = isSettlement ? '#059669' : '#4F46E5';
                     var iconName = isSettlement ? 'lucide:badge-check' : 'lucide:shopping-bag';
                     var iconBg = isSettlement ? 'rgba(16,185,129,0.12)' : 'rgba(99,102,241,0.12)';
-                    var badgeText = isSettlement ? 'Berhasil' : 'Pending Payment';
+                    var badgeText = isSettlement ? 'Success' : 'Pending Payment';
                     var badgeBg = isSettlement ? '#DCFCE7' : '#FEF3C7';
                     var badgeColor = isSettlement ? '#15803D' : '#B45309';
 
@@ -597,7 +597,7 @@
                                     '<div class="font-jakarta font-weight-bold" style="font-size: 0.95rem; color: #0F172A;">' + titleText + '</div>' +
                                     '<div class="font-mono-code mt-0.5" style="font-size: 0.8rem; font-weight: 700; color: #334155;">#' + (tx.order_id || 'ORDER') + '</div>' +
                                     '<div class="text-slate-500 font-jakarta mt-1" style="font-size: 0.78rem;">' +
-                                        '<span class="font-weight-bold text-slate-700">' + (tx.customer_name || 'Pelanggan') + '</span> &bull; ' +
+                                        '<span class="font-weight-bold text-slate-700">' + (tx.customer_name || 'Customer') + '</span> &bull; ' +
                                         '<span class="font-mono-code font-weight-bold text-slate-900">' + (tx.gross_amount_formatted || ('Rp ' + tx.gross_amount)) + '</span>' +
                                     '</div>' +
                                     '<div class="d-flex align-items-center gap-1.5 mt-2">' +
@@ -700,7 +700,7 @@
                             listContainer.innerHTML =
                                 '<div class="p-4 text-center text-muted font-jakarta" style="font-size: 0.82rem;">' +
                                     '<iconify-icon icon="lucide:bell-off" width="28" height="28" class="text-slate-400 mb-1 d-block mx-auto"></iconify-icon>' +
-                                    'Belum ada notifikasi pesanan' +
+                                    'No order notifications yet' +
                                 '</div>';
                         }
                     }

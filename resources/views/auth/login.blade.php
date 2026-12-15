@@ -268,7 +268,7 @@
                 <ul class="app-auth__points">
                     <li><i class="fa fa-check"></i> Checkout cepat &amp; aman via Midtrans</li>
                     <li><i class="fa fa-check"></i> Lacak riwayat pesanan kapan saja</li>
-                    <li><i class="fa fa-check"></i> Simpan alamat &amp; kurir favorit</li>
+                    <li><i class="fa fa-check"></i> Save your address & favorite courier</li>
                 </ul>
             </div>
 
@@ -284,11 +284,11 @@
                 </a>
             </div>
             <a href="{{ route('user.home') }}" class="app-auth__back">
-                <i class="fa fa-arrow-left"></i> Kembali ke beranda
+                <i class="fa fa-arrow-left"></i> Back to home
             </a>
             <div class="app-auth__head">
-                <h2>Masuk ke akun Anda</h2>
-                <p>Silakan isi detail akun untuk melanjutkan.</p>
+                <h2>Sign in to your account</h2>
+                <p>Please enter your account details to continue.</p>
             </div>
 
             {{-- Error Banner Alert --}}
@@ -329,7 +329,7 @@
                                class="{{ $errors->any() ? 'is-invalid' : '' }}">
                         <label for="password">Password</label>
                         <button type="button" class="pass-toggle" data-target="password"
-                                aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
+                                aria-label="Show password" title="Show password" aria-pressed="false">
                             <i class="fa fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -365,7 +365,7 @@
             @if (Route::has('register'))
                 <div class="app-auth__alt">
                     Belum punya akun?
-                    <a href="{{ route('register') }}">Daftar sekarang</a>
+                    <a href="{{ route('register') }}">Register sekarang</a>
                 </div>
             @endif
         </div>

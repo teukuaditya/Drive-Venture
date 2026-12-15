@@ -76,7 +76,7 @@
             <div>
                 <span class="home-sec-eyebrow">Paling Diminati</span>
                 <h2 class="home-sec-title" style="margin:0; font-size: clamp(28px, 4vw, 42px); line-height:1.1; color:#111827;">{{ __("ui.best_sellers") }}</h2>
-                <p style="margin:10px 0 0; color:#64748B; max-width:560px;">Produk favorit yang paling banyak dipilih. Pilihan aman buat kamu yang mau tampil on-point.</p>
+                <p style="margin:10px 0 0; color:#64748B; max-width:560px;">Most-loved products picked by our customers. A safe choice when you want to look on point.</p>
             </div>
             <a href="{{ route('user.products.index') }}" class="home-newarrivals-link stext-101 cl2 hov-cl1 trans-04 m-tb-10">
                 {{ __('ui.view_all_products') }} <i class="zmdi zmdi-arrow-right m-l-4"></i>
@@ -99,15 +99,15 @@
                         <a href="{{ route('user.products.show', $product->id) }}">
                             <img src="{{ asset('storage/products/' . $img) }}" alt="{{ $product->title }}" loading="lazy" decoding="async" class="home-prod-img">
                         </a>
-                        <div class="home-prod-actions" aria-label="Aksi cepat">
+                        <div class="home-prod-actions" aria-label="Quick actions">
                             @auth
                                 @php $isWished = in_array($product->id, $wishlistedIds ?? []); @endphp
                                 <button type="button"
                                     class="home-prod-action-btn js-wishlist-toggle {{ $isWished ? 'is-wishlisted' : '' }}"
                                     data-url="{{ route('user.wishlist.toggle', $product->id) }}"
                                     data-wishlisted="{{ $isWished ? '1' : '0' }}"
-                                    title="{{ $isWished ? 'Hapus dari Wishlist' : 'Tambah ke Wishlist' }}"
-                                    aria-label="{{ $isWished ? 'Hapus' : 'Simpan' }} {{ $product->title }} dari wishlist"
+                                    title="{{ $isWished ? 'Remove from Wishlist' : 'Add to Wishlist' }}"
+                                    aria-label="{{ $isWished ? 'Remove' : 'Save' }} {{ $product->title }} dari wishlist"
                                     aria-pressed="{{ $isWished ? 'true' : 'false' }}">
                                     <i class="zmdi {{ $isWished ? 'zmdi-favorite' : 'zmdi-favorite-outline' }}"></i>
                                 </button>
@@ -120,12 +120,12 @@
                                 <form action="{{ route('user.cart.add', $product->id) }}" method="POST" class="home-prod-action-form">
                                     @csrf
                                     <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="home-prod-action-btn" title="Quick Add" aria-label="Tambah {{ $product->title }} ke keranjang">
+                                    <button type="submit" class="home-prod-action-btn" title="Quick Add" aria-label="Add {{ $product->title }} to cart">
                                         <i class="zmdi zmdi-shopping-cart"></i>
                                     </button>
                                 </form>
                             @else
-                                <a href="{{ route('user.products.show', $product->id) }}" class="home-prod-action-btn" title="Quick Add" aria-label="Lihat {{ $product->title }}">
+                                <a href="{{ route('user.products.show', $product->id) }}" class="home-prod-action-btn" title="Quick Add" aria-label="View {{ $product->title }}">
                                     <i class="zmdi zmdi-shopping-cart"></i>
                                 </a>
                             @endauth
@@ -221,7 +221,7 @@
             </a>
         </div>
 
-        <!-- Produk -->
+        <!-- Products -->
         <div class="row" id="homeProductGrid">
             @include('pages.user.products._partials.grid-items', ['products' => $products, 'wishlistedIds' => $wishlistedIds ?? [], 'cardBadge' => 'New'])
         </div>
@@ -262,8 +262,8 @@
             <div class="home-usp-item">
                 <span class="home-usp-icon"><i class="zmdi zmdi-truck"></i></span>
                 <div class="home-usp-body">
-                    <h4 class="home-usp-title">Pengiriman Cepat</h4>
-                    <p class="home-usp-desc">Kirim ke seluruh Indonesia.</p>
+                    <h4 class="home-usp-title">Fast Delivery</h4>
+                    <p class="home-usp-desc">Ships across Indonesia.</p>
                 </div>
             </div>
             <div class="home-usp-item">
@@ -276,7 +276,7 @@
             <div class="home-usp-item">
                 <span class="home-usp-icon"><i class="zmdi zmdi-lock"></i></span>
                 <div class="home-usp-body">
-                    <h4 class="home-usp-title">Pembayaran Aman</h4>
+                    <h4 class="home-usp-title">Secure Payment</h4>
                     <p class="home-usp-desc">Transaksi terenkripsi & terpercaya.</p>
                 </div>
             </div>
@@ -1037,7 +1037,7 @@
                     $btn.toggleClass('is-wishlisted', wished);
                     $btn.attr('data-wishlisted', wished ? '1' : '0');
                     $btn.attr('aria-pressed', wished ? 'true' : 'false');
-                    $btn.attr('title', wished ? 'Hapus dari Wishlist' : 'Tambah ke Wishlist');
+                    $btn.attr('title', wished ? 'Remove from Wishlist' : 'Add to Wishlist');
                     $btn.find('i').attr('class', 'zmdi ' + (wished ? 'zmdi-favorite' : 'zmdi-favorite-outline'));
                     $('a.icon-header-noti[href*="wishlist"]').each(function () {
                         var n = parseInt($(this).attr('data-notify') || '0', 10) || 0;

@@ -18,7 +18,7 @@
 
             <div class="app-auth__pitch">
                 <h1>Lupa <span>password</span>?</h1>
-                <p>Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat password baru.</p>
+                <p>Enter your account email. We will send you a link to create a new password.</p>
             </div>
 
             <div class="app-auth__foot">© {{ date('Y') }} Drive Venture</div>
@@ -48,7 +48,7 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="app-auth__submit">Kirim Tautan Reset</button>
+                <button type="submit" class="app-auth__submit">Send Reset Link</button>
             </form>
 
             <div class="app-auth__alt">

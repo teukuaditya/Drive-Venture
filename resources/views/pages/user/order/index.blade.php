@@ -19,10 +19,10 @@
                         <x-flash-alert class="stext-102 mb-4" />
                         <div class="order-filter" id="orderFilter">
                             @php $activeFilter = $filter ?? ''; @endphp
-                            <a href="{{ route('user.order.index') }}" class="order-filter__btn {{ $activeFilter === '' ? 'is-active' : '' }}" data-status="">Semua</a>
+                            <a href="{{ route('user.order.index') }}" class="order-filter__btn {{ $activeFilter === '' ? 'is-active' : '' }}" data-status="">All</a>
                             <a href="{{ route('user.order.index', ['status' => 'pending']) }}" class="order-filter__btn {{ $activeFilter === 'pending' ? 'is-active' : '' }}" data-status="pending">Pending</a>
-                            <a href="{{ route('user.order.index', ['status' => 'selesai']) }}" class="order-filter__btn {{ $activeFilter === 'selesai' ? 'is-active' : '' }}" data-status="selesai">Selesai</a>
-                            <a href="{{ route('user.order.index', ['status' => 'dibatalkan']) }}" class="order-filter__btn {{ $activeFilter === 'dibatalkan' ? 'is-active' : '' }}" data-status="dibatalkan">Dibatalkan</a>
+                            <a href="{{ route('user.order.index', ['status' => 'selesai']) }}" class="order-filter__btn {{ $activeFilter === 'selesai' ? 'is-active' : '' }}" data-status="selesai">Completed</a>
+                            <a href="{{ route('user.order.index', ['status' => 'dibatalkan']) }}" class="order-filter__btn {{ $activeFilter === 'dibatalkan' ? 'is-active' : '' }}" data-status="dibatalkan">Cancelled</a>
                         </div>
                         <div class="order-history-scroll">
                         <div id="orderHistoryList">
@@ -31,8 +31,8 @@
                         @empty
                             <div style="text-align:center;padding:48px 16px;color:#6B7280;">
                                 <div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-receipt"></i></div>
-                                <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">{{ $activeFilter ? 'Tidak ada pesanan untuk filter ini' : 'Belum ada riwayat pesanan' }}</p>
-                                <p style="font-size:14px;margin:0 0 16px;">{{ $activeFilter ? 'Coba pilih status lain.' : 'Pesanan Anda akan muncul di sini setelah checkout.' }}</p>
+                                <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">{{ $activeFilter ? 'No orders for this filter' : 'No order history yet' }}</p>
+                                <p style="font-size:14px;margin:0 0 16px;">{{ $activeFilter ? 'Try selecting another status.' : 'Your orders will appear here after checkout.' }}</p>
                                 @if(!$activeFilter)
                                     <a href="{{ route('user.products.index') }}" class="account-btn account-btn-primary" style="display:inline-block;padding:10px 18px;font-size:13px;">Mulai Belanja</a>
                                 @endif
@@ -64,14 +64,14 @@
             <form id="refundModalForm" method="POST" action="">
                 @csrf
                 <div style="padding:20px;">
-                    <p style="margin:0 0 12px;font-size:13px;color:#6B7280;">Pesanan: <strong id="refundModalOrder" style="color:#111827;"></strong></p>
+                    <p style="margin:0 0 12px;font-size:13px;color:#6B7280;">Order: <strong id="refundModalOrder" style="color:#111827;"></strong></p>
                     <label for="refundReasonInput" style="display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:8px;">Alasan refund/retur</label>
                     <textarea id="refundReasonInput" name="reason" rows="4" required maxlength="1000" class="form-control" placeholder="Contoh: barang rusak, tidak sesuai deskripsi, dll." style="width:100%;border:1px solid #D1D5DB;border-radius:10px;padding:12px;font-size:14px;resize:vertical;"></textarea>
                     <div style="margin-top:8px;font-size:12px;color:#6B7280;">Jelaskan alasan Anda dengan jelas agar admin dapat memproses permintaan.</div>
                 </div>
                 <div style="padding:14px 20px;border-top:1px solid #EEF2F7;display:flex;justify-content:flex-end;gap:10px;background:#FCFDFF;">
                     <button type="button" id="refundModalCancel" class="account-btn" style="padding:10px 16px;font-size:13px;">{{ __("ui.cancel") }}</button>
-                    <button type="submit" class="account-btn account-btn-primary" style="padding:10px 16px;font-size:13px;">Kirim Permintaan</button>
+                    <button type="submit" class="account-btn account-btn-primary" style="padding:10px 16px;font-size:13px;">Send Request</button>
                 </div>
             </form>
         </div>
@@ -93,7 +93,7 @@ $(document).ready(function() {
         $.ajax({
             url: '/user/orders/snap-token', // Endpoint untuk mendapatkan Snap Token
             type: 'GET',
-            data: { order_id: orderId }, // Kirimkan order_id untuk mengambil snap_token
+            data: { order_id: orderId }, // Sendkan order_id untuk mengambil snap_token
             success: function(response) {
                 if (response.snap_token) {
                     console.log('Snap Token retrieved:', response.snap_token);
@@ -102,9 +102,9 @@ $(document).ready(function() {
                     snap.pay(response.snap_token, {
                         onSuccess: function(result) {
                             console.log('Payment success:', result);
-                            window.tuToast('Pembayaran berhasil', 'Status pesanan akan diperbarui.', 'success');
+                            window.tuToast('Payment berhasil', 'Status pesanan akan diperbarui.', 'success');
 
-                            // Kirimkan data status pembayaran ke backend
+                            // Sendkan data status pembayaran ke backend
                             $.ajax({
                                 url: '/user/orders/payment-success',
                                 type: 'POST',
@@ -123,24 +123,24 @@ $(document).ready(function() {
                                     window.location.href = "/user/orders/order-history"; // Redirect setelah pembayaran sukses
                                 },
                                 error: function(xhr) {
-                                    window.tuToast('Gagal memperbarui status', 'Silakan coba lagi.', 'error');
+                                    window.tuToast('Gagal memperbarui status', 'Please coba lagi.', 'error');
                                 }
                             });
                         },
                         onPending: function(result) {
-                            window.tuToast('Pembayaran tertunda', 'Silakan selesaikan pembayaran Anda.', 'warning');
+                            window.tuToast('Payment tertunda', 'Please selesaikan pembayaran Anda.', 'warning');
                         },
                         onError: function(result) {
-                            window.tuToast('Pembayaran gagal', 'Silakan coba lagi.', 'error');
+                            window.tuToast('Payment gagal', 'Please coba lagi.', 'error');
                         }
                     });
                 } else {
-                    window.tuToast('Token pembayaran tidak tersedia', 'Silakan coba lagi.', 'error');
+                    window.tuToast('Token pembayaran tidak tersedia', 'Please coba lagi.', 'error');
                 }
             },
             error: function(xhr) {
                 console.error('Error fetching Snap token:', xhr.responseText);
-                window.tuToast('Gagal memuat pembayaran', 'Silakan coba lagi.', 'error');
+                window.tuToast('Gagal memuat pembayaran', 'Please coba lagi.', 'error');
             }
         });
     });
@@ -247,7 +247,7 @@ $(document).ready(function() {
         if (!refundModal || !refundForm) return;
         refundSubmitting = false;
         var submitBtn = refundForm.querySelector('button[type="submit"]');
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Kirim Permintaan'; }
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Send Request'; }
         refundForm.action = url;
         refundOrder.textContent = orderId || '';
         refundReason.value = '';

@@ -34,7 +34,7 @@
         <div class="adm-table-card__title">
             <div class="adm-table-card__title-icon"><i class="fas fa-star"></i></div>
             <div>
-                <div>Daftar Ulasan</div>
+                <div>Review List</div>
                 <div class="adm-table-card__subtitle" id="reviewsMeta">{{ $reviews->total() }} ulasan</div>
             </div>
         </div>
@@ -43,13 +43,13 @@
         <form id="reviewsFilterForm" class="mb-3" method="GET" action="{{ route('admin.reviews.index') }}">
             <div class="form-row align-items-end">
                 <div class="col-md-6 mb-2">
-                    <label class="small text-muted mb-1" for="reviewsFilterQ">Cari</label>
-                    <input type="text" id="reviewsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Produk / pembeli / komentar">
+                    <label class="small text-muted mb-1" for="reviewsFilterQ">Search</label>
+                    <input type="text" id="reviewsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Product / buyer / comment">
                 </div>
                 <div class="col-md-3 mb-2">
                     <label class="small text-muted mb-1" for="reviewsFilterRating">Rating</label>
                     <select id="reviewsFilterRating" name="rating" class="form-control form-control-sm">
-                        <option value="">Semua</option>
+                        <option value="">All</option>
                         @for($r=5;$r>=1;$r--)
                             <option value="{{ $r }}" @selected(($filters['rating'] ?? '') == (string)$r)>{{ $r }} Bintang</option>
                         @endfor
@@ -71,14 +71,14 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content" style="border-radius:14px;overflow:hidden;">
             <div class="modal-header">
-                <h5 class="modal-title">Balas Ulasan</h5>
+                <h5 class="modal-title">Reply Review</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button>
             </div>
             <form id="reviewReplyForm" method="POST">
                 @csrf
                 <div class="modal-body">
                     <div class="mb-2" style="font-size:.82rem;color:#64748b;">
-                        <div><strong>Produk:</strong> <span id="replyProduct"></span></div>
+                        <div><strong>Product:</strong> <span id="replyProduct"></span></div>
                         <div><strong>Pembeli:</strong> <span id="replyCustomer"></span></div>
                     </div>
                     <label class="font-weight-600" style="font-size:.82rem;">Balasan Admin</label>
@@ -146,7 +146,7 @@ $(function () {
                 wrap.innerHTML = data.html || wrap.innerHTML;
                 if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' ulasan';
                 if (push) window.history.pushState({ reviewsUrl: url }, '', url);
-            }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Gagal memuat ulasan.','err'); })
+            }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Failed memuat ulasan.','err'); })
             .finally(function(){ wrap.style.opacity=''; wrap.style.pointerEvents=''; });
     }
     if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadReviews(a.href,true); });

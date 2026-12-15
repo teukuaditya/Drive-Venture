@@ -63,7 +63,7 @@
                     <input type="password" name="password_confirmation" id="password-confirm" required>
                 </div>
 
-                <button type="submit" class="app-auth__submit">Simpan Password Baru</button>
+                <button type="submit" class="app-auth__submit">Save New Password</button>
             </form>
 
             <div class="app-auth__alt">

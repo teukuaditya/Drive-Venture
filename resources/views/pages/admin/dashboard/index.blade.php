@@ -427,7 +427,7 @@
                             {{ __('ui.new_product') }}
                         </div>
                         <span class="text-slate-500 font-jakarta d-block mt-0.5" style="font-size: 0.75rem;">
-                            Tambah inventaris
+                            Add inventory
                         </span>
                     </div>
                 </a>
@@ -481,7 +481,7 @@
                             System Config
                         </div>
                         <span class="text-slate-500 font-jakarta d-block mt-0.5" style="font-size: 0.75rem;">
-                            Pengaturan Toko
+                            Store Settings
                         </span>
                     </div>
                 </a>
@@ -546,7 +546,7 @@
                     @empty
                         <div class="p-4 text-center text-muted font-jakarta" style="background: #FFFFFF; border-radius: 16px; border: 1px dashed #E2E8F0; font-size: 0.85rem;">
                             <iconify-icon icon="lucide:inbox" width="32" height="32" class="text-slate-400 mb-2 d-block mx-auto"></iconify-icon>
-                            Belum ada aktivitas pesanan baru
+                            No new order activity yet
                         </div>
                     @endforelse
                 </div>

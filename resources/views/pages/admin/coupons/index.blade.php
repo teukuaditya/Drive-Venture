@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('admin_title', 'Kelola Kupon')
+@section('admin_title', 'Manage Coupons')
 @section('content')
 <div class="container-fluid">
     <div class="adm-page-header">
@@ -15,7 +15,7 @@
     <x-flash-alert />
     @if($errors->any())
         <div class="alert alert-danger border-0 shadow-sm" style="border-radius:12px;">
-            <div class="font-weight-bold mb-1">Gagal menyimpan kupon:</div>
+            <div class="font-weight-bold mb-1">Failed to save coupon:</div>
             <ul class="mb-0 pl-3">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
         </div>
     @endif
@@ -41,7 +41,7 @@
                                 <button class="btn btn-adm-action dropdown-toggle" type="button" data-toggle="dropdown"><i class="fas fa-ellipsis-h"></i>{{ __("ui.actions") }}</button>
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <a class="dropdown-item text-warning edit-coupon" href="#" data-id="{{ $coupon->id }}" data-code="{{ $coupon->code }}" data-type="{{ $coupon->type }}" data-value="{{ $coupon->value }}" data-min_order="{{ $coupon->min_order }}" data-max_discount="{{ $coupon->max_discount }}" data-max_uses="{{ $coupon->max_uses }}" data-starts_at="{{ optional($coupon->starts_at)->format('Y-m-d\TH:i') }}" data-ends_at="{{ optional($coupon->ends_at)->format('Y-m-d\TH:i') }}" data-active="{{ $coupon->is_active ? 1 : 0 }}"><i class="fas fa-pen"></i> {{ __("ui.edit") }}</a>
-                                    <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" class="m-0" data-confirm="Hapus kupon ini?" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.coupon') }}">@csrf @method('DELETE')<button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent"><i class="fas fa-trash-alt"></i> {{ __("ui.delete") }}</button></form>
+                                    <form action="{{ route('admin.coupons.destroy', $coupon) }}" method="POST" class="m-0" data-confirm="Delete this coupon?" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.coupon') }}">@csrf @method('DELETE')<button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent"><i class="fas fa-trash-alt"></i> {{ __("ui.delete") }}</button></form>
                                 </div>
                             </div>
                         </td>
@@ -76,7 +76,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group" style="margin-bottom:20px;">
-                                <label for="coupon_code" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Kode Kupon</label>
+                                <label for="coupon_code" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Coupon Code</label>
                                 <input class="form-control" name="code" id="coupon_code" required placeholder="Contoh: HEMAT10" style="height:46px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 14px;box-shadow:none;">
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Gunakan huruf/angka tanpa spasi. Otomatis disimpan sebagai huruf besar.</div>
                             </div>
@@ -126,8 +126,8 @@
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_starts_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Mulai Berlaku <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <div class="adm-date-field">
-                                    <input class="form-control adm-date-input" type="text" name="starts_at" id="coupon_starts_at" placeholder="Pilih tanggal & jam" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
-                                    <button type="button" class="adm-date-clear" data-clear-picker="starts" aria-label="Hapus tanggal mulai" title="Hapus"><i class="fas fa-times"></i></button>
+                                    <input class="form-control adm-date-input" type="text" name="starts_at" id="coupon_starts_at" placeholder="Select date & time" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
+                                    <button type="button" class="adm-date-clear" data-clear-picker="starts" aria-label="Clear start date" title="Delete"><i class="fas fa-times"></i></button>
                                     <span class="adm-date-field__icon"><i class="far fa-calendar-alt"></i></span>
                                 </div>
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika langsung aktif.</div>
@@ -137,8 +137,8 @@
                             <div class="form-group" style="margin-bottom:0;">
                                 <label for="coupon_ends_at" style="font-size:13px;font-weight:600;color:#334155;margin-bottom:8px;">Berakhir <span style="color:#64748B;font-weight:500;">(Opsional)</span></label>
                                 <div class="adm-date-field">
-                                    <input class="form-control adm-date-input" type="text" name="ends_at" id="coupon_ends_at" placeholder="Pilih tanggal & jam" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
-                                    <button type="button" class="adm-date-clear" data-clear-picker="ends" aria-label="Hapus tanggal berakhir" title="Hapus"><i class="fas fa-times"></i></button>
+                                    <input class="form-control adm-date-input" type="text" name="ends_at" id="coupon_ends_at" placeholder="Select date & time" autocomplete="off" style="height:48px;border-radius:12px;border:1px solid #DDE5F0;padding:10px 72px 10px 14px;box-shadow:none;background:#fff;">
+                                    <button type="button" class="adm-date-clear" data-clear-picker="ends" aria-label="Delete tanggal berakhir" title="Delete"><i class="fas fa-times"></i></button>
                                     <span class="adm-date-field__icon"><i class="far fa-calendar-alt"></i></span>
                                 </div>
                                 <div style="font-size:12px;color:#64748B;margin-top:8px;">Biarkan kosong jika tidak ada batas waktu.</div>
@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(yearWrap && yearInput && !fp.calendarContainer.querySelector('.drvn-year-select')){
       var yearSelect = document.createElement('select');
       yearSelect.className = 'drvn-year-select';
-      yearSelect.setAttribute('aria-label', 'Pilih tahun');
+      yearSelect.setAttribute('aria-label', 'Select tahun');
       var currentYear = (fp.currentYear || new Date().getFullYear());
       var minYear = currentYear - 5;
       var maxYear = currentYear + 15;

@@ -20,14 +20,14 @@
                 <span style="position:absolute;top:12px;left:12px;z-index:3;background:#DC2626;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:.02em;">{{ __("ui.out_of_stock") }}</span>
             @endif
 
-            <div class="home-prod-actions" aria-label="Aksi cepat">
+            <div class="home-prod-actions" aria-label="Quick actions">
                 @auth
                     <button type="button"
                         class="home-prod-action-btn js-wishlist-toggle {{ $isWished ? 'is-wishlisted' : '' }}"
                         data-url="{{ route('user.wishlist.toggle', $product->id) }}"
                         data-wishlisted="{{ $isWished ? '1' : '0' }}"
-                        title="{{ $isWished ? 'Hapus dari Wishlist' : 'Tambah ke Wishlist' }}"
-                        aria-label="{{ $isWished ? 'Hapus' : 'Simpan' }} {{ $product->title }} dari wishlist"
+                        title="{{ $isWished ? 'Remove from Wishlist' : 'Add to Wishlist' }}"
+                        aria-label="{{ $isWished ? 'Remove' : 'Save' }} {{ $product->title }} dari wishlist"
                         aria-pressed="{{ $isWished ? 'true' : 'false' }}">
                         <i class="zmdi {{ $isWished ? 'zmdi-favorite' : 'zmdi-favorite-outline' }}"></i>
                     </button>
@@ -38,8 +38,8 @@
                 @endauth
                 @auth
                     @if($isOutOfStock)
-                        <button type="button" class="home-prod-action-btn" title="Stok Habis" aria-label="{{ $product->title }} stok habis"
-                            onclick="window.tuToast ? window.tuToast('Produk ini sedang habis stok', 'err') : alert('Produk ini sedang habis stok');"
+                        <button type="button" class="home-prod-action-btn" title="Out of Stock" aria-label="{{ $product->title }} stok habis"
+                            onclick="window.tuToast ? window.tuToast('This product is out of stock', 'err') : alert('This product is out of stock');"
                             style="opacity:.55;cursor:not-allowed;">
                             <i class="zmdi zmdi-shopping-cart"></i>
                         </button>
@@ -47,20 +47,20 @@
                         <form action="{{ route('user.cart.add', $product->id) }}" method="POST" class="m-0">
                             @csrf
                             <input type="hidden" name="quantity" value="1">
-                            <button type="submit" class="home-prod-action-btn" title="Tambah ke Keranjang" aria-label="Tambah {{ $product->title }} ke keranjang">
+                            <button type="submit" class="home-prod-action-btn" title="Add to Cart" aria-label="Add {{ $product->title }} to cart">
                                 <i class="zmdi zmdi-shopping-cart"></i>
                             </button>
                         </form>
                     @endif
                 @else
                     @if($isOutOfStock)
-                        <button type="button" class="home-prod-action-btn" title="Stok Habis" aria-label="{{ $product->title }} stok habis"
-                            onclick="window.tuToast ? window.tuToast('Produk ini sedang habis stok', 'err') : alert('Produk ini sedang habis stok');"
+                        <button type="button" class="home-prod-action-btn" title="Out of Stock" aria-label="{{ $product->title }} stok habis"
+                            onclick="window.tuToast ? window.tuToast('This product is out of stock', 'err') : alert('This product is out of stock');"
                             style="opacity:.55;cursor:not-allowed;">
                             <i class="zmdi zmdi-shopping-cart"></i>
                         </button>
                     @else
-                        <a href="{{ route('user.products.show', $product->id) }}" class="home-prod-action-btn" title="Lihat Detail" aria-label="Lihat {{ $product->title }}">
+                        <a href="{{ route('user.products.show', $product->id) }}" class="home-prod-action-btn" title="Lihat Detail" aria-label="View {{ $product->title }}">
                             <i class="zmdi zmdi-shopping-cart"></i>
                         </a>
                     @endif
@@ -103,12 +103,12 @@
     <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 72px; height: 72px; background: #F1F5F9; color: #94A3B8;">
         <i class="zmdi zmdi-search" style="font-size: 32px;"></i>
     </div>
-    <h4 class="mtext-109 cl2 mb-2 font-weight-bold">Produk Tidak Ditemukan</h4>
+    <h4 class="mtext-109 cl2 mb-2 font-weight-bold">Products Tidak Ditemukan</h4>
     <p class="stext-102 cl6 mb-4">
-        Tidak ada produk yang cocok dengan kata kunci atau filter saat ini.
+        No produk yang cocok dengan kata kunci atau filter saat ini.
     </p>
     <button type="button" class="btn btn-primary px-4 py-2 font-weight-bold btn-reset-search" style="border-radius: 12px; background: #6366F1; border-color: #4F46E5;">
-        Tampilkan Semua Produk
+        Show All Products
     </button>
 </div>
 @endforelse

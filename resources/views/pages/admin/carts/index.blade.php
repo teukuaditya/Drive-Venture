@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('admin_title', 'Keranjang')
+@section('admin_title', 'Cart')
 
 @section('content')
     <div class="container-fluid">
@@ -25,8 +25,8 @@
                 <form id="cartsFilterForm" class="mb-3" method="GET" action="{{ route('admin.carts.index') }}">
                     <div class="form-row align-items-end">
                         <div class="col-md-9 mb-2">
-                            <label class="small text-muted mb-1" for="cartsFilterQ">Cari</label>
-                            <input type="text" id="cartsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Nama user / email / produk">
+                            <label class="small text-muted mb-1" for="cartsFilterQ">Search</label>
+                            <input type="text" id="cartsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="User name / email / product">
                         </div>
                         <div class="col-md-3 mb-2 d-flex" style="gap:6px;">
                             <a href="{{ route('admin.carts.index') }}" class="btn btn-sm btn-outline-secondary flex-fill" id="cartsFilterReset">Reset</a>
@@ -56,7 +56,7 @@
                 wrap.innerHTML = data.html || wrap.innerHTML;
                 if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' items';
                 if (push) window.history.pushState({ cartsUrl: url }, '', url);
-            }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Gagal memuat keranjang.','err'); })
+            }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Failed to load cart.','err'); })
             .finally(function(){ wrap.style.opacity=''; wrap.style.pointerEvents=''; });
     }
     if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadCarts(a.href,true); });

@@ -92,7 +92,7 @@
                                                 @endif
                                             @endforeach
                                         </div>
-                                        <div id="sizeError" style="display:none;color:#DC2626;font-size:12px;margin-top:8px;">Pilih ukuran terlebih dahulu.</div>
+                                        <div id="sizeError" style="display:none;color:#DC2626;font-size:12px;margin-top:8px;">Please select a size first.</div>
                                     </div>
                                 </div>
                             </div>
@@ -109,7 +109,7 @@
                                         @php $initialStock = $hasSizes ? 0 : (int) $product->stock; @endphp
                                         <span id="stock" data-stock="{{ $initialStock }}" data-total-stock="{{ (int) $product->stock }}" style="{{ $initialStock > 0 ? 'font-weight:600;color:#16A34A;' : 'font-weight:600;color:#6B7280;' }}">
                                             @if($hasSizes)
-                                                Pilih ukuran untuk melihat stok
+                                                Select a size to see stock
                                             @elseif((int)$product->stock <= 0)
                                                 Habis
                                             @else
@@ -127,7 +127,7 @@
                                 <div class="size-204 flex-w flex-m respon6-next" style="column-gap:12px;">
                                     @if((int) $product->stock <= 0)
                                         <button type="button" class="flex-c-m stext-101 cl0 size-101 bor1 p-lr-15 trans-04 mt-2" disabled style="background:#E5E7EB;color:#6B7280;border-color:#E5E7EB;cursor:not-allowed;gap:8px;">
-                                            <i class="zmdi zmdi-close-circle"></i> Stok Habis
+                                            <i class="zmdi zmdi-close-circle"></i> Out of Stock
                                         </button>
                                     @else
                                         <div class="d-flex align-items-center">
@@ -149,19 +149,19 @@
                                         <!-- Add to Cart Button -->
                                         <button type="submit"
                                             class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 mt-2" style="gap:8px;">
-                                            <i class="zmdi zmdi-shopping-cart"></i> Tambah ke Keranjang
+                                            <i class="zmdi zmdi-shopping-cart"></i> Add to Cart
                                         </button>
                                     @endif
                         </form>
                         <a href="{{ auth()->check() ? route('user.chat.index', ['product_id' => $product->id]) : route('login') }}"
                             class="flex-c-m stext-101 size-101 bor1 p-lr-15 trans-04 mt-2 pdp-ask-btn"
                             style="gap:8px;text-decoration:none;min-width:160px;">
-                            <i class="zmdi zmdi-comments" style="font-size:18px;"></i> Tanya Produk
+                            <i class="zmdi zmdi-comments" style="font-size:18px;"></i> Ask About Product
                         </a>
                     </div>
                 </div>
             </div>
-            <!-- Box Deskripsi Produk (Ditempatkan setelah tombol Add to Cart) -->
+            <!-- Product Description Box (Placed after Add to Cart button) -->
             <div class="bor10 p-t-20 p-b-20 p-l-20 p-r-20 bg-light mt-2">
                 <h5 class="mtext-101 cl2 p-b-10 bor12">{{ __("ui.description") }}</h5>
                 <p class="stext-107 cl6 mt-2">
@@ -200,9 +200,9 @@
                             </div>
                         </div>
 
-                        {{-- Daftar review --}}
+                        {{-- Register review --}}
                         <div class="col-md-8 col-lg-9">
-                            <h5 class="mtext-101 cl2 p-b-15">Ulasan Pembeli</h5>
+                            <h5 class="mtext-101 cl2 p-b-15">Reviews Pembeli</h5>
 
                             {{-- Filter ulasan --}}
                             <div class="pdp-rfilters flex-w p-b-20" id="reviewFilters">
@@ -268,7 +268,7 @@
                                                     @csrf
                                                     <textarea name="admin_reply" rows="3" class="w-full stext-107 cl6 bor8 p-all-12 pdp-textarea" placeholder="Tulis balasan admin..." style="font-size:13px;">{{ $rv->admin_reply }}</textarea>
                                                     <div class="flex-w m-t-8" style="gap:8px;">
-                                                        <button type="submit" class="flex-c-m stext-101 cl0 bg1 bor1 hov-btn1 p-lr-15" style="height:36px;border-radius:8px;font-size:12px;">Simpan Balasan</button>
+                                                        <button type="submit" class="flex-c-m stext-101 cl0 bg1 bor1 hov-btn1 p-lr-15" style="height:36px;border-radius:8px;font-size:12px;">Save Balasan</button>
                                                         <button type="button" class="flex-c-m stext-101 cl2 bg0 bor1 p-lr-15 js-admin-reply-cancel" data-target="adminReplyForm-{{ $rv->id }}" style="height:36px;border-radius:8px;font-size:12px;border:1px solid #d1d5db;background:#fff;color:#374151;">{{ __("ui.cancel") }}</button>
                                                     </div>
                                                     <div class="stext-107 cl6" style="font-size:11px;margin-top:6px;">Kosongkan dan simpan untuk menghapus balasan.</div>
@@ -281,7 +281,7 @@
                                         <div class="p-t-10">
                                             <small class="stext-101 cl6">
                                                 <button type="button" class="btn btn-link btn-sm pl-0 js-edit-review">Edit review saya</button>
-                                                <form action="{{ route('user.reviews.destroy', $rv->id) }}" method="POST" class="d-inline" data-confirm="Hapus review Anda?" data-confirm-title="Hapus Review">
+                                                <form action="{{ route('user.reviews.destroy', $rv->id) }}" method="POST" class="d-inline" data-confirm="Remove review Anda?" data-confirm-title="Remove Review">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-link btn-sm text-danger">{{ __("ui.delete") }}</button>
@@ -352,7 +352,7 @@
                                                                         @foreach ($myReview->images as $img)
                                                                             <div class="pdp-review-media__item pdp-review-media__item--editable">
                                                                                 <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto ulasan">
-                                                                                <label class="pdp-review-media__remove" title="Hapus foto">
+                                                                                <label class="pdp-review-media__remove" title="Remove foto">
                                                                                     <input type="checkbox" name="remove_images[]" value="{{ $img }}">
                                                                                     <span>&times;</span>
                                                                                 </label>
@@ -364,12 +364,12 @@
                                                             @endif
 
                                                             <div class="p-t-10">
-                                                                <label class="stext-107 cl2 m-b-6" style="display:block;">{{ app()->getLocale()==='en' ? 'Add Photos (max 5, optional)' : 'Tambah Foto (maks 5, opsional)' }}</label>
+                                                                <label class="stext-107 cl2 m-b-6" style="display:block;">{{ app()->getLocale()==='en' ? 'Add Photos (max 5, optional)' : 'Add Foto (maks 5, opsional)' }}</label>
                                                                 <div class="pdp-upload">
                                                                     <input type="file" name="images[]" id="reviewImages" class="pdp-upload__input" accept="image/jpeg,image/png,image/jpg,image/webp" multiple>
                                                                     <label for="reviewImages" class="pdp-upload__btn">
                                                                         <i class="fa fa-camera" aria-hidden="true"></i>
-                                                                        <span>Pilih Foto</span>
+                                                                        <span>Select Foto</span>
                                                                     </label>
                                                                     <span class="pdp-upload__hint" id="reviewImagesHint">JPG, PNG, WEBP · maks 2MB/foto</span>
                                                                 </div>
@@ -416,12 +416,12 @@
                                             @error('comment') <div class="stext-107 cl-g small m-t-5">{{ $message }}</div> @enderror
 
                                             <div class="p-t-10">
-                                                <label class="stext-107 cl2 m-b-6" style="display:block;">{{ app()->getLocale()==='en' ? 'Add Photos (max 5, optional)' : 'Tambah Foto (maks 5, opsional)' }}</label>
+                                                <label class="stext-107 cl2 m-b-6" style="display:block;">{{ app()->getLocale()==='en' ? 'Add Photos (max 5, optional)' : 'Add Foto (maks 5, opsional)' }}</label>
                                                 <div class="pdp-upload">
                                                     <input type="file" name="images[]" id="reviewImages" class="pdp-upload__input" accept="image/jpeg,image/png,image/jpg,image/webp" multiple>
                                                     <label for="reviewImages" class="pdp-upload__btn">
                                                         <i class="fa fa-camera" aria-hidden="true"></i>
-                                                        <span>Pilih Foto</span>
+                                                        <span>Select Foto</span>
                                                     </label>
                                                     <span class="pdp-upload__hint" id="reviewImagesHint">JPG, PNG, WEBP · maks 2MB/foto</span>
                                                 </div>
@@ -430,7 +430,7 @@
                                                 <div id="reviewImagePreview" class="pdp-review-media flex-w p-t-8"></div>
                                             </div>
 
-                                            <button type="submit" class="flex-c-m stext-101 cl0 size-105 bg1 bor1 hov-btn1 p-lr-15 m-t-10">Kirim Review</button>
+                                            <button type="submit" class="flex-c-m stext-101 cl0 size-105 bg1 bor1 hov-btn1 p-lr-15 m-t-10">Send Review</button>
                                         </form>
                                     </div>
                                 @endif
@@ -590,12 +590,12 @@
             // Ambil stok dari elemen HTML yang mengandung ID 'stock'
             let stock = parseInt(document.getElementById('stock').innerText);
 
-            // Tambahkan kuantitas jika masih dalam batas stok
+            // Addkan kuantitas jika masih dalam batas stok
             if (currentQuantity < stock) {
                 quantityInput.value = currentQuantity + 0; // Increase quantity by 1
             } else {
                 alert(
-                    'Jumlah kuantitas tidak bisa melebihi stok yang tersedia.'
+                    'Qty kuantitas tidak bisa melebihi stok yang tersedia.'
                 ); // Hanya menampilkan alert jika sudah mencapai stok
             }
 
@@ -867,7 +867,7 @@
                 if(sizeInput) sizeInput.value = sz;
                 selectedStock = st;
                 if(sizeError) sizeError.style.display = 'none';
-                setStockDisplay(st, st > 0 ? (st + ' tersedia untuk ukuran ' + sz) : ('Stok ukuran ' + sz + ' habis'));
+                setStockDisplay(st, st > 0 ? (st + ' tersedia untuk ukuran ' + sz) : ('Stock ukuran ' + sz + ' habis'));
                 syncQtyMax();
                 // update chat link
                 var chat = document.querySelector('.pdp-ask-btn');
@@ -894,12 +894,12 @@
                 var q = parseInt(qtyInput ? qtyInput.value : '1', 10) || 1;
                 if(st <= 0){
                     e.preventDefault();
-                    alert('Stok produk habis.');
+                    alert('Stock produk habis.');
                     return;
                 }
                 if(q > st){
                     e.preventDefault();
-                    alert('Jumlah melebihi stok tersedia (' + st + ').');
+                    alert('Qty melebihi stok tersedia (' + st + ').');
                     if(qtyInput) qtyInput.value = st;
                 }
             });

@@ -14,7 +14,7 @@
                     <div class="account-card__header">
                         <span class="account-card__eyebrow">Shipping</span>
                         <h2 class="account-card__title">{{ __("ui.my_address") }}</h2>
-                        <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Simpan alamat pengiriman agar checkout lebih cepat dan akurat.</p>
+                        <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Save alamat pengiriman agar checkout lebih cepat dan akurat.</p>
                     </div>
                     <div class="account-card__body">
                         <div id="address-display" style="{{ $errors->any() ? 'display:none;' : '' }}">

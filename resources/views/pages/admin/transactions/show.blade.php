@@ -86,7 +86,7 @@
         <div class="d-flex align-items-center" style="gap:8px;flex-wrap:wrap;">
             <span class="adm-badge {{ $payClass }}">{{ $payLabel }}</span>
             <span class="adm-badge {{ $shipClass }}">{{ $shipLabel }}</span>
-            <a href="{{ route('admin.transactions.index') }}" class="adm-btn adm-btn-ghost"><i class="fas fa-arrow-left"></i> Kembali</a>
+            <a href="{{ route('admin.transactions.index') }}" class="adm-btn adm-btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
         </div>
     </div>
 
@@ -110,7 +110,7 @@
         <div style="grid-column:span 7;">
             <div class="adm-detail-card mb-4">
                 <div class="adm-detail-card__head">
-                    <h2 class="adm-detail-card__title"><i class="fas fa-user"></i> Customer & Pengiriman</h2>
+                    <h2 class="adm-detail-card__title"><i class="fas fa-user"></i> Customer & Shipping</h2>
                 </div>
                 <div class="adm-detail-card__body">
                     <div class="adm-kv">
@@ -123,16 +123,16 @@
                             @if($transaction->recipient_name || $transaction->shipping_address)
                                 {{ $transaction->recipient_name ?: '-' }}{{ $transaction->recipient_phone ? ' · ' . $transaction->recipient_phone : '' }}
                             @else
-                                <span class="adm-muted">Alamat tidak tersimpan (transaksi sebelum pembaruan)</span>
+                                <span class="adm-muted">Address not saved (transaction before update)</span>
                             @endif
                         </div>
-                        <div class="adm-kv__k">Alamat</div>
+                        <div class="adm-kv__k">Address</div>
                         <div class="adm-kv__v">
                             @if($transaction->shipping_address)
                                 {{ $transaction->shipping_address }}<br>
                                 <span class="adm-muted">{{ collect([$transaction->shipping_city, $transaction->shipping_province, $transaction->shipping_postal_code])->filter()->implode(', ') ?: '-' }}</span>
                             @else
-                                <span class="adm-muted">Alamat tidak tersimpan (transaksi sebelum pembaruan)</span>
+                                <span class="adm-muted">Address not saved (transaction before update)</span>
                             @endif
                         </div>
                         <div class="adm-kv__k">Kurir / Layanan</div>
@@ -145,7 +145,7 @@
 
             <div class="adm-detail-card mb-4">
                 <div class="adm-detail-card__head">
-                    <h2 class="adm-detail-card__title"><i class="fas fa-box"></i> Item Pesanan</h2>
+                    <h2 class="adm-detail-card__title"><i class="fas fa-box"></i> Order Items</h2>
                     <span class="adm-muted" style="font-size:.78rem;">{{ $transaction->details->count() }} item</span>
                 </div>
                 <div class="adm-detail-card__body p-0">
@@ -156,14 +156,14 @@
                                     <th>{{ __("ui.product") }}</th>
                                     <th>Varian</th>
                                     <th class="text-right">Qty</th>
-                                    <th class="text-right">Harga Satuan</th>
+                                    <th class="text-right">Price Satuan</th>
                                     <th class="text-right">{{ __("ui.subtotal") }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($transaction->details as $detail)
                                     @php
-                                        $name = $detail->product_name ?: ($detail->product?->title ?? 'Produk dihapus');
+                                        $name = $detail->product_name ?: ($detail->product?->title ?? 'Product dihapus');
                                         $rawImg = $detail->product_image ?: $detail->product?->image;
                                         if (is_array($rawImg)) { $rawImg = $rawImg[0] ?? null; }
                                         if (is_string($rawImg) && str_starts_with($rawImg, '[')) {
@@ -208,7 +208,7 @@
                     <ul class="adm-timeline">
                         <li>
                             <span class="adm-timeline__dot is-created"></span>
-                            <div class="adm-timeline__title">Pesanan dibuat</div>
+                            <div class="adm-timeline__title">Order dibuat</div>
                             <div class="adm-timeline__meta">{{ optional($transaction->created_at)->format('d M Y, H:i:s') ?: '-' }}</div>
                         </li>
                         @forelse($transaction->statusLogs as $log)
@@ -217,12 +217,12 @@
                                 $isPayment = $log->type === 'payment';
                                 $newLabel = $isPayment
                                     ? (match(strtolower((string)$log->new_status)) {
-                                        'settlement','capture','paid','completed','success' => 'Berhasil',
+                                        'settlement','capture','paid','completed','success' => 'Success',
                                         'pending' => 'Pending',
-                                        'expire','expired' => 'Kedaluwarsa',
-                                        'cancel','cancelled' => 'Dibatalkan',
+                                        'expire','expired' => 'Expired',
+                                        'cancel','cancelled' => 'Cancelled',
                                         'deny','denied' => 'Ditolak',
-                                        'failure','failed' => 'Gagal',
+                                        'failure','failed' => 'Failed',
                                         default => ucfirst((string)$log->new_status ?: '-'),
                                     })
                                     : ( \App\Models\Transaction::SHIPPING_STATUSES[$log->new_status] ?? ucfirst((string)$log->new_status ?: '-') );
@@ -238,7 +238,7 @@
                             <li>
                                 <span class="adm-timeline__dot is-{{ preg_replace('/[^a-z0-9_-]/', '', $dotStatus) }}"></span>
                                 <div class="adm-timeline__title" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                                    <span>{{ $isPayment ? 'Pembayaran' : 'Pengiriman' }}</span>
+                                    <span>{{ $isPayment ? 'Payment' : 'Shipping' }}</span>
                                     <span class="adm-badge adm-badge--{{ $tone }}">{{ $newLabel }}</span>
                                 </div>
                                 <div class="adm-timeline__meta">
@@ -296,7 +296,7 @@
 
             <div class="adm-detail-card mb-4">
                 <div class="adm-detail-card__head">
-                    <h2 class="adm-detail-card__title"><i class="fas fa-credit-card"></i> Pembayaran</h2>
+                    <h2 class="adm-detail-card__title"><i class="fas fa-credit-card"></i> Payment</h2>
                 </div>
                 <div class="adm-detail-card__body">
                     <div class="adm-kv">
@@ -321,14 +321,14 @@
                 <div class="adm-detail-card__body">
                     @if(!$transaction->isPaid())
                         <div class="alert alert-warning py-2 px-3" style="font-size:.78rem;">
-                            Pembayaran belum settlement. Status pengiriman hanya bisa diubah menjadi <strong>Dibatalkan</strong> sebelum pembayaran berhasil.
+                            Payment belum settlement. Status pengiriman hanya bisa diubah menjadi <strong>Cancelled</strong> sebelum pembayaran berhasil.
                         </div>
                     @endif
                     <form method="POST" action="{{ route('admin.transactions.shipping.update', $transaction) }}" id="shippingStatusForm">
                         @csrf
                         @method('PATCH')
                         <div class="form-group">
-                            <label for="shipping_status" style="font-size:.8rem;font-weight:700;">Status Pengiriman</label>
+                            <label for="shipping_status" style="font-size:.8rem;font-weight:700;">Status Shipping</label>
                             <select name="shipping_status" id="shipping_status" class="form-control" required>
                                 @foreach(\App\Models\Transaction::SHIPPING_STATUSES as $value => $label)
                                     @php $canSelect = $transaction->isPaid() || $value === 'dibatalkan'; @endphp
@@ -340,7 +340,7 @@
                         </div>
                         <div class="form-group">
                             <label for="shipping_resi" style="font-size:.8rem;font-weight:700;">Nomor Resi (opsional)</label>
-                            <input type="text" name="shipping_resi" id="shipping_resi" class="form-control adm-mono" maxlength="100" value="{{ old('shipping_resi', $transaction->shipping_resi) }}" placeholder="Masukkan nomor resi">
+                            <input type="text" name="shipping_resi" id="shipping_resi" class="form-control adm-mono" maxlength="100" value="{{ old('shipping_resi', $transaction->shipping_resi) }}" placeholder="Enter nomor resi">
                         </div>
                         <button type="submit" class="adm-btn adm-btn-primary" id="shippingStatusSubmit"><i class="fas fa-save"></i> {{ __('ui.save') }}</button>
                     </form>
@@ -362,7 +362,7 @@
                         @csrf
                         @method('PATCH')
                         <div class="form-group">
-                            <label for="refund_status_select" style="font-size:.8rem;font-weight:700;">Ubah Status Refund</label>
+                            <label for="refund_status_select" style="font-size:.8rem;font-weight:700;">Change Status Refund</label>
                             <select name="refund_status" id="refund_status_select" class="form-control" required>
                                 @foreach(['none','requested','approved','rejected','refunded'] as $rs)
                                     <option value="{{ $rs }}" {{ ($transaction->refund_status ?? 'none') === $rs ? 'selected' : '' }}>{{ ucfirst($rs) }}</option>
@@ -396,14 +396,14 @@ document.addEventListener('DOMContentLoaded', function () {
         };
         if (window.admin && window.admin.confirm) {
             window.admin.confirm({
-                title: 'Perbarui Status Pengiriman',
-                text: 'Simpan perubahan status/resi untuk transaksi ini?',
+                title: 'Perbarui Status Shipping',
+                text: 'Save perubahan status/resi untuk transaksi ini?',
                 icon: 'question',
                 confirmText: 'Ya, simpan',
-                cancelText: 'Batal'
+                cancelText: 'Cancel'
             }).then(function (ok) { if (ok) doSubmit(); });
         } else {
-            if (confirm('Simpan perubahan status pengiriman?')) doSubmit();
+            if (confirm('Save perubahan status pengiriman?')) doSubmit();
         }
     });
 });

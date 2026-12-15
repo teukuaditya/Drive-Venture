@@ -18,15 +18,15 @@
         <div class="container">
             <x-flash-alert class="stext-102 mb-4" />
             <div class="row">
-                <!-- Kolom Kiri: Alamat dan Shipping -->
+                <!-- Left Column: Address and Shipping -->
                 <div class="col-lg-7">
                     <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm">
                         <h3 class="mtext-109 cl2 p-b-30">Delivery</h3>
                         <div id="address-form">
-                            <!-- Alamat Pengiriman -->
+                            <!-- Shipping Address -->
                             <div class="size-204 respon6-next">
 
-                                <!-- Menampilkan Alamat yang Tersimpan -->
+                                <!-- Saved Address -->
                                 @if (auth()->user()->address)
                                     @php
                                         $parsedAddress = \App\Support\AddressFormatter::parse(auth()->user()->address);
@@ -60,7 +60,7 @@
                             </div>
 
                             <div class="d-flex align-items-center gap-2 mt-3 flex-wrap">
-                                <!-- Tampilkan tombol untuk menambah alamat jika belum ada -->
+                                <!-- Show add address button if none -->
                                 @if (!auth()->user()->address)
                                     <button type="button" id="add-address-btn"
                                         class="flex-c-m stext-102 cl0 size-127 bg1 bor14 hov-btn5 p-lr-15 trans-04 pointer"
@@ -78,7 +78,7 @@
                                         Edit Address
                                     </button>
 
-                                    <!-- Tombol Hapus Alamat -->
+                                    <!-- Delete Address Button -->
                                     <form id="delete-address-form" action="/user/address/delete" method="POST" style="display:inline-block; margin-left: 8px;">
                                         @csrf
                                         @method('DELETE')
@@ -171,10 +171,10 @@
 
                             <div class="bor12 p-b-13 mb-3">
                                 <div class="d-flex justify-content-between align-items-center" style="gap:8px;">
-                                    <span class="stext-110 cl2">Kupon:</span>
+                                    <span class="stext-110 cl2">Coupon:</span>
                                     <div style="display:flex;gap:6px;flex:1;max-width:220px;">
                                         <input type="text" id="coupon-code" class="form-control" placeholder="Kode kupon" aria-label="Kode kupon" style="height:34px;font-size:13px;">
-                                        <button type="button" id="apply-coupon-btn" class="flex-c-m stext-102 cl0 bg1 bor14 hov-btn5 p-lr-10 trans-04" style="height:34px;font-size:12px;white-space:nowrap;" aria-label="Terapkan kupon">Apply</button>
+                                        <button type="button" id="apply-coupon-btn" class="flex-c-m stext-102 cl0 bg1 bor14 hov-btn5 p-lr-10 trans-04" style="height:34px;font-size:12px;white-space:nowrap;" aria-label="Apply kupon">Apply</button>
                                     </div>
                                 </div>
                                 <div id="coupon-feedback" class="stext-102" aria-live="polite" style="margin-top:6px;font-size:12px;color:#6B7280;"></div>
@@ -338,7 +338,7 @@
                 totalWeight += {{ $item->product->weight }} * {{ $item->quantity }};
             @endforeach
 
-            // Memuat Destinasi Alamat
+            // Memuat Destinasi Address
             $("#new-destination-name").autocomplete({
                 source: function(request, response) {
                     $.ajax({
@@ -369,7 +369,7 @@
                 }
             });
 
-            // Mengedit Destinasi Alamat
+            // Mengedit Destinasi Address
             $("#edit-destination-name").autocomplete({
                 source: function(request, response) {
                     $.ajax({
@@ -409,7 +409,7 @@
                 $('#edit-destination-id').val('');
             });
 
-            // Simpan alamat baru
+            // Save alamat baru
             $('#save-address-btn').on('click', function(e) {
                 e.preventDefault();
                 console.log('Save Address button clicked');
@@ -420,7 +420,7 @@
                 const destinationId = $('#new-destination-id').val();
 
                 if (name && phone && address && destinationName && !destinationId) {
-                    window.tuToast('Destinasi belum valid', 'Pilih destinasi dari dropdown autocomplete agar ongkir bisa dihitung.', 'warning');
+                    window.tuToast('Destinasi belum valid', 'Select destinasi dari dropdown autocomplete agar ongkir bisa dihitung.', 'warning');
                     return;
                 }
 
@@ -442,23 +442,23 @@
                             if (response.success) {
                                 location.reload();
                             } else {
-                                window.tuToast('Gagal menyimpan', 'Silakan coba lagi.', 'error');
+                                window.tuToast('Failed menyimpan', 'Please coba lagi.', 'error');
                             }
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            window.tuToast('Terjadi kesalahan', 'Silakan coba lagi.', 'error');
+                            window.tuToast('Terjadi kesalahan', 'Please coba lagi.', 'error');
                         },
                         complete: function() {
                             $('#save-address-btn').html('Save Address').attr('disabled', false);
                         }
                     });
                 } else {
-                    window.tuToast('Lengkapi data', 'Harap isi semua field yang diperlukan.', 'warning');
+                    window.tuToast('Lengkapi data', 'Please isi semua field yang diperlukan.', 'warning');
                 }
             });
 
-            //Mengupdate Alamat
+            //Mengupdate Address
             $('#save-edit-address-btn').on('click', function(e) {
                 e.preventDefault();
                 const name = $('#edit-recipient-name').val();
@@ -468,7 +468,7 @@
                 const destinationId = $('#edit-destination-id').val();
 
                 if (name && phone && address && destinationName && !destinationId) {
-                    window.tuToast('Destinasi belum valid', 'Pilih destinasi dari dropdown autocomplete agar ongkir bisa dihitung.', 'warning');
+                    window.tuToast('Destinasi belum valid', 'Select destinasi dari dropdown autocomplete agar ongkir bisa dihitung.', 'warning');
                     return;
                 }
 
@@ -490,12 +490,12 @@
                             if (response.success) {
                                 location.reload();
                             } else {
-                                window.tuToast('Gagal memperbarui', 'Silakan coba lagi.', 'error');
+                                window.tuToast('Failed memperbarui', 'Please coba lagi.', 'error');
                             }
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            window.tuToast('Terjadi kesalahan', 'Silakan coba lagi.', 'error');
+                            window.tuToast('Terjadi kesalahan', 'Please coba lagi.', 'error');
                         },
                         complete: function() {
                             $('#save-edit-address-btn').html('Save Changes').attr('disabled',
@@ -503,7 +503,7 @@
                         }
                     });
                 } else {
-                    window.tuToast('Lengkapi data', 'Harap isi semua field yang diperlukan.', 'warning');
+                    window.tuToast('Lengkapi data', 'Please isi semua field yang diperlukan.', 'warning');
                 }
             });
             // Fungsi untuk mereset status tombol dan indikator loading
@@ -572,10 +572,10 @@
                     },
                     error: function(xhr, status, error) {
                         console.error('AJAX Error:', status, error);
-                        $('#shipping-service').html('<option value="">Gagal memuat ongkir</option>')
+                        $('#shipping-service').html('<option value="">Failed memuat ongkir</option>')
                             .prop('disabled', true).trigger('change');
                         $('#shipping-loading').removeClass('is-visible');
-                        window.tuToast('Gagal memuat ongkir', 'Coba lagi.', 'error');
+                        window.tuToast('Failed memuat ongkir', 'Coba lagi.', 'error');
                     }
                 });
             });
@@ -585,12 +585,12 @@
                 $('#save-edit-address-btn').html('Save Changes').attr('disabled', false);
             }
 
-            // Hapus alamat yang tersimpan
+            // Delete alamat yang tersimpan
             $('#delete-address-btn').on('click', function(e) {
                 e.preventDefault();
                 window.swalConfirm({
-                    title: 'Hapus Alamat',
-                    text: 'Yakin ingin menghapus alamat ini?',
+                    title: 'Delete Address',
+                    text: 'Are you sure you want to menghapus alamat ini?',
                     confirmText: 'Ya, hapus'
                 }).then(function(ok) {
                     if (!ok) return;
@@ -600,11 +600,11 @@
                         data: { _token: '{{ csrf_token() }}' },
                         success: function(response) {
                             if (response.success) { location.reload(); }
-                            else { Swal.fire({ icon: 'error', title: 'Gagal', text: 'Terjadi kesalahan saat menghapus alamat.', confirmButtonColor: '#111827' }); }
+                            else { Swal.fire({ icon: 'error', title: 'Failed', text: 'Terjadi kesalahan saat menghapus alamat.', confirmButtonColor: '#111827' }); }
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            Swal.fire({ icon: 'error', title: 'Gagal', text: 'Gagal menghapus alamat. Coba lagi.', confirmButtonColor: '#111827' });
+                            Swal.fire({ icon: 'error', title: 'Failed', text: 'Failed menghapus alamat. Coba lagi.', confirmButtonColor: '#111827' });
                         }
                     });
                 });
@@ -653,7 +653,7 @@
                 if (!code) {
                     window.checkoutState.coupon = '';
                     window.checkoutState.discount = 0;
-                    $('#coupon-feedback').text('Masukkan kode kupon.').css('color', '#B45309');
+                    $('#coupon-feedback').text('Enter coupon code.').css('color', '#B45309');
                     updateTotal();
                     return;
                 }
@@ -670,14 +670,14 @@
                         } else {
                             window.checkoutState.coupon = '';
                             window.checkoutState.discount = 0;
-                            $('#coupon-feedback').text(res.message || 'Kupon tidak valid.').css('color', '#DC2626');
+                            $('#coupon-feedback').text(res.message || 'Coupon tidak valid.').css('color', '#DC2626');
                         }
                         updateTotal();
                     },
                     error: function(xhr) {
                         window.checkoutState.coupon = '';
                         window.checkoutState.discount = 0;
-                        var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Kupon tidak valid.';
+                        var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Coupon tidak valid.';
                         $('#coupon-feedback').text(msg).css('color', '#DC2626');
                         updateTotal();
                     },
@@ -735,18 +735,18 @@
             }
             shippingCost = parseInt(shippingCost || 0, 10);
 
-            const etd = selectedShippingOption.data('etd'); // Estimasi waktu pengiriman
+            const etd = selectedShippingOption.data('etd'); // Estimate waktu pengiriman
             const courier = $('#courier').val().toUpperCase(); // Courier (e.g., JNE)
             const service = selectedShippingOption.val(); // Mendapatkan layanan (e.g., REG)
 
             if (!service || !shippingCost) {
-                window.tuToast('Pilih layanan pengiriman', 'Pilih layanan pengiriman terlebih dahulu.', 'warning');
+                window.tuToast('Select layanan pengiriman', 'Select layanan pengiriman terlebih dahulu.', 'warning');
                 return;
             }
 
             var checkoutBtn = $('#checkout-btn');
             var checkoutBtnHtml = checkoutBtn.html();
-            checkoutBtn.addClass('checkout-btn-loading').prop('disabled', true).html('<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>Memproses...');
+            checkoutBtn.addClass('checkout-btn-loading').prop('disabled', true).html('<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>Processing...');
 
             // Menambahkan biaya pengiriman ke total gross_amount
             const totalAmount = grossAmount + shippingCost; // Menambahkan biaya pengiriman
@@ -756,10 +756,10 @@
                 order_id: orderId,
                 gross_amount: totalAmount, // Total yang sudah termasuk biaya pengiriman
                 customer_details: customerDetails,
-                shipping_cost: shippingCost, // Kirimkan biaya pengiriman ke backend
-                courier: courier, // Kirimkan kurir
-                service: service, // Kirimkan layanan pengiriman
-                etd: etd, // Kirimkan estimasi waktu
+                shipping_cost: shippingCost, // Sendkan biaya pengiriman ke backend
+                courier: courier, // Sendkan kurir
+                service: service, // Sendkan layanan pengiriman
+                etd: etd, // Sendkan estimasi waktu
                 coupon_code: (window.checkoutState && window.checkoutState.coupon) ? window.checkoutState.coupon : '',
                 items: items, // Menambahkan items ke dalam request
                 _token: '{{ csrf_token() }}'
@@ -780,9 +780,9 @@
                         snap.pay(response.token, {
                             onSuccess: function(result) {
                                 console.log('Payment success:', result);
-                                window.tuToast('Pembayaran berhasil', 'Pesanan Anda sedang diproses.', 'success');
+                                window.tuToast('Payment berhasil', 'Your Order sedang diproses.', 'success');
 
-                                // Kirimkan data status pembayaran ke backend
+                                // Sendkan data status pembayaran ke backend
                                 $.ajax({
                                     url: '/user/checkout/createTransaction', // Ganti dengan endpoint createTransaction
                                     type: 'POST',
@@ -796,13 +796,13 @@
                                         transaction_id: result
                                             .transaction_id, // ID transaksi
                                         gross_amount: result
-                                            .gross_amount, // Jumlah pembayaran
+                                            .gross_amount, // Qty pembayaran
                                         customer_name: "{{ auth()->user()->name }}",
                                         courier: $('#courier')
-                                            .val(), // Kirimkan kurir (contoh: JNE)
+                                            .val(), // Sendkan kurir (contoh: JNE)
                                         courier_service: $(
                                                 '#shipping-service option:selected')
-                                            .val(), // Kirimkan layanan pengiriman (contoh: REG)
+                                            .val(), // Sendkan layanan pengiriman (contoh: REG)
                                         snap_token: response.token,
                                         coupon_code: (window.checkoutState && window.checkoutState.coupon) ? window.checkoutState.coupon : '',
                                         items: items,
@@ -825,15 +825,15 @@
                                     },
                                     error: function(xhr) {
                                         console.error('Error:', xhr.responseText);
-                                        window.tuToast('Gagal memperbarui status', 'Silakan coba lagi.', 'error');
+                                        window.tuToast('Failed memperbarui status', 'Please coba lagi.', 'error');
                                     }
                                 });
                             },
                             onPending: function(result) {
                                 console.log('Payment pending:', result);
-                                window.tuToast('Pembayaran tertunda', 'Silakan selesaikan pembayaran Anda.', 'warning');
+                                window.tuToast('Payment tertunda', 'Please selesaikan pembayaran Anda.', 'warning');
 
-                                // Kirimkan data status pembayaran ke backend saat pembayaran dipilih, meskipun belum selesai
+                                // Sendkan data status pembayaran ke backend saat pembayaran dipilih, meskipun belum selesai
                                 $.ajax({
                                     url: '/user/checkout/createTransaction', // Ganti dengan endpoint createTransaction
                                     type: 'POST',
@@ -845,13 +845,13 @@
                                         transaction_id: result
                                             .transaction_id, // ID transaksi
                                         gross_amount: result
-                                            .gross_amount, // Jumlah pembayaran
+                                            .gross_amount, // Qty pembayaran
                                         customer_name: "{{ auth()->user()->name }}",
                                         courier: $('#courier')
-                                            .val(), // Kirimkan kurir (contoh: JNE)
+                                            .val(), // Sendkan kurir (contoh: JNE)
                                         courier_service: $(
                                                 '#shipping-service option:selected')
-                                            .val(), // Kirimkan layanan pengiriman (contoh: REG)
+                                            .val(), // Sendkan layanan pengiriman (contoh: REG)
                                         snap_token: response.token,
                                         coupon_code: (window.checkoutState && window.checkoutState.coupon) ? window.checkoutState.coupon : '',
                                         items: items,
@@ -867,23 +867,23 @@
                                     error: function(xhr) {
                                         console.error('Error:', xhr
                                             .responseText);
-                                        window.tuToast('Gagal memperbarui status', 'Silakan coba lagi.', 'error');
+                                        window.tuToast('Failed memperbarui status', 'Please coba lagi.', 'error');
                                     }
                                 });
                             },
                             onError: function(result) {
                                 console.error('Payment error:', result);
                                 checkoutBtn.removeClass('checkout-btn-loading').prop('disabled', false).html(checkoutBtnHtml);
-                                window.tuToast('Pembayaran gagal', 'Silakan coba lagi.', 'error');
+                                window.tuToast('Payment gagal', 'Please coba lagi.', 'error');
                             },
                             onClose: function() {
                                 checkoutBtn.removeClass('checkout-btn-loading').prop('disabled', false).html(checkoutBtnHtml);
-                                window.tuToast('Pembayaran dibatalkan', 'Popup pembayaran ditutup.', 'info');
+                                window.tuToast('Payment dibatalkan', 'Popup pembayaran ditutup.', 'info');
                             }
                         });
                     } else {
                         checkoutBtn.removeClass('checkout-btn-loading').prop('disabled', false).html(checkoutBtnHtml);
-                        window.tuToast('Gagal memulai pembayaran', 'Silakan coba lagi.', 'error');
+                        window.tuToast('Failed memulai pembayaran', 'Please coba lagi.', 'error');
                     }
                 },
                 error: function(xhr) {

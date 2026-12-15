@@ -35,7 +35,7 @@
                 </div>
                 <div class="drvn-cw__preview" id="drvnCwPreview" style="display:none;">
                     <img id="drvnCwPreviewImg" src="" alt="Preview">
-                    <button type="button" id="drvnCwPreviewRemove" class="drvn-cw__preview-remove" aria-label="Hapus gambar">&times;</button>
+                    <button type="button" id="drvnCwPreviewRemove" class="drvn-cw__preview-remove" aria-label="Remove image">&times;</button>
                 </div>
                 <form class="drvn-cw__compose" id="drvnCwForm" autocomplete="off">
                     <label class="drvn-cw__attach" for="drvnCwImage" title="Lampirkan gambar">
@@ -46,7 +46,7 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                     </button>
                     <textarea id="drvnCwInput" class="drvn-cw__input" rows="1" placeholder="Tulis pesan..." maxlength="2000" aria-label="Tulis pesan"></textarea>
-                    <button type="submit" class="drvn-cw__send" id="drvnCwSend" aria-label="Kirim pesan" disabled>
+                    <button type="submit" class="drvn-cw__send" id="drvnCwSend" aria-label="Send message" disabled>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                     </button>
                 </form>
@@ -55,7 +55,7 @@
                         <div class="drvn-cw__webcam-head"><strong>Ambil Foto</strong><button type="button" id="drvnCwWebcamClose" class="drvn-cw__webcam-x">&times;</button></div>
                         <div class="drvn-cw__webcam-body"><video id="drvnCwWebcamVideo" autoplay playsinline muted></video><canvas id="drvnCwWebcamCanvas" style="display:none;"></canvas></div>
                         <div class="drvn-cw__webcam-foot">
-                            <button type="button" id="drvnCwWebcamCancel" class="drvn-cw__webcam-btn drvn-cw__webcam-btn--ghost">Batal</button>
+                            <button type="button" id="drvnCwWebcamCancel" class="drvn-cw__webcam-btn drvn-cw__webcam-btn--ghost">Cancel</button>
                             <button type="button" id="drvnCwWebcamCapture" class="drvn-cw__webcam-btn drvn-cw__webcam-btn--primary">Ambil Foto</button>
                         </div>
                     </div>
@@ -64,7 +64,7 @@
                 <div class="drvn-cw__guest">
                     <div class="drvn-cw__empty-icon">🔒</div>
                     <div class="drvn-cw__empty-title">Login untuk mulai chat</div>
-                    <div class="drvn-cw__empty-text">Masuk ke akun Anda agar bisa mengirim pesan ke admin DRVN.STORE.</div>
+                    <div class="drvn-cw__empty-text">Sign in to your account agar bisa mengirim pesan ke admin DRVN.STORE.</div>
                     <a href="{{ route('login') }}" class="drvn-cw__login-btn">Login</a>
                 </div>
             @endauth
@@ -249,8 +249,8 @@
     wrap.dataset.createdAt = m.created_at_iso || '';
     var product = '';
     if (m.product) {
-      var pimg = m.product.image_url ? '<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Produk')+'" class="drvn-cw__product-img">' : '<div class="drvn-cw__product-img"></div>';
-      product = '<a href="'+esc(m.product.url||'#')+'" class="drvn-cw__product" target="_blank">'+pimg+'<div class="drvn-cw__product-body"><div class="drvn-cw__product-label">Produk</div><div class="drvn-cw__product-title">'+esc(m.product.title||'Produk')+'</div><div class="drvn-cw__product-price">'+esc(m.product.price_formatted||'')+'</div></div></a>';
+      var pimg = m.product.image_url ? '<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Product')+'" class="drvn-cw__product-img">' : '<div class="drvn-cw__product-img"></div>';
+      product = '<a href="'+esc(m.product.url||'#')+'" class="drvn-cw__product" target="_blank">'+pimg+'<div class="drvn-cw__product-body"><div class="drvn-cw__product-label">Product</div><div class="drvn-cw__product-title">'+esc(m.product.title||'Product')+'</div><div class="drvn-cw__product-price">'+esc(m.product.price_formatted||'')+'</div></div></a>';
     }
     var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank"><img src="'+esc(m.image_url)+'" alt="Image" class="drvn-cw__img"></a>' : '';
     var body = m.body ? '<div class="drvn-cw__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';

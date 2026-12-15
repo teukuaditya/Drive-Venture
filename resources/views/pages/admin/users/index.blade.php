@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('admin_title', 'Kelola Pengguna')
+@section('admin_title', 'Manage Users')
 
 @section('content')
     <div class="container-fluid">
@@ -32,13 +32,13 @@
                 <form id="usersFilterForm" class="mb-3" method="GET" action="{{ route('admin.users.index') }}">
                     <div class="form-row align-items-end">
                         <div class="col-md-6 mb-2">
-                            <label class="small text-muted mb-1" for="usersFilterQ">Cari</label>
-                            <input type="text" id="usersFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Nama / email / telepon">
+                            <label class="small text-muted mb-1" for="usersFilterQ">Search</label>
+                            <input type="text" id="usersFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Name / email / phone">
                         </div>
                         <div class="col-md-3 mb-2">
                             <label class="small text-muted mb-1" for="usersFilterRole">Role</label>
                             <select id="usersFilterRole" name="role" class="form-control form-control-sm">
-                                <option value="">Semua</option>
+                                <option value="">All</option>
                                 <option value="admin" @selected(($filters['role'] ?? '') === 'admin')>Admin</option>
                                 <option value="user" @selected(($filters['role'] ?? '') === 'user')>{{ __("ui.user") }}</option>
                             </select>
@@ -93,7 +93,7 @@
                         </div>
                         <div class="form-group" id="passwordField" style="margin-bottom:0;">
                             <label for="password" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.password") }}</label>
-                            <input type="password" id="password" name="password" class="form-control" placeholder="{{ app()->getLocale()=='en' ? 'Enter password (leave blank to keep)' : 'Masukkan password (kosongkan untuk tetap)' }}" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
+                            <input type="password" id="password" name="password" class="form-control" placeholder="{{ app()->getLocale()=='en' ? 'Enter password (leave blank to keep)' : 'Enter password (leave blank to keep)' }}" style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                         </div>
                     </div>
                     <div class="modal-footer" style="padding:14px 20px;border-top:1px solid #EEF2F7;background:#FCFDFF;gap:8px;">
@@ -120,7 +120,7 @@
                     wrap.innerHTML = data.html || wrap.innerHTML;
                     if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' total users';
                     if (push) window.history.pushState({ usersUrl: url }, '', url);
-                }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Gagal memuat data user.','err'); })
+                }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Failed to load user data.','err'); })
                 .finally(function(){ wrap.style.opacity=''; wrap.style.pointerEvents=''; });
         }
         if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadUsers(a.href,true); });
@@ -166,13 +166,13 @@
                 modal.find('#passwordField').show(); // Selalu tampilkan untuk add user
             }
 
-            // Ubah form action untuk Edit atau Add
+            // Change form action untuk Edit atau Add
             if (id) {
                 modal.find('form').attr('action', '/admin/users/' + id); // URL untuk update
                 modal.find('form').append('@method('PUT')'); // Method spoofing untuk PUT (Edit)
             } else {
                 modal.find('form').attr('action', '{{ route('admin.users.store') }}'); // URL untuk store
-                modal.find('form').find('input[name="_method"]').remove(); // Hapus method spoofing jika tambah
+                modal.find('form').find('input[name="_method"]').remove(); // Delete method spoofing jika tambah
             }
         });
     </script>

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('admin_title', 'Kelola Produk')
+@section('admin_title', 'Manage Products')
 
 @section('content')
     <div class="container-fluid">
@@ -32,13 +32,13 @@
                 <form id="productsFilterForm" class="mb-3" method="GET" action="{{ route('admin.products.index') }}">
                     <div class="form-row align-items-end">
                         <div class="col-md-5 mb-2">
-                            <label class="small text-muted mb-1" for="productsFilterQ">Cari</label>
+                            <label class="small text-muted mb-1" for="productsFilterQ">Search</label>
                             <input type="text" id="productsFilterQ" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control form-control-sm" placeholder="Judul / brand / kategori">
                         </div>
                         <div class="col-md-4 mb-2">
                             <label class="small text-muted mb-1" for="productsFilterCategory">{{ __("ui.category") }}</label>
                             <select id="productsFilterCategory" name="category" class="form-control form-control-sm">
-                                <option value="">Semua</option>
+                                <option value="">All</option>
                                 @foreach($categories as $cat)
                                     <option value="{{ $cat->id }}" @selected(($filters['category'] ?? '') == (string)$cat->id)>{{ $cat->category_name }}</option>
                                 @endforeach
@@ -56,7 +56,7 @@
         </div>
     </div>
 
-    <!-- Modal untuk Create dan Edit Produk -->
+    <!-- Modal untuk Create dan Edit Product -->
     <div class="modal fade" id="productModal" tabindex="-1" role="dialog" aria-labelledby="productModalLabel"
         aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
@@ -98,13 +98,13 @@
 
                             <div class="form-group" style="margin:0;grid-column:1 / -1;">
                                 <label for="title" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.product_name") }}</label>
-                                <input type="text" class="form-control" name="title" id="title" value="{{ old('title') }}" placeholder="Nama produk"
+                                <input type="text" class="form-control" name="title" id="title" value="{{ old('title') }}" placeholder="Product name"
                                     style="height:40px;border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;">
                             </div>
 
                             <div class="form-group" style="margin:0;grid-column:1 / -1;">
                                 <label for="description" style="font-size:12px;font-weight:600;color:#334155;margin-bottom:4px;">{{ __("ui.description") }}</label>
-                                <textarea class="form-control" name="description" id="description" rows="2" placeholder="Deskripsi produk"
+                                <textarea class="form-control" name="description" id="description" rows="2" placeholder="Product description"
                                     style="border-radius:10px;border:1px solid #DDE5F0;padding:8px 12px;font-size:13px;box-shadow:none;resize:vertical;">{{ old('description') }}</textarea>
                             </div>
 
@@ -138,7 +138,7 @@
                                             <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#334155;margin:0 0 6px;">
                                                 <input type="checkbox" class="letter-size-check" data-size="{{ $sz }}"> {{ $sz }}
                                             </label>
-                                            <input type="number" min="0" class="form-control letter-size-stock" data-size="{{ $sz }}" placeholder="Stok" disabled
+                                            <input type="number" min="0" class="form-control letter-size-stock" data-size="{{ $sz }}" placeholder="Stock" disabled
                                                 style="height:36px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;box-shadow:none;">
                                         </div>
                                         @endforeach
@@ -170,7 +170,7 @@
                                 <div class="form-group" style="margin:0;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
                                     <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.image_n", ["n"=>1]) }}</label>
                                     <div class="adm-file-picker" style="padding:8px;gap:6px;">
-                                        <label for="image1" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Pilih</label>
+                                        <label for="image1" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Select</label>
                                         <span class="adm-file-name" data-file-name-for="image1" style="font-size:11px;">No file</span>
                                         <input type="file" name="image1" id="image1" class="adm-file-input" accept="image/*">
                                     </div>
@@ -181,7 +181,7 @@
                                 <div class="form-group" style="margin:0;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
                                     <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.image_n", ["n"=>2]) }}</label>
                                     <div class="adm-file-picker" style="padding:8px;gap:6px;">
-                                        <label for="image2" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Pilih</label>
+                                        <label for="image2" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Select</label>
                                         <span class="adm-file-name" data-file-name-for="image2" style="font-size:11px;">No file</span>
                                         <input type="file" name="image2" id="image2" class="adm-file-input" accept="image/*">
                                     </div>
@@ -192,7 +192,7 @@
                                 <div class="form-group" style="margin:0;padding:10px;border:1px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
                                     <label style="font-size:12px;font-weight:600;color:#334155;margin-bottom:6px;">{{ __("ui.image_n", ["n"=>3]) }}</label>
                                     <div class="adm-file-picker" style="padding:8px;gap:6px;">
-                                        <label for="image3" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Pilih</label>
+                                        <label for="image3" class="adm-file-btn" style="padding:6px 8px;font-size:11px;"><i class="fas fa-cloud-upload-alt"></i> Select</label>
                                         <span class="adm-file-name" data-file-name-for="image3" style="font-size:11px;">No file</span>
                                         <input type="file" name="image3" id="image3" class="adm-file-input" accept="image/*">
                                     </div>
@@ -228,7 +228,7 @@
                         wrap.innerHTML = data.html || wrap.innerHTML;
                         if (meta && typeof data.total !== 'undefined') meta.textContent = data.total + ' products';
                         if (push) window.history.pushState({ productsUrl: url }, '', url);
-                    }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Gagal memuat produk.','err'); })
+                    }).catch(function(){ if(window.admin&&window.admin.toast) window.admin.toast('Failed memuat produk.','err'); })
                     .finally(function(){ wrap.style.opacity=''; wrap.style.pointerEvents=''; });
             }
             if (wrap) wrap.addEventListener('click', function(e){ var a=e.target.closest('.pagination a'); if(!a) return; e.preventDefault(); loadProducts(a.href,true); });
@@ -311,9 +311,9 @@
                 '<div class="number-size-item" style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;min-width:110px;background:#F8FAFC;">' +
                     '<div class="d-flex align-items-center justify-content-between" style="gap:8px;margin-bottom:6px;">' +
                         '<input type="text" class="form-control number-size-label" value="'+safeSize+'" placeholder="Ukuran" style="height:34px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;font-weight:600;">' +
-                        '<button type="button" class="btn btn-sm number-size-remove" title="Hapus" style="border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;padding:4px 8px;line-height:1;">&times;</button>' +
+                        '<button type="button" class="btn btn-sm number-size-remove" title="Delete" style="border-radius:8px;background:#FEE2E2;color:#DC2626;border:1px solid #FECACA;padding:4px 8px;line-height:1;">&times;</button>' +
                     '</div>' +
-                    '<input type="number" min="0" class="form-control number-size-stock" value="'+valStock+'" placeholder="Stok" style="height:36px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;">' +
+                    '<input type="number" min="0" class="form-control number-size-stock" value="'+valStock+'" placeholder="Stock" style="height:36px;border-radius:8px;border:1px solid #DDE5F0;padding:6px 8px;font-size:12px;">' +
                 '</div>'
             );
             $('#numberSizeRows').append($row);

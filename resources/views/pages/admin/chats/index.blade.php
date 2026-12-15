@@ -7,7 +7,7 @@
     <div class="adm-page-header">
         <div>
             <div class="adm-page-header__eyebrow"><i class="fas fa-comments"></i> {{ __('ui.eyebrow_support') }}</div>
-            <h1 class="adm-page-header__title">Chat Pelanggan</h1>
+            <h1 class="adm-page-header__title">Customer Chat</h1>
             <p class="adm-page-header__sub">Balas pesan pelanggan dan kirim gambar jika diperlukan.</p>
         </div>
     </div>
@@ -129,12 +129,12 @@
                 <div class="chat-compose">
                     <div id="chatPreviewWrap" class="chat-preview" style="display:none;">
                         <img id="chatPreviewImg" src="" alt="Preview">
-                        <button type="button" id="chatRemoveImage" class="chat-preview__remove" aria-label="Hapus gambar">&times;</button>
+                        <button type="button" id="chatRemoveImage" class="chat-preview__remove" aria-label="Remove image">&times;</button>
                     </div>
                     <form id="chatForm" enctype="multipart/form-data" autocomplete="off">
                         @csrf
                         <div class="chat-compose__row">
-                            <label for="chatImage" class="chat-compose__attach" title="{{ app()->getLocale()==='en' ? 'Choose image' : 'Pilih gambar' }}"><i class="fas fa-image"></i></label>
+                            <label for="chatImage" class="chat-compose__attach" title="{{ app()->getLocale()==='en' ? 'Choose image' : 'Choose image' }}"><i class="fas fa-image"></i></label>
                             <input type="file" id="chatImage" accept="image/*" style="display:none;">
                             <button type="button" id="chatCameraBtn" class="chat-compose__attach" title="Ambil dari kamera"><i class="fas fa-camera"></i></button>
                             <input type="file" id="chatCamera" accept="image/*" capture="environment" style="display:none;">
@@ -362,8 +362,8 @@
         wrap.dataset.createdAt = m.created_at_iso || '';
         var product = '';
         if (m.product) {
-            var pimg = m.product.image_url ? '<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Produk')+'" class="chat-product__img">' : '<div class="chat-product__img"></div>';
-            product = '<a href="'+esc(m.product.url || '#')+'" class="chat-product" target="_blank">'+pimg+'<div class="chat-product__body"><div class="chat-product__label"><i class="fas fa-tag"></i> Produk</div><div class="chat-product__title">'+esc(m.product.title||'Produk')+'</div><div class="chat-product__price">'+esc(m.product.price_formatted||'')+'</div></div></a>';
+            var pimg = m.product.image_url ? '<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Product')+'" class="chat-product__img">' : '<div class="chat-product__img"></div>';
+            product = '<a href="'+esc(m.product.url || '#')+'" class="chat-product" target="_blank">'+pimg+'<div class="chat-product__body"><div class="chat-product__label"><i class="fas fa-tag"></i> Product</div><div class="chat-product__title">'+esc(m.product.title||'Product')+'</div><div class="chat-product__price">'+esc(m.product.price_formatted||'')+'</div></div></a>';
         }
         var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank" class="chat-msg__image-link"><img src="'+esc(m.image_url)+'" alt="Image" class="chat-msg__image"></a>' : '';
         var body = m.body ? '<div class="chat-msg__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
@@ -451,10 +451,10 @@
         fetch(storeUrl, { method:'POST', headers:{'X-CSRF-TOKEN':csrf,'Accept':'application/json'}, body:fd })
             .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,data:d}; }); })
             .then(function(res){
-                if(!res.ok) throw new Error(res.data.message || 'Gagal mengirim pesan');
+                if(!res.ok) throw new Error(res.data.message || 'Failed to send message');
                 renderMessage(res.data.message);
                 form.reset(); setSelectedImage(null); bodyInput.style.height='auto'; scrollBottom();
-            }).catch(function(err){ if (window.admin && window.admin.toast) window.admin.toast(err.message || 'Gagal mengirim pesan', 'err'); else console.error(err); })
+            }).catch(function(err){ if (window.admin && window.admin.toast) window.admin.toast(err.message || 'Failed to send message', 'err'); else console.error(err); })
             .finally(function(){ sendBtn.disabled=false; bodyInput.focus(); });
     });
 
@@ -521,7 +521,7 @@
                 if (data.conversation && data.conversation.user_last_read_at) updateReadTicks(data.conversation.user_last_read_at);
                 scrollBottom();
             }).catch(function () {
-                messagesEl.innerHTML = '<div class="chat-empty" id="chatEmpty"><i class="fas fa-exclamation-circle"></i><p>Gagal memuat pesan.</p></div>';
+                messagesEl.innerHTML = '<div class="chat-empty" id="chatEmpty"><i class="fas fa-exclamation-circle"></i><p>Failed to load messages.</p></div>';
             });
     }
 

@@ -62,26 +62,26 @@
     <div class="invoice-body">
     <div class="head">
         <div class="brand">
-            <div class="eyebrow">Invoice Pesanan</div>
+            <div class="eyebrow">Order Invoice</div>
             <h1>Drive Venture</h1>
             <div class="muted">Terima kasih telah berbelanja di Drive Venture.</div>
         </div>
         <div class="meta">
             <div class="order-id">{{ $transaction->order_id }}</div>
             <div class="muted">{{ optional($transaction->transaction_time ?? $transaction->created_at)->format('d M Y, H:i') }}</div>
-            <div class="pill {{ $transaction->isPaid() ? 'is-paid' : '' }}">Pembayaran: {{ $transaction->paymentStatusLabel() }}</div>
-            <div class="pill">Pengiriman: {{ $transaction->shippingStatusLabel() }}</div>
+            <div class="pill {{ $transaction->isPaid() ? 'is-paid' : '' }}">Payment: {{ $transaction->paymentStatusLabel() }}</div>
+            <div class="pill">Shipping: {{ $transaction->shippingStatusLabel() }}</div>
         </div>
     </div>
 
     <div class="info-grid">
         <div class="info-card">
-            <strong>Pelanggan</strong>
+            <strong>Customer</strong>
             <div class="name">{{ $transaction->customer_name ?? $transaction->user->name ?? '-' }}</div>
             <div class="muted">{{ $transaction->user->email ?? '-' }}</div>
         </div>
         <div class="info-card">
-            <strong>Alamat Pengiriman</strong>
+            <strong>Shipping Address</strong>
             <div class="name">{{ $transaction->recipient_name ?? '-' }}</div>
             <div class="muted">{{ $transaction->recipient_phone ?? '-' }}</div>
             <div class="muted">{{ $transaction->shipping_address ?? '-' }}</div>
@@ -93,9 +93,9 @@
     <table>
         <thead>
             <tr>
-                <th>Produk</th>
+                <th>Product</th>
                 <th>Varian</th>
-                <th class="right">Harga</th>
+                <th class="right">Price</th>
                 <th class="right">Qty</th>
                 <th class="right">{{ __("ui.subtotal") }}</th>
             </tr>
@@ -115,9 +115,9 @@
                 <td>
                     <div class="product-cell">
                         <div class="img-skel" style="width:52px;height:52px;border-radius:10px;overflow:hidden;flex-shrink:0;">
-                            <img src="{{ $imgUrl }}" alt="{{ $d->product_name ?? 'Produk' }}" class="product-thumb img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                            <img src="{{ $imgUrl }}" alt="{{ $d->product_name ?? 'Product' }}" class="product-thumb img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
                         </div>
-                        <span class="product-name">{{ $d->product_name ?? $d->product->title ?? 'Produk' }}</span>
+                        <span class="product-name">{{ $d->product_name ?? $d->product->title ?? 'Product' }}</span>
                     </div>
                 </td>
                 <td>{{ $d->variant ?? '-' }}</td>
@@ -139,14 +139,14 @@
         @endif
         <div class="totals">
             <div><span>Subtotal Item</span><span>Rp {{ number_format((int) ($transaction->subtotal_items ?? 0), 0, ',', '.') }}</span></div>
-            <div><span>Ongkir</span><span>Rp {{ number_format((int) ($transaction->shipping_cost ?? 0), 0, ',', '.') }}</span></div>
-            <div><span>Diskon</span><span>- Rp {{ number_format((int) ($transaction->discount ?? 0), 0, ',', '.') }}</span></div>
+            <div><span>Shipping</span><span>Rp {{ number_format((int) ($transaction->shipping_cost ?? 0), 0, ',', '.') }}</span></div>
+            <div><span>Discount</span><span>- Rp {{ number_format((int) ($transaction->discount ?? 0), 0, ',', '.') }}</span></div>
             <div class="grand"><span>{{ __("ui.total") }}</span><span>Rp {{ number_format((int) ($transaction->grand_total ?? $transaction->gross_amount), 0, ',', '.') }}</span></div>
         </div>
     </div>
 
     <div class="actions">
-        <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
         <a class="btn" href="{{ route('user.order.index') }}">{{ __('ui.back') }}</a>
     </div>
     <div class="footer-note">Ini adalah invoice yang dibuat secara otomatis oleh Drive Venture.</div>

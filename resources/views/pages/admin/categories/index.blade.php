@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('admin_title', 'Kelola Kategori')
+@section('admin_title', 'Manage Categories')
 
 @section('content')
     <div class="container-fluid">
@@ -81,7 +81,7 @@
                                                 </a>
                                                 <form action="{{ route('admin.categories.destroy', $category->id) }}"
                                                     method="POST" class="m-0"
-                                                    data-confirm="{{ app()->getLocale()==='en' ? 'Are you sure you want to delete this category?' : 'Yakin ingin menghapus kategori ini?' }}" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.category') }}">
+                                                    data-confirm="{{ app()->getLocale()==='en' ? 'Are you sure you want to delete this category?' : 'Are you sure you want to delete this category?' }}" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.category') }}">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent">
@@ -201,13 +201,13 @@
                 modal.find('#image-preview').html('');
             }
 
-            // Ubah form action untuk Edit atau Add
+            // Change form action untuk Edit atau Add
             if (id) {
                 modal.find('form').attr('action', '/admin/categories/' + id); // URL untuk update
                 modal.find('form').append('@method('PUT')'); // Method spoofing untuk PUT (Edit)
             } else {
                 modal.find('form').attr('action', '{{ route('admin.categories.store') }}'); // URL untuk store
-                modal.find('form').find('input[name="_method"]').remove(); // Hapus method spoofing jika tambah
+                modal.find('form').find('input[name="_method"]').remove(); // Delete method spoofing jika tambah
             }
         });
     </script>

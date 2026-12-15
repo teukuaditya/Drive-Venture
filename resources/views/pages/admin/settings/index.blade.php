@@ -90,7 +90,7 @@
                             <div class="custom-control custom-switch">
                                 <input type="hidden" name="show_out_of_stock" value="0">
                                 <input type="checkbox" class="custom-control-input" id="show_out_of_stock" name="show_out_of_stock" value="1" {{ $showOos ? 'checked' : '' }}>
-                                <label class="custom-control-label" for="show_out_of_stock" style="font-size:12px;font-weight:600;color:#334155;">Tampilkan Produk Habis Stok</label>
+                                <label class="custom-control-label" for="show_out_of_stock" style="font-size:12px;font-weight:600;color:#334155;">Show Out of Stock Products</label>
                             </div>
                             <small class="text-muted">{{ $defaults['show_out_of_stock']['desc'] }}</small>
                         </div>
@@ -110,7 +110,7 @@
                                     <div class="p-2" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;display:inline-flex;align-items:center;gap:10px;">
                                         <img src="{{ $val ? asset('storage/'.$val) : '' }}" alt="{{ $meta['label'] }}" id="{{ $key }}_preview_img" style="max-height:48px;max-width:140px;object-fit:contain;{{ $val ? '' : 'display:none;' }}">
                                         <button type="button" class="btn btn-sm btn-outline-danger adm-branding-delete" data-target="{{ $key }}" style="border-radius:8px;font-size:11px;font-weight:600;padding:5px 10px;">
-                                            <i class="fas fa-trash-alt"></i> Hapus
+                                            <i class="fas fa-trash-alt"></i> Delete
                                         </button>
                                     </div>
                                 </div>
@@ -118,13 +118,13 @@
                                 <div class="adm-branding-delete-note d-none" id="{{ $key }}_delete_note" style="margin-bottom:10px;">
                                     <div style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:10px;padding:8px 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                                         <span><i class="fas fa-exclamation-circle mr-1"></i>{!! __('ui.photo_delete_on_save') !!}</span>
-                                        <button type="button" class="btn btn-sm btn-light adm-branding-undo" data-target="{{ $key }}" style="border-radius:8px;font-size:11px;font-weight:600;padding:4px 10px;border:1px solid #E5E7EB;">Batalkan</button>
+                                        <button type="button" class="btn btn-sm btn-light adm-branding-undo" data-target="{{ $key }}" style="border-radius:8px;font-size:11px;font-weight:600;padding:4px 10px;border:1px solid #E5E7EB;">Cancelkan</button>
                                     </div>
                                 </div>
 
                                 <div class="adm-file-picker">
                                     <label for="{{ $key }}" class="adm-file-btn"><i class="fas fa-cloud-upload-alt"></i> {{ __('ui.choose_file') }}</label>
-                                    <span class="adm-file-name" id="{{ $key }}_file_name" data-file-name-for="{{ $key }}">{{ $val ? basename($val) : (app()->getLocale()==='en' ? 'No file chosen' : 'Belum ada file dipilih') }}</span>
+                                    <span class="adm-file-name" id="{{ $key }}_file_name" data-file-name-for="{{ $key }}">{{ $val ? basename($val) : (app()->getLocale()==='en' ? 'No file chosen' : 'No file chosen') }}</span>
                                     <input type="file" name="{{ $key }}" id="{{ $key }}" class="adm-file-input" accept="image/*{{ $key === 'store_favicon' ? ',.ico' : '' }}">
                                 </div>
                                 <small class="text-muted d-block mt-1" style="font-size:11px;line-height:1.3;">{{ $meta['desc'] }}</small>
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (note) note.classList.toggle('d-none', !shouldDelete);
     if (shouldDelete) {
       if (input) input.value = '';
-      if (name) name.textContent = 'Belum ada file dipilih';
+      if (name) name.textContent = 'No file chosen';
     }
   }
 

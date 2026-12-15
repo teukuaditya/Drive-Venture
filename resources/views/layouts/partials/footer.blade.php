@@ -99,7 +99,7 @@
 
         </div>
 
-        {{-- Pembayaran + copyright --}}
+        {{-- Payment + copyright --}}
         <div class="site-footer__bottom">
             <div class="site-footer__pays flex-w">
                 <span class="m-all-1"><img src="{{ asset('images/icons/payments/visa.svg') }}" alt="Visa"></span>

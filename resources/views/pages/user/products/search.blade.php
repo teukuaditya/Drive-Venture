@@ -33,7 +33,7 @@
                 type="text"
                 id="liveSearchInput"
                 name="query"
-                placeholder="{{ app()->getLocale()=='en' ? 'Search other products...' : 'Cari produk lain...' }}"
+                placeholder="{{ app()->getLocale()=='en' ? 'Search other products...' : 'Search other products...' }}"
                 value="{{ request('query', $query) }}"
                 autocomplete="off"
                 style="border-radius: 999px; height: 44px; width: 320px;">
@@ -41,12 +41,12 @@
                     type="submit"
                     style="border-radius: 999px; height: 44px; padding: 0 20px; background-color: #6366F1; color: #FFFFFF; font-weight: 600; border: none;">
                 <i class="icon-search cl0 m-r-6 fs-15 zmdi zmdi-search"></i>
-                Cari
+                Search
             </button>
         </form>
     </div>
 
-    <!-- Products (4 Produk ke kanan di layar laptop/desktop) -->
+    <!-- Products (4 Products ke kanan di layar laptop/desktop) -->
     <div class="row isotope-grid product-grid-transition" id="productGrid">
         @include('pages.user.products._partials.grid-items', ['products' => $products])
     </div>

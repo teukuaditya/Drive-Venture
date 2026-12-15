@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Daftar | DRVN')
+@section('title', 'Register | DRVN')
 @section('hide-header', true)
 @section('hide-footer', true)
 @section('body-class', 'auth-page')
@@ -116,10 +116,10 @@
                 </a>
             </div>
             <a href="{{ route('user.home') }}" class="app-auth__back">
-                <i class="fa fa-arrow-left"></i> Kembali ke beranda
+                <i class="fa fa-arrow-left"></i> Back to home
             </a>
             <div class="app-auth__head">
-                <h2>Daftar akun baru</h2>
+                <h2>Create a new account</h2>
                 <p>Lengkapi data berikut — semuanya cepat.</p>
             </div>
 
@@ -141,7 +141,7 @@
                            value="{{ old('name') }}" required autocomplete="name" autofocus
                            aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
                            class="@error('name') is-invalid @enderror">
-                    <label for="name">Nama Lengkap</label>
+                    <label for="name">Full Name</label>
                     @error('name')
                         <span class="app-auth__error-msg" role="alert">
                             <i class="fa fa-exclamation-circle"></i> {{ $message }}
@@ -169,7 +169,7 @@
                                class="@error('password') is-invalid @enderror">
                         <label for="password">Password</label>
                         <button type="button" class="pass-toggle" data-target="password"
-                                aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
+                                aria-label="Show password" title="Show password" aria-pressed="false">
                             <i class="fa fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -187,7 +187,7 @@
                                class="@error('password_confirmation') is-invalid @enderror">
                         <label for="password-confirm">Ulangi Password</label>
                         <button type="button" class="pass-toggle" data-target="password-confirm"
-                                aria-label="Tampilkan password" title="Tampilkan password" aria-pressed="false">
+                                aria-label="Show password" title="Show password" aria-pressed="false">
                             <i class="fa fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>

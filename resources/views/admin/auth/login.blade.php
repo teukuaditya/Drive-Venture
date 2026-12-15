@@ -269,7 +269,7 @@
         <div class="admin-login__card">
             <div class="admin-login__eyebrow"><i class="fa fa-shield" aria-hidden="true"></i> Admin Panel</div>
             <h1 class="admin-login__title">Login Admin</h1>
-            <p class="admin-login__sub">Masuk untuk mengelola dashboard dan data toko.</p>
+            <p class="admin-login__sub">Sign in to manage the dashboard and store data.</p>
 
             @if ($errors->any())
                 <div class="admin-login__alert" role="alert" aria-live="assertive">
@@ -302,7 +302,7 @@
                                class="{{ $errors->any() ? 'is-invalid' : '' }}">
                         <label for="password">Password</label>
                         <button type="button" class="admin-login__toggle" data-target="password"
-                                aria-label="Tampilkan password" aria-pressed="false" title="Tampilkan password">
+                                aria-label="Show password" aria-pressed="false" title="Show password">
                             <i class="fa fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
@@ -315,12 +315,12 @@
                     </label>
                 </div>
 
-                <button type="submit" class="admin-login__submit">Masuk ke Dashboard</button>
+                <button type="submit" class="admin-login__submit">Sign in to Dashboard</button>
             </form>
 
             <div class="admin-login__footer">
                 <a class="admin-login__back" href="{{ route('user.home') }}">
-                    <i class="fa fa-arrow-left" aria-hidden="true"></i> Kembali ke toko
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i> Back to store
                 </a>
             </div>
         </div>
@@ -335,8 +335,8 @@
             var show = input.type === 'password';
             input.type = show ? 'text' : 'password';
             btn.innerHTML = '<i class="fa ' + (show ? 'fa-eye-slash' : 'fa-eye') + '" aria-hidden="true"></i>';
-            btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
-            btn.setAttribute('title', show ? 'Sembunyikan password' : 'Tampilkan password');
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            btn.setAttribute('title', show ? 'Hide password' : 'Show password');
             btn.setAttribute('aria-pressed', show ? 'true' : 'false');
             input.focus({ preventScroll: true });
         });

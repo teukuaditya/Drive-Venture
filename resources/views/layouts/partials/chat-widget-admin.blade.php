@@ -11,11 +11,11 @@
     <div class="drvn-acw__panel" id="drvnAcwPanel" role="dialog" aria-label="Chat Admin" aria-modal="false" aria-hidden="true">
         <div class="drvn-acw__header">
             <div class="drvn-acw__header-left">
-                <button type="button" class="drvn-acw__icon-btn drvn-acw__back" id="drvnAcwBack" aria-label="Kembali" style="display:none;">
+                <button type="button" class="drvn-acw__icon-btn drvn-acw__back" id="drvnAcwBack" aria-label="Back" style="display:none;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
                 <div>
-                    <div class="drvn-acw__title" id="drvnAcwTitle">Chat Pelanggan</div>
+                    <div class="drvn-acw__title" id="drvnAcwTitle">Chat Customer</div>
                     <div class="drvn-acw__subtitle" id="drvnAcwSubtitle">Admin inbox</div>
                 </div>
             </div>
@@ -30,7 +30,7 @@
                 <div class="drvn-acw__messages" id="drvnAcwMessages"></div>
                 <div class="drvn-acw__preview" id="drvnAcwPreview" style="display:none;">
                     <img id="drvnAcwPreviewImg" src="" alt="Preview">
-                    <button type="button" id="drvnAcwPreviewRemove" class="drvn-acw__preview-remove" aria-label="Hapus gambar">&times;</button>
+                    <button type="button" id="drvnAcwPreviewRemove" class="drvn-acw__preview-remove" aria-label="Remove image">&times;</button>
                 </div>
                 <form class="drvn-acw__compose" id="drvnAcwForm" autocomplete="off">
                     <label class="drvn-acw__attach" for="drvnAcwImage" title="Lampirkan gambar">
@@ -50,7 +50,7 @@
                         <div class="drvn-acw__webcam-head"><strong>Ambil Foto</strong><button type="button" id="drvnAcwWebcamClose" class="drvn-acw__webcam-x">&times;</button></div>
                         <div class="drvn-acw__webcam-body"><video id="drvnAcwWebcamVideo" autoplay playsinline muted></video><canvas id="drvnAcwWebcamCanvas" style="display:none;"></canvas></div>
                         <div class="drvn-acw__webcam-foot">
-                            <button type="button" id="drvnAcwWebcamCancel" class="drvn-acw__webcam-btn drvn-acw__webcam-btn--ghost">Batal</button>
+                            <button type="button" id="drvnAcwWebcamCancel" class="drvn-acw__webcam-btn drvn-acw__webcam-btn--ghost">Cancel</button>
                             <button type="button" id="drvnAcwWebcamCapture" class="drvn-acw__webcam-btn drvn-acw__webcam-btn--primary">Ambil Foto</button>
                         </div>
                     </div>
@@ -207,7 +207,7 @@
     var wrap=document.createElement('div'); wrap.className='drvn-acw__msg '+(m.is_mine?'is-me':'is-user');
     wrap.dataset.createdAt = m.created_at_iso || '';
     var product='';
-    if(m.product){var pimg=m.product.image_url?'<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Produk')+'" class="drvn-acw__product-img">':'<div class="drvn-acw__product-img"></div>';product='<a href="'+esc(m.product.url||'#')+'" class="drvn-acw__product" target="_blank">'+pimg+'<div class="drvn-acw__product-body"><div class="drvn-acw__product-label">Produk</div><div class="drvn-acw__product-title">'+esc(m.product.title||'Produk')+'</div><div class="drvn-acw__product-price">'+esc(m.product.price_formatted||'')+'</div></div></a>'; }
+    if(m.product){var pimg=m.product.image_url?'<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Product')+'" class="drvn-acw__product-img">':'<div class="drvn-acw__product-img"></div>';product='<a href="'+esc(m.product.url||'#')+'" class="drvn-acw__product" target="_blank">'+pimg+'<div class="drvn-acw__product-body"><div class="drvn-acw__product-label">Product</div><div class="drvn-acw__product-title">'+esc(m.product.title||'Product')+'</div><div class="drvn-acw__product-price">'+esc(m.product.price_formatted||'')+'</div></div></a>'; }
     var img=m.image_url?'<a href="'+esc(m.image_url)+'" target="_blank"><img src="'+esc(m.image_url)+'" class="drvn-acw__img" alt="img"></a>':'';
     var body=m.body?'<div class="drvn-acw__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>':'';
     var ticks=m.is_mine?'<span class="drvn-acw__ticks '+(m.is_read?'is-read':'')+'"><svg width="16" height="11" viewBox="0 0 16 11" fill="none"><path d="M1 5.5L4 8.5L10 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 5.5L9 8.5L15 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'';
@@ -216,16 +216,16 @@
     wrap.innerHTML='<div class="drvn-acw__bubble'+(imageOnly?' is-image-only':(hasImage?' has-image':''))+'">'+product+img+body+'<div class="drvn-acw__meta">'+esc(m.sender_name)+' · '+esc(m.created_at||'')+' '+ticks+'</div></div>';
     msgsEl.appendChild(wrap); lastId=Math.max(lastId, parseInt(m.id,10)||0);
   }
-  function showList(){chatEl.style.display='none';listEl.style.display='';backBtn.style.display='none';titleEl.textContent='Chat Pelanggan';subEl.textContent='Admin inbox';currentId=null;clearInterval(pollTimer);}
+  function showList(){chatEl.style.display='none';listEl.style.display='';backBtn.style.display='none';titleEl.textContent='Chat Customer';subEl.textContent='Admin inbox';currentId=null;clearInterval(pollTimer);}
   function openConv(id,name,email){
     currentId=id; lastId=0; lastDateKey=null; msgsEl.innerHTML='<div class="drvn-acw__empty">Memuat...</div>';
     listEl.style.display='none'; chatEl.style.display='flex'; backBtn.style.display='inline-flex';
-    titleEl.textContent=name||'Pelanggan'; subEl.textContent=email||'';
+    titleEl.textContent=name||'Customer'; subEl.textContent=email||'';
     fetch(fetchTpl.replace('__ID__',id)+'?after=0',{headers:{'Accept':'application/json'}})
       .then(function(r){return r.json();})
       .then(function(d){
         msgsEl.innerHTML=''; lastId=0; lastDateKey=null;
-        if(d.conversation){ titleEl.textContent=d.conversation.name||name||'Pelanggan'; subEl.textContent=d.conversation.email||email||''; }
+        if(d.conversation){ titleEl.textContent=d.conversation.name||name||'Customer'; subEl.textContent=d.conversation.email||email||''; }
         (d.messages||[]).forEach(renderMsg);
         if(!(d.messages||[]).length) msgsEl.innerHTML='<div class="drvn-acw__empty">{{ __('ui.no_messages') }}.</div>';
         if(d.conversation && d.conversation.user_last_read_at) updateReadTicks(d.conversation.user_last_read_at);

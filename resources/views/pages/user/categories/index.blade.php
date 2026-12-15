@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Kategori | DRVN')
+@section('title', 'Category | DRVN')
 
 @section('content')
 <div class="cat-page">
@@ -17,7 +17,7 @@
                 Shop by Category
             </h1>
             <p class="cat-hero__sub cat-hero-anim" style="--d: 180ms">
-                Dirancang untuk bergerak. Pilih gayamu.
+                Designed to move. Choose your style.
             </p>
         </div>
     </header>
@@ -54,7 +54,7 @@
                     <p class="cat-editorial__desc">Dari jalanan ke arena, temukan gear yang siap menemani setiap langkah dan gaya lo.</p>
                     <div class="cat-editorial__actions">
                         <a href="{{ route('user.products.index') }}" class="cat-editorial__btn cat-editorial__btn--primary">Explore Collection</a>
-                        <a href="#cat-cards" class="cat-editorial__btn cat-editorial__btn--ghost">Lihat Kategori</a>
+                        <a href="#cat-cards" class="cat-editorial__btn cat-editorial__btn--ghost">Lihat Category</a>
                     </div>
                 </div>
             </div>
@@ -84,9 +84,9 @@
                 @php
                     $usps = [
                         ['icon' => 'zmdi-layers',           'title' => 'Bahan Premium',     'desc' => 'Katun & fleece pilihan'],
-                        ['icon' => 'zmdi-truck',            'title' => 'Pengiriman Cepat',  'desc' => 'Kirim ke seluruh Indonesia'],
+                        ['icon' => 'zmdi-truck',            'title' => 'Fast Delivery',  'desc' => 'Ships across Indonesia'],
                         ['icon' => 'zmdi-refresh',          'title' => 'Retur 7 Hari',      'desc' => 'Tukar ukuran tanpa ribet'],
-                        ['icon' => 'zmdi-lock',             'title' => 'Pembayaran Aman',   'desc' => 'Midtrans terenkripsi'],
+                        ['icon' => 'zmdi-lock',             'title' => 'Secure Payment',   'desc' => 'Encrypted by Midtrans'],
                     ];
                 @endphp
 
@@ -114,7 +114,7 @@
 
 <style>
 /* ============================================================================
-   [BARU SAJA] Halaman Kategori — lapisan visual premium.
+   [BARU SAJA] Halaman Category — lapisan visual premium.
    ----------------------------------------------------------------------------
    CSS hover card LAMA ada di public/css/main.css baris 1994-2070
    (.block1, .block1-txt, .block1-link, .block1-txt-child2, dst)

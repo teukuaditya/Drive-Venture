@@ -77,7 +77,7 @@
                                 </a>
                                 <form action="{{ route('admin.products.destroy', $product->id) }}"
                                     method="POST" class="m-0"
-                                    data-confirm="{{ app()->getLocale()==='en' ? 'Are you sure you want to delete this product?' : 'Apakah Anda yakin ingin menghapus produk ini?' }}" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.product') }}">
+                                    data-confirm="{{ app()->getLocale()==='en' ? 'Are you sure you want to delete this product?' : 'Are you sure you want to delete this product?' }}" data-confirm-title="{{ __('ui.delete') }} {{ __('ui.product') }}">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="dropdown-item text-danger w-100 text-left border-0 bg-transparent">

@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Koleksi Produk | DRVN')
+@section('title', 'Koleksi Products | DRVN')
 
 @section('content')
 <div class="bg0 m-t-23 p-b-140 product-hero">
@@ -16,7 +16,7 @@
         <!-- Top Header & Filters Bar -->
         <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-md-between gap-3 p-b-40 m-b-10 product-filter-bar">
 
-            <!-- Tombol Filter Kategori -->
+            <!-- Tombol Filter Category -->
             @php($activeCategory = is_string(request('category')) ? trim(request('category')) : '')
             <div class="flex-w flex-l-m filter-tope-group m-tb-10 flex-grow-1" id="categoryFilterGroup" role="tablist" aria-label="Filter produk" style="min-width:0;">
                 <button class="stext-106 cl6 trans-04 m-r-32 m-tb-5 home-filter-btn {{ $activeCategory === '' ? 'how-active1' : '' }}"
@@ -50,7 +50,7 @@
                                 id="btnClearSearch"
                                 class="position-absolute {{ ($query ?? '') !== '' ? '' : 'd-none' }}"
                                 style="right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94A3B8; font-size: 16px; cursor: pointer; padding: 2px 6px;"
-                                title="Hapus pencarian">
+                                title="Remove pencarian">
                             <i class="zmdi zmdi-close"></i>
                         </button>
                     </div>
@@ -60,7 +60,7 @@
                             id="btnSearchSubmit"
                             style="border-radius: 999px; height: 44px; padding: 0 20px; background-color: #111827; color: #FFFFFF; font-weight: 600; border: none; box-shadow: 0 4px 14px rgba(17,24,39,0.18); white-space: nowrap;">
                         <i class="icon-search cl0 m-r-6 fs-15 zmdi zmdi-search"></i>
-                        Cari
+                        Search
                     </button>
                 </form>
             </div>
@@ -79,7 +79,7 @@
             </div>
         </div>
 
-        <!-- Produk Grid: 4 kolom CSS murni, animasi filter via fade -->
+        <!-- Products Grid: 4 kolom CSS murni, animasi filter via fade -->
         <div class="row product-item-grid product-grid-transition" id="productGrid" aria-live="polite" aria-busy="false">
             @include('pages.user.products._partials.grid-items', ['products' => $products])
         </div>
@@ -292,7 +292,7 @@
         debounceTimer = setTimeout(function () { applyFilters(false); }, DEBOUNCE_MS);
     });
 
-    // 2) Submit (Enter / tombol Cari) -> pushState
+    // 2) Submit (Enter / tombol Search) -> pushState
     form.addEventListener('submit', function (e) {
         e.preventDefault();
         clearTimeout(debounceTimer);
@@ -390,7 +390,7 @@
                     $btn.toggleClass('is-wishlisted', wished);
                     $btn.attr('data-wishlisted', wished ? '1' : '0');
                     $btn.attr('aria-pressed', wished ? 'true' : 'false');
-                    $btn.attr('title', wished ? 'Hapus dari Wishlist' : 'Tambah ke Wishlist');
+                    $btn.attr('title', wished ? 'Remove from Wishlist' : 'Add to Wishlist');
                     $btn.find('i').attr('class', 'zmdi ' + (wished ? 'zmdi-favorite' : 'zmdi-favorite-outline'));
                     window.jQuery('a.icon-header-noti[href*="wishlist"]').each(function () {
                         var n = parseInt(window.jQuery(this).attr('data-notify') || '0', 10) || 0;
@@ -471,7 +471,7 @@
     100% { transform: translateX(100%); }
   }
 
-  /* 4 Produk ke kanan di semua layar >= md (sesuai permintaan: harus 4 per baris) */
+  /* 4 Products ke kanan di semua layar >= md (sesuai permintaan: harus 4 per baris) */
   @media (min-width: 768px) {
     #productGrid .product-grid-item,
     .isotope-grid .product-grid-item {

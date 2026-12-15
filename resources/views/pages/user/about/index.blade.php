@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Tentang Kami | ' . ($company['name'] ?? 'DRVN'))
+@section('title', 'About Us | ' . ($company['name'] ?? 'DRVN'))
 
 @section('content')
 @php
@@ -40,8 +40,8 @@
 
             <div class="about-hero__tags">
                 <span><i class="fas fa-check"></i> Kualitas teruji</span>
-                <span><i class="fas fa-check"></i> Pengiriman cepat</span>
-                <span><i class="fas fa-check"></i> Harga transparan</span>
+                <span><i class="fas fa-check"></i> Fast shipping</span>
+                <span><i class="fas fa-check"></i> Transparent pricing</span>
             </div>
         </div>
     </section>
@@ -51,15 +51,15 @@
         <div class="container about-stats__grid">
             <div class="about-stat">
                 <span class="about-stat__num" data-count="{{ max(0, ($stats['products'] ?? 0)) }}">0</span>
-                <span class="about-stat__label">Produk</span>
+                <span class="about-stat__label">Products</span>
             </div>
             <div class="about-stat">
                 <span class="about-stat__num" data-count="{{ max(0, $stats['categories'] ?? 0) }}">0</span>
-                <span class="about-stat__label">Kategori</span>
+                <span class="about-stat__label">Category</span>
             </div>
             <div class="about-stat">
                 <span class="about-stat__num" data-count="{{ max(0, $stats['orders'] ?? 0) }}">0</span>
-                <span class="about-stat__label">Pesanan Diproses</span>
+                <span class="about-stat__label">Orders Processed</span>
             </div>
             <div class="about-stat">
                 <span class="about-stat__num">@php $avg = $stats['avg_rating'] ?? null; @endphp
@@ -69,7 +69,7 @@
                         <i class="fa fa-star" style="opacity:.35"></i>
                     @endif
                 </span>
-                <span class="about-stat__label">{{ $avg !== null ? 'Rating Produk' : 'Rating (menunggu review)' }}</span>
+                <span class="about-stat__label">{{ $avg !== null ? 'Rating Products' : 'Rating (menunggu review)' }}</span>
             </div>
         </div>
     </section>
@@ -152,7 +152,7 @@
                 <div class="col-lg-4 about-reveal">
                     <div class="about-card">
                         <div class="about-card__icon"><i class="fas fa-award" aria-hidden="true"></i></div>
-                        <h3>Produksi Lokal</h3>
+                        <h3>Productssi Lokal</h3>
                         <p>Diproduksi secara lokal dengan pengawasan kualitas ketat pada
                             tiap tahap — sekaligus tumbuh bersama lingkungan &amp; umpan kekomunitas.</p>
                     </div>
@@ -160,8 +160,8 @@
                 <div class="col-lg-4 about-reveal">
                     <div class="about-card">
                         <div class="about-card__icon"><i class="fas fa-tags" aria-hidden="true"></i></div>
-                        <h3>Harga Terjangkau</h3>
-                        <p>Harga transparan untuk kualitas premium. Pakaian esensial
+                        <h3>Price Terjangkau</h3>
+                        <p>Transparent pricing untuk kualitas premium. Pakaian esensial
                             harusnya masuk akal — bukan mahal karena citra semata.</p>
                     </div>
                 </div>
@@ -178,7 +178,7 @@
                     <p>Lihat koleksi lengkap di halaman produk — semuanya sudah menunggu Anda.</p>
                 </div>
                 <a href="{{ route('user.products.index') }}" class="about-btn about-btn--accent">
-                    Jelajahi Produk <i class="fa fa-arrow-right" aria-hidden="true"></i>
+                    Explore Products <i class="fa fa-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
         </div>

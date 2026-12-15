@@ -1,17 +1,17 @@
 <x-mail::message>
-# Update Pesanan
+# Order Update
 
-Halo {{ $transaction->customer_name ?? 'Pelanggan' }},
+Hello {{ $transaction->customer_name ?? 'Customer' }},
 
 {{ $statusMessage }}
 
 **Order ID:** {{ $transaction->order_id }}  
-**Status Pembayaran:** {{ $transaction->paymentStatusLabel() }}  
-**Status Pengiriman:** {{ $transaction->shippingStatusLabel() }}  
+**Status Payment:** {{ $transaction->paymentStatusLabel() }}  
+**Status Shipping:** {{ $transaction->shippingStatusLabel() }}  
 **Total:** Rp {{ number_format((int) ($transaction->grand_total ?? $transaction->gross_amount), 0, ',', '.') }}
 
 <x-mail::button :url="route('user.order.index')">
-Lihat Riwayat Pesanan
+View Order History
 </x-mail::button>
 
 Terima kasih,<br>

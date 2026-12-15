@@ -177,7 +177,7 @@
                 icon: opts.icon || 'warning',
                 showCancelButton: true,
                 confirmButtonText: opts.confirmText || 'Ya, lanjutkan',
-                cancelButtonText: opts.cancelText || 'Batal',
+                cancelButtonText: opts.cancelText || 'Cancel',
                 reverseButtons: true,
                 focusCancel: true,
                 buttonsStyling: false,
@@ -205,7 +205,7 @@
                 text: 'Apakah kamu yakin ingin keluar dari akun ini?',
                 icon: 'question',
                 confirmText: 'Ya, keluar',
-                cancelText: 'Batal'
+                cancelText: 'Cancel'
             }).then(function (ok) {
                 if (ok) form.submit();
             });

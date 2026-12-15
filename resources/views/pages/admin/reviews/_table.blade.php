@@ -21,7 +21,7 @@
                 <tr>
                     <td class="adm-num adm-id" data-order="{{ $review->id }}">#{{ $review->id }}</td>
                     <td>
-                        <div class="adm-text-strong">{{ $review->product->title ?? 'Produk dihapus' }}</div>
+                        <div class="adm-text-strong">{{ $review->product->title ?? 'Product dihapus' }}</div>
                         <div class="adm-text-sm">ID: {{ $review->product_id }}</div>
                     </td>
                     <td>
@@ -67,7 +67,7 @@
                             data-id="{{ $review->id }}"
                             data-reply="{{ e($review->admin_reply ?? '') }}"
                             data-customer="{{ e($review->user->name ?? 'User') }}"
-                            data-product="{{ e($review->product->title ?? 'Produk') }}">
+                            data-product="{{ e($review->product->title ?? 'Product') }}">
                             <i class="fas fa-reply"></i> {{ $review->admin_reply ? 'Edit Balasan' : 'Balas' }}
                         </button>
                     </td>

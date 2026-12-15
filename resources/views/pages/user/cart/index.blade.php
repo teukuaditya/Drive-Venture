@@ -75,16 +75,16 @@
                                                 <i class="fs-16 zmdi zmdi-plus"></i>
                                             </div>
                                             @if ($isOutOfStock)
-                                                <span class="text-danger ms-2 small">(Stok habis)</span>
+                                                <span class="text-danger ms-2 small">(Out of stock)</span>
                                             @endif
                                         </div>
 
                                         <div class="cart-item-remove">
                                             <form action="{{ route('user.cart.remove', $item->id) }}" method="POST"
-                                                data-confirm="Are you sure you want to remove this item?" data-confirm-title="Hapus Item" data-confirm-btn="Ya, hapus">
+                                                data-confirm="Are you sure you want to remove this item?" data-confirm-title="Remove Item" data-confirm-btn="Yes, remove">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" aria-label="Hapus item dari keranjang" class="cart-remove-btn">
+                                                <button type="submit" aria-label="Remove item from cart" class="cart-remove-btn">
                                                     <i class="fa fa-trash-alt" aria-hidden="true"></i>
                                                 </button>
                                             </form>
@@ -175,7 +175,7 @@
                         const itemPrice = parseFloat(checkbox.dataset.price);
                         totalPrice += itemPrice * quantity;
                         selectedQuantity += quantity;
-                        selectedItems.push(checkbox.value); // Tambahkan ID produk ke array
+                        selectedItems.push(checkbox.value); // Addkan ID produk ke array
                     }
                 });
 
@@ -223,8 +223,8 @@
                 const isAnyItemChecked = Array.from(itemCheckboxes).some(checkbox => checkbox.checked);
 
                 if (!isAnyItemChecked) {
-                    event.preventDefault(); // Batalkan pengiriman form
-                    window.tuToast('Pilih item dulu', 'Pilih minimal satu item untuk checkout.', 'warning');
+                    event.preventDefault(); // Cancelkan pengiriman form
+                    window.tuToast('Select an item first', 'Please select at least one item to checkout.', 'warning');
                 }
             });
 
@@ -239,7 +239,7 @@
                         newQuantity = 1;
                     }
 
-                    // Kirim data ke server untuk memperbarui kuantitas
+                    // Send data ke server untuk memperbarui kuantitas
                     fetch(`{{ route('user.cart.update', ':cartId') }}`.replace(':cartId',
                             itemId), {
                             method: 'PUT', // Pastikan menggunakan PUT
@@ -257,10 +257,10 @@
                                 // Update Cart Totals setelah perubahan kuantitas
                                 updateTotals();
                             } else {
-                                window.tuToast('Gagal memperbarui kuantitas', '', 'error');
+                                window.tuToast('Failed to update quantity', '', 'error');
                             }
                         })
-                        .catch(() => window.tuToast('Terjadi kesalahan', 'Gagal memperbarui kuantitas.', 'error'));
+                        .catch(() => window.tuToast('Something went wrong', 'Failed to update quantity.', 'error'));
                 });
             });
 
@@ -273,7 +273,7 @@
 
                     // Tentukan perubahan kuantitas (+1 atau -1)
                     if (event.target.closest('.btn-num-product-up')) {
-                        currentQuantity += 0; // Tambah 1
+                        currentQuantity += 0; // Add 1
                     } else if (event.target.closest('.btn-num-product-down')) {
                         currentQuantity -= 0; // Kurangi 1
                     }
@@ -291,7 +291,7 @@
                     // Update nilai input kuantitas
                     quantityInput.value = currentQuantity;
 
-                    // Kirim data ke server untuk memperbarui kuantitas
+                    // Send data ke server untuk memperbarui kuantitas
                     const itemId = quantityInput.getAttribute('data-item-id');
                     fetch(`{{ route('user.cart.update', ':cartId') }}`.replace(':cartId',
                             itemId), {
@@ -310,10 +310,10 @@
                                 // Update Cart Totals setelah perubahan kuantitas
                                 updateTotals();
                             } else {
-                                window.tuToast('Gagal memperbarui kuantitas', '', 'error');
+                                window.tuToast('Failed to update quantity', '', 'error');
                             }
                         })
-                        .catch(() => window.tuToast('Terjadi kesalahan', 'Gagal memperbarui kuantitas.', 'error'));
+                        .catch(() => window.tuToast('Something went wrong', 'Failed to update quantity.', 'error'));
                 });
             });
 
@@ -324,14 +324,14 @@
                     .map(checkbox => checkbox.value);
 
                 if (selectedIds.length === 0) {
-                    Swal.fire({ icon: 'info', title: 'Pilih item', text: 'Tidak ada item yang dipilih untuk dihapus.', confirmButtonColor: '#111827' });
+                    Swal.fire({ icon: 'info', title: 'Select item', text: 'No item yang dipilih untuk dihapus.', confirmButtonColor: '#111827' });
                     return;
                 }
 
                 window.swalConfirm({
-                    title: 'Hapus Item Terpilih',
-                    text: 'Yakin ingin menghapus item yang dipilih?',
-                    confirmText: 'Ya, hapus'
+                    title: 'Remove Item Terpilih',
+                    text: 'Are you sure you want to menghapus item yang dipilih?',
+                    confirmText: 'Yes, remove'
                 }).then(function (ok) {
                     if (!ok) return;
                     fetch('{{ route('user.cart.index') }}/bulk-remove', {
@@ -344,9 +344,9 @@
                         })
                         .then(function (response) {
                             if (response.ok) { location.reload(); }
-                            else { Swal.fire({ icon: 'error', title: 'Gagal', text: 'Gagal menghapus item.', confirmButtonColor: '#111827' }); }
+                            else { Swal.fire({ icon: 'error', title: 'Gagal', text: 'Failed to remove items.', confirmButtonColor: '#111827' }); }
                         })
-                        .catch(function () { Swal.fire({ icon: 'error', title: 'Gagal', text: 'Gagal menghapus item.', confirmButtonColor: '#111827' }); });
+                        .catch(function () { Swal.fire({ icon: 'error', title: 'Gagal', text: 'Failed to remove items.', confirmButtonColor: '#111827' }); });
                 });
             });
 

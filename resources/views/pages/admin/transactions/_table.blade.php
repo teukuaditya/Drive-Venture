@@ -9,8 +9,8 @@
                 <th>Kurir</th>
                 <th>Payment</th>
                 <th>Waktu</th>
-                <th>Status Bayar</th>
-                <th>Status Pengiriman</th>
+                <th>Payment Status</th>
+                <th>Status Shipping</th>
                 <th data-orderable="false" data-searchable="false">{{ __("ui.action") }}</th>
             </tr>
         </thead>
@@ -25,7 +25,7 @@
                     <td class="adm-num adm-id" data-order="{{ $transaction->id }}">#{{ $transaction->id }}</td>
                     <td class="adm-nowrap">
                         <div class="adm-text-strong adm-num">{{ $transaction->order_id ?? '—' }}</div>
-                        <div class="adm-text-sm">{{ app()->getLocale()==='en' ? 'Invoice / Order' : 'Faktur / Pesanan' }}</div>
+                        <div class="adm-text-sm">{{ app()->getLocale()==='en' ? 'Invoice / Order' : 'Invoice / Order' }}</div>
                     </td>
                     <td>
                         <div class="adm-text-strong">{{ $transaction->customer_name ?? '—' }}</div>
@@ -65,7 +65,7 @@
                                 $canUpdateShipping = $transaction->isPaid() || $transaction->shipping_status === 'dibatalkan';
                                 $updateReason = $transaction->isPaid()
                                     ? (app()->getLocale()==='en' ? 'Update shipping status' : 'Update status pengiriman')
-                                    : 'Aktif setelah pembayaran settlement. Gunakan halaman detail untuk pembatalan.';
+                                    : 'Active after settlement payment. Use the detail page for cancellation.';
                             @endphp
                             <span class="d-inline-block" @if(!$canUpdateShipping) tabindex="0" data-toggle="tooltip" title="{{ $updateReason }}" @endif>
                                 <button type="button"

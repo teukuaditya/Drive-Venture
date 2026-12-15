@@ -29,10 +29,10 @@
                                 <i class="zmdi zmdi-chevron-down nav-mega__caret" aria-hidden="true"></i>
                             </a>
 
-                            <div class="mega-menu" id="megaMenuPanel" role="menu" aria-label="Kategori produk">
+                            <div class="mega-menu" id="megaMenuPanel" role="menu" aria-label="Product categories">
                                 <div class="mega-menu__inner">
                                     {{-- LEFT: categories --}}
-                                    <div class="mega-menu__left" aria-label="Daftar kategori">
+                                    <div class="mega-menu__left" aria-label="Category list">
                                         <div class="mega-menu__left-head">{{ __('ui.category') }}</div>
                                         <ul class="mega-menu__catlist">
                                             @foreach ($categories as $category)
@@ -89,7 +89,7 @@
                                                 </div>
 
                                                 @if($menuProducts->count() > 0)
-                                                    <div class="mega-menu__mid-label">Produk terbaru</div>
+                                                    <div class="mega-menu__mid-label">Latest products</div>
                                                     <ul class="mega-menu__prodlist">
                                                         @foreach($menuProducts->take(6) as $mp)
                                                             <li>
@@ -140,7 +140,7 @@
                                                     <div class="mega-menu__visual-empty">
                                                         <div class="mega-menu__visual-empty-box">
                                                             <i class="zmdi zmdi-collection-image-o"></i>
-                                                            <span>Produk akan tampil di sini</span>
+                                                            <span>Products will appear here</span>
                                                         </div>
                                                     </div>
                                                 @endif

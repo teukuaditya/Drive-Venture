@@ -16,7 +16,7 @@
                 <i class="zmdi zmdi-favorite-outline" style="font-size:56px;color:#c7c7c7;"></i>
                 <p class="stext-106 cl6 p-t-15">Wishlist kamu masih kosong.</p>
                 <a href="{{ route('user.products.index') }}" class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 m-t-20" style="max-width:220px;margin-left:auto;margin-right:auto;">
-                    Jelajahi Produk
+                    Explore Products
                 </a>
             </div>
         @else
@@ -39,19 +39,19 @@
                                     <span style="position:absolute;top:12px;left:12px;z-index:3;background:#DC2626;color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;letter-spacing:.02em;">{{ __("ui.out_of_stock") }}</span>
                                 @endif
 
-                                <div class="home-prod-actions" aria-label="Aksi cepat">
+                                <div class="home-prod-actions" aria-label="Quick actions">
                                     <button type="button"
                                         class="home-prod-action-btn js-wishlist-toggle is-wishlisted"
                                         data-url="{{ route('user.wishlist.toggle', $product->id) }}"
                                         data-wishlisted="1"
-                                        title="Hapus dari Wishlist"
-                                        aria-label="Hapus {{ $product->title }} dari wishlist"
+                                        title="Remove from Wishlist"
+                                        aria-label="Remove {{ $product->title }} from wishlist"
                                         aria-pressed="true">
                                         <i class="zmdi zmdi-favorite"></i>
                                     </button>
                                     @if($isOutOfStock)
-                                        <button type="button" class="home-prod-action-btn" title="Stok Habis" aria-label="{{ $product->title }} stok habis"
-                                            onclick="window.tuToast ? window.tuToast('Produk ini sedang habis stok', 'err') : alert('Produk ini sedang habis stok');"
+                                        <button type="button" class="home-prod-action-btn" title="Out of Stock" aria-label="{{ $product->title }} stok habis"
+                                            onclick="window.tuToast ? window.tuToast('This product is out of stock', 'err') : alert('This product is out of stock');"
                                             style="opacity:.55;cursor:not-allowed;">
                                             <i class="zmdi zmdi-shopping-cart"></i>
                                         </button>
@@ -59,7 +59,7 @@
                                         <form action="{{ route('user.cart.add', $product->id) }}" method="POST" class="m-0">
                                             @csrf
                                             <input type="hidden" name="quantity" value="1">
-                                            <button type="submit" class="home-prod-action-btn" title="Tambah ke Keranjang" aria-label="Tambah {{ $product->title }} ke keranjang">
+                                            <button type="submit" class="home-prod-action-btn" title="Add to Cart" aria-label="Add {{ $product->title }} to cart">
                                                 <i class="zmdi zmdi-shopping-cart"></i>
                                             </button>
                                         </form>

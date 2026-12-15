@@ -79,7 +79,7 @@
                                 <span class="chat-preview__name" id="chatPreviewName">Gambar dipilih</span>
                                 <span class="chat-preview__hint">Siap dikirim</span>
                             </div>
-                            <button type="button" id="chatRemoveImage" class="chat-preview__remove" aria-label="Hapus gambar">&times;</button>
+                            <button type="button" id="chatRemoveImage" class="chat-preview__remove" aria-label="Remove gambar">&times;</button>
                         </div>
                         <form id="chatForm" enctype="multipart/form-data" autocomplete="off">
                             @csrf
@@ -99,16 +99,16 @@
                                                     <img src="{{ $askImg ? asset('storage/products/' . $askImg) : asset('images/drvn-logo.png') }}" alt="{{ $askProduct->title }}" class="chat-ask-product__img img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
                                                 </div>
                                                 <div class="chat-ask-product__body">
-                                                    <div class="chat-ask-product__label"><i class="fas fa-tag"></i> Tanya Produk</div>
+                                                    <div class="chat-ask-product__label"><i class="fas fa-tag"></i> Ask About Product</div>
                                                     <div class="chat-ask-product__title">{{ $askProduct->title }}</div>
                                                     <div class="chat-ask-product__price">Rp {{ number_format($askProduct->price, 0, ',', '.') }}</div>
                                                 </div>
                                             </a>
-                                            <button type="button" class="chat-ask-product__close" id="chatAskProductClose" aria-label="Hapus">&times;</button>
+                                            <button type="button" class="chat-ask-product__close" id="chatAskProductClose" aria-label="Remove">&times;</button>
                                         </div>
                                     </div>
                                 @endif
-                                <label for="chatImage" class="chat-compose__attach" title="Pilih gambar" aria-label="Pilih gambar" tabindex="0">
+                                <label for="chatImage" class="chat-compose__attach" title="Choose image" aria-label="Choose image" tabindex="0">
                                     <i class="fas fa-image"></i>
                                 </label>
                             <input type="file" id="chatImage" accept="image/*" style="display:none;">
@@ -345,8 +345,8 @@
         wrap.dataset.createdAt = m.created_at_iso || '';
         var product = '';
         if (m.product) {
-            var pimg = m.product.image_url ? '<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Produk')+'" class="chat-product__img">' : '<div class="chat-product__img"></div>';
-            product = '<a href="'+esc(m.product.url || '#')+'" class="chat-product" target="_blank">'+pimg+'<div class="chat-product__body"><div class="chat-product__label"><i class="fas fa-tag"></i> Produk</div><div class="chat-product__title">'+esc(m.product.title||'Produk')+'</div><div class="chat-product__price">'+esc(m.product.price_formatted||'')+'</div></div></a>';
+            var pimg = m.product.image_url ? '<img src="'+esc(m.product.image_url)+'" alt="'+esc(m.product.title||'Products')+'" class="chat-product__img">' : '<div class="chat-product__img"></div>';
+            product = '<a href="'+esc(m.product.url || '#')+'" class="chat-product" target="_blank">'+pimg+'<div class="chat-product__body"><div class="chat-product__label"><i class="fas fa-tag"></i> Products</div><div class="chat-product__title">'+esc(m.product.title||'Products')+'</div><div class="chat-product__price">'+esc(m.product.price_formatted||'')+'</div></div></a>';
         }
         var img = m.image_url ? '<a href="'+esc(m.image_url)+'" target="_blank" class="chat-msg__image-link"><img src="'+esc(m.image_url)+'" alt="Image" class="chat-msg__image"></a>' : '';
         var body = m.body ? '<div class="chat-msg__text">'+esc(m.body).replace(/\n/g,'<br>')+'</div>' : '';
