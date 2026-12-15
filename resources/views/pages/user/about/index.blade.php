@@ -23,19 +23,19 @@
 
             <p class="about-eyebrow">{{ __("ui.about_us") }}</p>
             <h1 class="about-title">
-                Dirancang for jadi <span>esensial</span><br>
-                di lemari Anda.
+                Designed to be an <span>essential</span><br>
+                in your wardrobe.
             </h1>
             <p class="about-lead">
-                {{ ucfirst($tagline) }} — kami membuat pakaian yang simpel, nyaman, dan tahan
-                lama. Tanpa banyak drama, cukup kualitas yang bisa diandalkan setiap hari.
+                {{ ucfirst($tagline) }} — we make clothing that is simple, comfortable, and built
+                to last. No drama, just quality you can rely on every day.
             </p>
 
             <div class="about-hero__cta">
                 <a href="{{ route('user.products.index') }}" class="about-btn about-btn--light">
                     Mulai Belanja <i class="fa fa-arrow-right"></i>
                 </a>
-                <a href="#aboutStory" class="about-btn about-btn--ghost">Cerita Kami</a>
+                <a href="#aboutStory" class="about-btn about-btn--ghost">Our Story</a>
             </div>
 
             <div class="about-hero__tags">
@@ -69,21 +69,21 @@
                         <i class="fa fa-star" style="opacity:.35"></i>
                     @endif
                 </span>
-                <span class="about-stat__label">{{ $avg !== null ? 'Rating Products' : 'Rating (menunggu review)' }}</span>
+                <span class="about-stat__label">{{ $avg !== null ? 'Product Rating' : 'Rating (awaiting reviews)' }}</span>
             </div>
         </div>
     </section>
 
-    {{-- ============ 3. CERITA / STIRI KAMI ============ --}}
+    {{-- ============ 3. OUR STORY ============ --}}
     <section class="about-story" id="aboutStory">
         <div class="container">
             <div class="row align-items-center about-row">
 
                 <div class="col-lg-6 about-reveal">
                     <div class="about-story__media">
-                        <img src="{{ asset('images/about-01.jpg') }}" alt="Studio &amp; prototipe produk {{ $name }}"
+                        <img src="{{ asset('images/about-01.jpg') }}" alt="Studio &amp; product prototype of {{ $name }}"
                              class="about-story__img" loading="lazy">
-                        <img src="{{ asset('images/about-02.jpg') }}" alt="Proses produksi {{ $name }}"
+                        <img src="{{ asset('images/about-02.jpg') }}" alt="{{ $name }} production process"
                              class="about-story__img about-story__img--small" loading="lazy">
                         <div class="about-story__badge">
                             <strong>Since<br>2024</strong>
@@ -92,15 +92,15 @@
                 </div>
 
                 <div class="col-lg-6 about-reveal">
-                    <p class="about-eyebrow about-eyebrow--dark">Cerita Kami</p>
-                    <h2 class="about-heading">Dari satu masalah sederhana —
-                        <span>butuh kaos yang benar-benar awet</span>
+                    <p class="about-eyebrow about-eyebrow--dark">Our Story</p>
+                    <h2 class="about-heading">From one simple problem —
+                        <span>needing a tee that truly lasts</span>
                     </h2>
                     <p class="about-story__text">
-                        {{ $name }} lahir dari pengalaman banyak orang: mudah menemukan pakaian, sulit menemukan yang benar-benar berkualitas with harga masuk akal. Kami memulai dari kategori paling krusial — pakaian esensial — lalu membangun proses produksi di sekitarnya.
+                        {{ $name }} was born from a common experience: it's easy to find clothes, but hard to find ones that are truly high quality at a fair price. We started with the most crucial category — essentials — and built a production process around it.
                     </p>
                     <p class="about-story__text">
-                        Setiap item melewati tahap riset bahan, prototipe, produksi, dan quality control sebelum masuk ke etalase. Hasilnya: potongan minimalis with detail yang berfungsi nyata, bukan sekadar gaya.
+                        Every item goes through material research, prototyping, production, and quality control before it hits the shelf. The result: minimalist cuts with details that actually work, not just style.
                     </p>
                     @if(!empty($company['about_text']))
                         <p class="about-story__text">{!! nl2br(e($company['about_text'])) !!}</p>
@@ -111,8 +111,8 @@
                             <div class="about-mv__item">
                                 <i class="fas fa-bullseye" aria-hidden="true"></i>
                                 <div>
-                                    <h3>Misi</h3>
-                                    <p>Pakaian esensial berkualitas with harga terjangkau.</p>
+                                    <h3>Mission</h3>
+                                    <p>Quality essentials at an affordable price.</p>
                                 </div>
                             </div>
                         </div>
@@ -120,8 +120,8 @@
                             <div class="about-mv__item">
                                 <i class="fas fa-compass" aria-hidden="true"></i>
                                 <div>
-                                    <h3>Visi</h3>
-                                    <p>Menjadi brand lokal terdepan kategori pakaian esensial.</p>
+                                    <h3>Vision</h3>
+                                    <p>Become a leading local brand in the essentials category.</p>
                                 </div>
                             </div>
                         </div>
@@ -132,37 +132,34 @@
         </div>
     </section>
 
-    {{-- ============ 4. NILAI / KENAPA KAMI ============ --}}
+    {{-- ============ 4. VALUES / WHY US ============ --}}
     <section class="about-values">
         <div class="container">
             <div class="text-center about-values__head about-reveal">
-                <p class="about-eyebrow about-eyebrow--dark">Kenapa {{ $name }}</p>
-                <h2 class="about-heading">Tiga hal yang selalu kami kejar</h2>
+                <p class="about-eyebrow about-eyebrow--dark">Why {{ $name }}</p>
+                <h2 class="about-heading">Three things we always pursue</h2>
             </div>
 
             <div class="row g-4">
                 <div class="col-lg-4 about-reveal">
                     <div class="about-card">
                         <div class="about-card__icon"><i class="fas fa-tshirt" aria-hidden="true"></i></div>
-                        <h3>Bahan Berkualitas</h3>
-                        <p>Riset mendalam for memilih bahan yang nyaman dipakai
-                            sehari-hari dan tidak cepat berubah bentuk — kualitas yang bisa diandalkan.</p>
+                        <h3>Quality Materials</h3>
+                        <p>Thorough research to choose materials that are comfortable for everyday wear and hold their shape — quality you can rely on.</p>
                     </div>
                 </div>
                 <div class="col-lg-4 about-reveal">
                     <div class="about-card">
                         <div class="about-card__icon"><i class="fas fa-award" aria-hidden="true"></i></div>
-                        <h3>Productssi Lokal</h3>
-                        <p>Diproduksi secara lokal with pengawasan kualitas ketat pada
-                            tiap tahap — sekaligus tumbuh bersama lingkungan &amp; umpan kekomunitas.</p>
+                        <h3>Local Production</h3>
+                        <p>Produced locally with strict quality control at every stage — growing together with our community and environment.</p>
                     </div>
                 </div>
                 <div class="col-lg-4 about-reveal">
                     <div class="about-card">
                         <div class="about-card__icon"><i class="fas fa-tags" aria-hidden="true"></i></div>
-                        <h3>Price Terjangkau</h3>
-                        <p>Transparent pricing for kualitas premium. Pakaian esensial
-                            harusnya masuk akal — bukan mahal karena citra semata.</p>
+                        <h3>Affordable Pricing</h3>
+                        <p>Transparent pricing for premium quality. Essentials should make sense — not be expensive just for the image.</p>
                     </div>
                 </div>
             </div>
@@ -174,8 +171,8 @@
         <div class="container">
             <div class="about-cta__inner">
                 <div>
-                    <h2>Sudah menemukan esensial Anda?</h2>
-                    <p>Lihat koleksi lengkap di halaman produk — semuanya sudah menunggu Anda.</p>
+                    <h2>Found your essentials yet?</h2>
+                    <p>Browse the full collection on our products page — everything is waiting for you.</p>
                 </div>
                 <a href="{{ route('user.products.index') }}" class="about-btn about-btn--accent">
                     Explore Products <i class="fa fa-arrow-right" aria-hidden="true"></i>
@@ -184,7 +181,7 @@
         </div>
     </section>
 
-    {{-- ============ 6. KONTAK ============ --}}
+    {{-- ============ 6. CONTACT ============ --}}
     <section class="about-contact">
         <div class="container">
             <div class="row g-4 about-reveal">
@@ -211,7 +208,7 @@
                     <div class="about-contact__item">
                         <div class="about-contact__icon"><i class="fas fa-phone" aria-hidden="true"></i></div>
                         <div>
-                            <h3>Telepon</h3>
+                            <h3>Phone</h3>
                             <p>{{ $company['phone'] }}</p>
                         </div>
                     </div>
@@ -233,7 +230,7 @@
                     <div class="about-contact__item">
                         <div class="about-contact__icon"><i class="fas fa-clock" aria-hidden="true"></i></div>
                         <div>
-                            <h3>Jam Operasional</h3>
+                            <h3>Operating Hours</h3>
                             <p>{{ $company['operating_hours'] }}</p>
                         </div>
                     </div>
@@ -257,7 +254,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-    /* ==== About page — scoped, tidak memengaruhi halaman lain ==== */
+    /* ==== About page — scoped, does not affect other pages ==== */
     .about-page {
         --ink: #17171d;
         --ink-soft: #55555f;
@@ -277,21 +274,21 @@
     .about-heading span { color: var(--accent); }
 
     /* ---- hero ---- */
-    /* Hero ditarik ke atas (menutup padding main 100px) supaya navbar
-       floating kaca melayang di atas hero gelap — tanpa space putih.
-       FULL SCREEN: gambar mengisi tepat 1 layar; konten dicenter vertikal. */
+    /* Hero is pulled up (offsetting main padding 100px) so the floating
+       glass navbar sits over the dark hero — without white space.
+       FULL SCREEN: image fills exactly one viewport; content is vertically centered. */
     .about-hero {
         background: linear-gradient(120deg, rgba(20,20,26,.92), rgba(20,20,26,.62) 55%, rgba(79,70,229,.28)),
                     url('{{ asset('images/about-01.jpg') }}') center/cover no-repeat;
         color: #fff;
-        margin-top: -100px;               /* tandingi padding-top main (desktop) */
-        min-height: 100vh;                /* ← GAMBAR MEMENUHI LAYAR PENUH */
+        margin-top: -100px;               /* offset main padding-top (desktop) */
+        min-height: 100vh;                /* ← IMAGE FILLS FULL SCREEN */
         display: flex;
-        align-items: center;              /* konten vertical center, tidak mepet atas */
-        padding: 120px 0;                 /* udara nyaman, sisanya diisi gambar */
+        align-items: center;              /* vertically center content */
+        padding: 120px 0;                 /* comfortable spacing, rest filled by image */
     }
     @media (max-width: 991.98px) {
-        .about-hero { margin-top: -86px; padding: 96px 0; } /* navbar mobile overlay */
+        .about-hero { margin-top: -86px; padding: 96px 0; } /* mobile navbar overlay */
     }
     .about-crumb { font-size: 13px; opacity: .72; margin-bottom: 26px; }
     .about-crumb a { color: #fff; text-decoration: none; }
