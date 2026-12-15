@@ -12,7 +12,7 @@ class CheckoutShippingQuote
     public static function cartSignature(iterable $items): string
     {
         return sha1(collect($items)
-            ->map(fn ($item) => ($item['id'] ?? '').':'.max(1, (int) ($item['qty'] ?? 1)))
+            ->map(fn (array $item) => ($item['id'] ?? '').':'.max(1, (int) $item['qty']))
             ->sort()
             ->implode('|'));
     }

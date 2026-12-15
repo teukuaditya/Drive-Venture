@@ -77,12 +77,15 @@ class Product extends Model
     public function getSizeAttribute($value)
     {
         $decoded = $value ? json_decode($value, true) : [];
-        if (!is_array($decoded)) return [];
+        if (! is_array($decoded)) {
+            return [];
+        }
         // support both ["S","M"] and [{"size":"S","stock":1}]
         if (isset($decoded[0]) && is_array($decoded[0])) {
-            return array_values(array_filter(array_map(fn($r) => isset($r['size']) ? (string)$r['size'] : null, $decoded)));
+            return array_values(array_filter(array_map(fn ($r) => isset($r['size']) ? (string) $r['size'] : null, $decoded)));
         }
-        return array_values(array_filter(array_map(fn($v) => is_scalar($v) ? (string)$v : null, $decoded)));
+
+        return array_values(array_filter(array_map(fn ($v) => is_scalar($v) ? (string) $v : null, $decoded)));
     }
 
     /**
@@ -92,21 +95,22 @@ class Product extends Model
     {
         $rows = $this->relationLoaded('sizeStocks')
             ? $this->sizeStocks
-            : $this->sizeStocks()->orderByRaw("CASE WHEN size IS NULL THEN 1 ELSE 0 END, CAST(size AS UNSIGNED) = 0, CAST(size AS UNSIGNED), size")->get();
+            : $this->sizeStocks()->orderByRaw('CASE WHEN size IS NULL THEN 1 ELSE 0 END, CAST(size AS UNSIGNED) = 0, CAST(size AS UNSIGNED), size')->get();
 
         if ($rows->count() > 0) {
-            return $rows->map(fn($r) => [
-                'size' => $r->size !== null ? (string)$r->size : null,
-                'stock' => (int)$r->stock,
+            return $rows->map(fn ($r) => [
+                'size' => $r->size !== null ? (string) $r->size : null,
+                'stock' => (int) $r->stock,
             ])->values()->all();
         }
 
         // Legacy fallback
         $sizes = $this->size; // accessor returns labels
-        if (!empty($sizes)) {
-            return array_map(fn($sz) => ['size' => (string)$sz, 'stock' => (int)$this->stock], $sizes);
+        if (! empty($sizes)) {
+            return array_map(fn ($sz) => ['size' => (string) $sz, 'stock' => (int) $this->stock], $sizes);
         }
-        return [['size' => null, 'stock' => (int)$this->stock]];
+
+        return [['size' => null, 'stock' => (int) $this->stock]];
     }
 
     public function availableSizes(): array
@@ -114,8 +118,11 @@ class Product extends Model
         $rows = $this->sizeStockRows();
         $sizes = [];
         foreach ($rows as $r) {
-            if ($r['size'] !== null && $r['size'] !== '') $sizes[] = (string)$r['size'];
+            if ($r['size'] !== null && $r['size'] !== '') {
+                $sizes[] = (string) $r['size'];
+            }
         }
+
         return array_values(array_unique($sizes));
     }
 
@@ -126,14 +133,17 @@ class Product extends Model
 
     public function hasSizeOptions(): bool
     {
-        if ($this->sizeType() === 'none') return false;
+        if ($this->sizeType() === 'none') {
+            return false;
+        }
         $rows = $this->relationLoaded('sizeStocks')
             ? $this->sizeStocks
             : $this->sizeStocks()->get();
         // Activate size selection only when actual per-size stock rows exist.
         if ($rows->count() > 0) {
-            return $rows->contains(fn($r) => $r->size !== null && $r->size !== '');
+            return $rows->contains(fn ($r) => $r->size !== null && $r->size !== '');
         }
+
         // Legacy fallback: old products without size_stock rows keep old behavior (no forced size pick).
         return false;
     }
@@ -141,22 +151,34 @@ class Product extends Model
     public function stockForSize(?string $size): int
     {
         $rows = $this->sizeStockRows();
-        $normalizedSize = ($size === null || $size === '') ? null : (string)$size;
+        $normalizedSize = ($size === null || $size === '') ? null : (string) $size;
 
         if ($normalizedSize === null) {
-            foreach ($rows as $r) { if ($r['size'] === null || $r['size'] === '') return (int)$r['stock']; }
-            return (int)$this->stock;
+            foreach ($rows as $r) {
+                if ($r['size'] === null || $r['size'] === '') {
+                    return (int) $r['stock'];
+                }
+            }
+
+            return (int) $this->stock;
         }
 
         foreach ($rows as $r) {
-            if ((string)$r['size'] === $normalizedSize) return (int)$r['stock'];
+            if ((string) $r['size'] === $normalizedSize) {
+                return (int) $r['stock'];
+            }
         }
 
         // Legacy fallback: if product has no real size options, treat as aggregate stock.
-        $hasRealSizeRows = collect($rows)->contains(fn($r) => $r['size'] !== null && $r['size'] !== '');
+        $hasRealSizeRows = collect($rows)->contains(fn ($r) => $r['size'] !== null && $r['size'] !== '');
         if (! $hasRealSizeRows) {
-            foreach ($rows as $r) { if ($r['size'] === null || $r['size'] === '') return (int)$r['stock']; }
-            return (int)$this->stock;
+            foreach ($rows as $r) {
+                if ($r['size'] === null || $r['size'] === '') {
+                    return (int) $r['stock'];
+                }
+            }
+
+            return (int) $this->stock;
         }
 
         return 0;
@@ -164,11 +186,11 @@ class Product extends Model
 
     public function syncAggregateStock(): void
     {
-        $total = (int)$this->sizeStocks()->sum('stock');
+        $total = (int) $this->sizeStocks()->sum('stock');
         $this->forceFill(['stock' => $total])->saveQuietly();
         // keep legacy size json in sync (labels only, excluding null)
-        $sizes = $this->sizeStocks()->whereNotNull('size')->pluck('size')->map(fn($v)=>(string)$v)->values()->all();
-        $this->forceFill(['size' => !empty($sizes) ? json_encode(array_values($sizes)) : null])->saveQuietly();
+        $sizes = $this->sizeStocks()->whereNotNull('size')->pluck('size')->map(fn ($v) => (string) $v)->values()->all();
+        $this->forceFill(['size' => ! empty($sizes) ? json_encode(array_values($sizes)) : null])->saveQuietly();
     }
 
     // Accessor untuk kolom 'image'

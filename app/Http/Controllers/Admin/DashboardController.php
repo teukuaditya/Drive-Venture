@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
@@ -348,12 +347,15 @@ class DashboardController extends Controller
             });
 
         $normalizeNotifUrl = function (?string $url): string {
-            if (! $url) return '';
+            if (! $url) {
+                return '';
+            }
             $parts = parse_url($url);
             $host = $parts['host'] ?? null;
             if ($host && in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
-                return ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+                return ($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
             }
+
             return $url;
         };
 

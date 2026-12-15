@@ -62,7 +62,7 @@ class AdminLoginController extends Controller
         $appHost = parse_url(config('app.url'), PHP_URL_HOST);
         $intendedParts = parse_url($intended);
         $intendedHost = $intendedParts['host'] ?? null;
-        $intendedPath = '/' . ltrim((string) ($intendedParts['path'] ?? '/'), '/');
+        $intendedPath = '/'.ltrim((string) ($intendedParts['path'] ?? '/'), '/');
 
         // Only allow same-host (or relative) URLs under /admin.
         if ($intendedHost && $appHost && ! hash_equals(strtolower($appHost), strtolower($intendedHost))) {

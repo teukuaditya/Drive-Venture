@@ -1,18 +1,19 @@
 <?php
 
-use App\Http\Controllers\Admin\ChatController as AdminChatController;
-use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
-// USER (Frontend) Controllers
-use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\CartController;
 use App\Http\Controllers\Admin\CategoryController;
+// USER (Frontend) Controllers
+use App\Http\Controllers\Admin\ChatController as AdminChatController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\TransactionController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\User\AboutController as UserAboutController;
 use App\Http\Controllers\User\CartController as UserCartController;
-use App\Http\Controllers\User\CategoryController as UserCategoryController;
 // ADMIN (Backend) Controllers
+use App\Http\Controllers\User\CategoryController as UserCategoryController;
 use App\Http\Controllers\User\ChatController as UserChatController;
 use App\Http\Controllers\User\CheckoutController as UserCheckoutController;
 use App\Http\Controllers\User\HomeController as UserHomeController;
@@ -22,7 +23,6 @@ use App\Http\Controllers\User\ProductController as UserProductController;
 use App\Http\Controllers\User\ReviewController as UserReviewController;
 use App\Http\Controllers\User\UserController as UserUserController;
 use App\Http\Controllers\User\WishlistController as UserWishlistController;
-use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -34,7 +34,6 @@ use Illuminate\Support\Facades\Route;
  */
 Route::redirect('/', '/user', 302);
 Route::get('/up', fn () => response()->json(['status' => 'ok', 'time' => now()->toIso8601String()]))->name('health.up');
-
 
 // Public product search (legacy route name kept for compatibility)
 Route::get('/products/search', [UserProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');

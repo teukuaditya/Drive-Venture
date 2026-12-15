@@ -66,7 +66,7 @@ class ChatController extends Controller
         if ($size !== '' && $body === '' && $productId) {
             $body = 'Ukuran yang dipilih: '.$size;
         } elseif ($size !== '' && $productId && strpos($body, $size) === false) {
-            $body .= "\n(Ukuran: ".$size.")";
+            $body .= "\n(Ukuran: ".$size.')';
         }
 
         $conversation = $this->getOrCreateConversation();

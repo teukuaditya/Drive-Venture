@@ -162,7 +162,7 @@ class MidtransController extends Controller
                 return ['transaction' => $existing, 'created' => false];
             }
 
-            $lockedProducts = Product::with(['category','sizeStocks'])->whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
+            $lockedProducts = Product::with(['category', 'sizeStocks'])->whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
             $cartItems = Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->get();
             $detailRows = [];
             foreach ($lines as $line) {
@@ -172,14 +172,19 @@ class MidtransController extends Controller
                 }
                 $variant = ($line['size'] ?? null);
                 $cartMatch = $cartItems->first(function ($c) use ($line, $variant) {
-                    if ((int) $c->product_id !== (int) $line['product_id']) return false;
-                    if ($variant !== null && $variant !== '') return (string) $c->size === (string) $variant;
+                    if ((int) $c->product_id !== (int) $line['product_id']) {
+                        return false;
+                    }
+                    if ($variant !== null && $variant !== '') {
+                        return (string) $c->size === (string) $variant;
+                    }
+
                     return true;
                 });
                 if (($variant === null || $variant === '') && $cartMatch?->size) {
                     $variant = $cartMatch->size;
                 }
-                $variant = ($variant === '' || $variant === null) ? null : (string)$variant;
+                $variant = ($variant === '' || $variant === null) ? null : (string) $variant;
                 if ($product->hasSizeOptions() && ! $variant) {
                     return ['error' => response()->json(['error' => "Pilih ukuran untuk produk '{$product->title}' terlebih dahulu."], 422)];
                 }
@@ -241,7 +246,11 @@ class MidtransController extends Controller
                 ]);
                 $variant = $row['variant'] ?: null;
                 $sizeRowQuery = \App\Models\ProductSizeStock::where('product_id', $product->id);
-                if ($variant === null) $sizeRowQuery->whereNull('size'); else $sizeRowQuery->where('size', $variant);
+                if ($variant === null) {
+                    $sizeRowQuery->whereNull('size');
+                } else {
+                    $sizeRowQuery->where('size', $variant);
+                }
                 $sizeRow = $sizeRowQuery->lockForUpdate()->first();
                 if (! $sizeRow && $variant !== null) {
                     $sizeRow = \App\Models\ProductSizeStock::where('product_id', $product->id)->whereNull('size')->lockForUpdate()->first();
@@ -418,7 +427,6 @@ class MidtransController extends Controller
         return response()->json(['success' => 'Transaction status updated successfully']);
     }
 
-
     private function resolveShippingQuote(Request $request, array $items): array
     {
         $courier = strtolower(trim((string) $request->input('courier', '')));
@@ -448,5 +456,4 @@ class MidtransController extends Controller
             ],
         ];
     }
-
 }

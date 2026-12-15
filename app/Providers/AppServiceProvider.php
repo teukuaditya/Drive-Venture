@@ -87,12 +87,15 @@ class AppServiceProvider extends ServiceProvider
                     });
 
                 $normalizeNotifUrl = function (?string $url): string {
-                    if (! $url) return '';
+                    if (! $url) {
+                        return '';
+                    }
                     $parts = parse_url($url);
                     $host = $parts['host'] ?? null;
                     if ($host && in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
-                        return ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+                        return ($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : '');
                     }
+
                     return $url;
                 };
 
@@ -161,6 +164,7 @@ class AppServiceProvider extends ServiceProvider
                             $category->setRelation('menuPopularProducts', $popular);
                         });
                     }
+
                     return $categories;
                 }
             );

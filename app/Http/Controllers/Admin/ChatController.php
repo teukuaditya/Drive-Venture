@@ -178,6 +178,7 @@ class ChatController extends Controller
         if ($date->isYesterday()) {
             return 'Yesterday';
         }
+
         return $date->format('d/m/Y');
     }
 }

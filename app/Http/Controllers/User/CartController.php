@@ -15,7 +15,7 @@ class CartController extends Controller
     {
         $validated = $request->validated();
 
-        $product = Product::with(['category','sizeStocks'])->find($productId);
+        $product = Product::with(['category', 'sizeStocks'])->find($productId);
         if (! $product) {
             return redirect()->back()->with('error', 'Produk tidak ditemukan.');
         }
@@ -89,7 +89,7 @@ class CartController extends Controller
         }
 
         $product = $cart->product;
-        $product->loadMissing(['category','sizeStocks']);
+        $product->loadMissing(['category', 'sizeStocks']);
         $availableStock = $product->stockForSize($cart->size);
         if ($validated['quantity'] > $availableStock) {
             return response()->json(['success' => false, 'message' => 'Stok tidak mencukupi.']);

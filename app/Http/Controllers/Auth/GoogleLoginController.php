@@ -32,7 +32,10 @@ class GoogleLoginController extends Controller
                 $googleUser = Socialite::driver('google')->user();
             } catch (InvalidStateException $e) {
                 // Fallback for session-state mismatch (e.g. local host/port mismatch).
-                $googleUser = Socialite::driver('google')->stateless()->user();
+                /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
+                $driver = Socialite::driver('google');
+                /** @var \Laravel\Socialite\Two\User $googleUser */
+                $googleUser = $driver->stateless()->user();
             }
 
             // Cek apakah user sudah ada berdasarkan google_id

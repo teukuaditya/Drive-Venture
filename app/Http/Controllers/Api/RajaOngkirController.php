@@ -12,9 +12,7 @@ use Illuminate\Support\Facades\Log;
 
 class RajaOngkirController extends Controller
 {
-    public function __construct(private readonly RajaOngkirService $rajaOngkir)
-    {
-    }
+    public function __construct(private readonly RajaOngkirService $rajaOngkir) {}
 
     /**
      * Search destinations (local index first, API fallback). Returns [] on failures to keep UI smooth.

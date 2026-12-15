@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-
 use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
@@ -19,7 +18,7 @@ class ProductController extends Controller
     public function index(Request $request): View|JsonResponse
     {
         $categories = Category::all();
-        $query = Product::with(['category','sizeStocks'])->withCount('transactionDetails')->latest('id');
+        $query = Product::with(['category', 'sizeStocks'])->withCount('transactionDetails')->latest('id');
         $search = trim((string) $request->input('q', ''));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -169,6 +168,7 @@ class ProductController extends Controller
 
         if ($type === 'none') {
             $stock = max(0, (int) $request->input('size_stock_total', $request->input('stock', 0)));
+
             return [null, $stock, [['size' => null, 'stock' => $stock]]];
         }
 
@@ -177,20 +177,24 @@ class ProductController extends Controller
         if (is_array($sizeStocks)) {
             foreach ($sizeStocks as $size => $stock) {
                 $size = trim((string) $size);
-                if ($size === '' || $size === '__none__') continue;
+                if ($size === '' || $size === '__none__') {
+                    continue;
+                }
                 $rows[] = ['size' => $size, 'stock' => max(0, (int) $stock)];
             }
         }
 
         // Backward compat: old form submitted `size[]` + single `stock`
         if (empty($rows) && is_array($request->input('size'))) {
-            $sizes = array_values(array_filter(array_map(fn($v) => trim((string)$v), $request->input('size', [])), fn($v)=>$v!==''));
+            $sizes = array_values(array_filter(array_map(fn ($v) => trim((string) $v), $request->input('size', [])), fn ($v) => $v !== ''));
             $total = max(0, (int) $request->input('stock', 0));
             $n = count($sizes);
             if ($n > 0) {
                 $base = intdiv($total, $n);
                 $rem = $total - ($base * $n);
-                foreach ($sizes as $i => $sz) $rows[] = ['size' => $sz, 'stock' => $base + ($i===0?$rem:0)];
+                foreach ($sizes as $i => $sz) {
+                    $rows[] = ['size' => $sz, 'stock' => $base + ($i === 0 ? $rem : 0)];
+                }
             }
         }
 
@@ -198,7 +202,7 @@ class ProductController extends Controller
         if (empty($rows) && $existing) {
             $existingRows = $existing->sizeStocks()->get();
             if ($existingRows->count() > 0) {
-                $rows = $existingRows->map(fn($r)=>['size'=>$r->size,'stock'=>(int)$r->stock])->all();
+                $rows = $existingRows->map(fn ($r) => ['size' => $r->size, 'stock' => (int) $r->stock])->all();
             }
         }
 
@@ -207,6 +211,7 @@ class ProductController extends Controller
             $isNewSizePayload = $request->has('size_stocks') || $request->has('size_stock_total') || $request->has('size_mode');
             if (! $isNewSizePayload) {
                 $total = max(0, (int) $request->input('stock', 0));
+
                 return [null, $total, [['size' => null, 'stock' => $total]]];
             }
             throw \Illuminate\Validation\ValidationException::withMessages([
@@ -214,33 +219,37 @@ class ProductController extends Controller
             ]);
         }
 
-        $sizes = array_values(array_map(fn($r) => (string)$r['size'], $rows));
-        $total = array_sum(array_map(fn($r) => (int)$r['stock'], $rows));
-        return [json_encode($sizes), (int)$total, $rows];
+        $sizes = array_values(array_map(fn ($r) => (string) $r['size'], $rows));
+        $total = array_sum(array_map(fn ($r) => (int) $r['stock'], $rows));
+
+        return [json_encode($sizes), (int) $total, $rows];
     }
 
     private function syncSizeStocks(Product $product, array $rows): void
     {
         $keepSizes = [];
         foreach ($rows as $row) {
-            $size = $row['size'] !== null ? (string)$row['size'] : null;
+            $size = $row['size'] !== null ? (string) $row['size'] : null;
             $keepSizes[] = $size;
             \App\Models\ProductSizeStock::updateOrCreate(
                 ['product_id' => $product->id, 'size' => $size],
-                ['stock' => max(0, (int)$row['stock'])]
+                ['stock' => max(0, (int) $row['stock'])]
             );
         }
         // delete removed sizes
         $query = \App\Models\ProductSizeStock::where('product_id', $product->id);
         $nullKept = in_array(null, $keepSizes, true);
-        $nonNull = array_values(array_filter($keepSizes, fn($v)=>$v!==null));
+        $nonNull = array_values(array_filter($keepSizes, fn ($v) => $v !== null));
         if ($nullKept) {
             $query->whereNotNull('size');
         } else {
-            $query->where(function($q) use ($nonNull){
+            $query->where(function ($q) use ($nonNull) {
                 $q->whereNull('size');
-                if(!empty($nonNull)) $q->orWhereNotIn('size', $nonNull);
-                else $q->orWhereNotNull('size'); // will delete all
+                if (! empty($nonNull)) {
+                    $q->orWhereNotIn('size', $nonNull);
+                } else {
+                    $q->orWhereNotNull('size');
+                } // will delete all
             });
         }
         // simpler: delete rows not in keep list
@@ -248,10 +257,15 @@ class ProductController extends Controller
         foreach ($all as $r) {
             $found = false;
             foreach ($rows as $row) {
-                $s = $row['size'] !== null ? (string)$row['size'] : null;
-                if (($r->size === null && $s === null) || ($r->size !== null && $s !== null && (string)$r->size === $s)) { $found = true; break; }
+                $s = $row['size'] !== null ? (string) $row['size'] : null;
+                if (($r->size === null && $s === null) || ($r->size !== null && $s !== null && (string) $r->size === $s)) {
+                    $found = true;
+                    break;
+                }
             }
-            if (!$found) $r->delete();
+            if (! $found) {
+                $r->delete();
+            }
         }
 
         $product->syncAggregateStock();

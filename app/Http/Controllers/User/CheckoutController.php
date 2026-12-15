@@ -20,7 +20,6 @@ use Illuminate\Support\Facades\Log;
 
 class CheckoutController extends Controller
 {
-
     // Menangani GET request untuk menampilkan halaman checkout
     public function index()
     {
@@ -159,10 +158,11 @@ class CheckoutController extends Controller
                 $variant = $cartMatch?->size ?? ($requestedSize ?: null);
                 $variant = ($variant === '' || $variant === null) ? null : (string) $variant;
 
-                $product->loadMissing(['category','sizeStocks']);
+                $product->loadMissing(['category', 'sizeStocks']);
                 $requiresSize = $product->hasSizeOptions();
                 if ($requiresSize && ! $variant) {
                     DB::rollBack();
+
                     return response()->json(['success' => false, 'message' => "Pilih ukuran untuk produk '{$product->title}' terlebih dahulu."], 422);
                 }
 
@@ -291,7 +291,11 @@ class CheckoutController extends Controller
 
                 $variant = $line['variant'] ?: null;
                 $sizeRowQuery = \App\Models\ProductSizeStock::where('product_id', $product->id);
-                if ($variant === null) $sizeRowQuery->whereNull('size'); else $sizeRowQuery->where('size', $variant);
+                if ($variant === null) {
+                    $sizeRowQuery->whereNull('size');
+                } else {
+                    $sizeRowQuery->where('size', $variant);
+                }
                 $sizeRow = $sizeRowQuery->lockForUpdate()->first();
                 if (! $sizeRow && $variant !== null) {
                     $sizeRow = \App\Models\ProductSizeStock::where('product_id', $product->id)->whereNull('size')->lockForUpdate()->first();

@@ -156,6 +156,7 @@ class Transaction extends Model
     public function paymentStatusLabel(): string
     {
         $en = app()->getLocale() === 'en';
+
         return match (strtolower((string) $this->transaction_status)) {
             'settlement', 'capture', 'paid', 'completed', 'success' => $en ? 'Success' : 'Berhasil',
             'pending' => $en ? 'Pending' : 'Menunggu',
@@ -199,7 +200,8 @@ class Transaction extends Model
 
         $map = $en
             ? ['diproses' => 'Processing', 'dikemas' => 'Packed', 'dikirim' => 'Shipped', 'sampai' => 'Delivered', 'dibatalkan' => 'Cancelled']
-            : (self::SHIPPING_STATUSES ?? []);
+            : self::SHIPPING_STATUSES;
+
         return $map[$status] ?? (self::SHIPPING_STATUSES[$status] ?? ucfirst(str_replace('_', ' ', $status)));
     }
 
@@ -233,10 +235,16 @@ class Transaction extends Model
     {
         $this->loadMissing('details.product');
         foreach ($this->details as $detail) {
-            if (! $detail->product) continue;
+            if (! $detail->product) {
+                continue;
+            }
             $variant = $detail->variant ?: null;
             $q = \App\Models\ProductSizeStock::where('product_id', $detail->product_id);
-            if ($variant === null) $q->whereNull('size'); else $q->where('size', $variant);
+            if ($variant === null) {
+                $q->whereNull('size');
+            } else {
+                $q->where('size', $variant);
+            }
             $row = $q->lockForUpdate()->first();
             if (! $row && $variant !== null) {
                 $row = \App\Models\ProductSizeStock::where('product_id', $detail->product_id)->whereNull('size')->lockForUpdate()->first();

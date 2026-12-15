@@ -38,8 +38,8 @@ class Category extends Model
         return ($this->size_type ?? 'letter') !== 'none';
     }
 
-    public function products()
+    public function products(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
-        return $this->hasMany(Product::class, 'category_id'); // Relasi ke produk
+        return $this->hasMany(Product::class, 'category_id');
     }
 }
