@@ -134,53 +134,57 @@ class AppServiceProvider extends ServiceProvider
          * Di-cache agar tidak query tabel kategori setiap request.
          * Dibersihkan otomatis lewat model events di bawah setiap encode/list.
          */
-        if (Schema::hasTable('categories')) {
-            $categoryMenuData = Cache::rememberForever(
-                'shares.categories.v3',
-                function () {
-                    $categories = Category::query()->orderBy('category_name')->get();
-                    if (Schema::hasTable('products')) {
-                        $categories->each(function ($category) {
-                            $base = $category->products()
-                                ->select('id', 'category_id', 'title', 'price', 'image', 'created_at');
+        try {
+            if (Schema::hasTable('categories')) {
+                $categoryMenuData = Cache::rememberForever(
+                    'shares.categories.v3',
+                    function () {
+                        $categories = Category::query()->orderBy('category_name')->get();
+                        if (Schema::hasTable('products')) {
+                            $categories->each(function ($category) {
+                                $base = $category->products()
+                                    ->select('id', 'category_id', 'title', 'price', 'image', 'created_at');
 
-                            $category->setRelation(
-                                'menuProducts',
-                                (clone $base)->latest('id')->limit(8)->get()
-                            );
+                                $category->setRelation(
+                                    'menuProducts',
+                                    (clone $base)->latest('id')->limit(8)->get()
+                                );
 
-                            $popular = $category->products()
-                                ->select('products.id', 'products.category_id', 'products.title', 'products.price', 'products.image', 'products.created_at')
-                                ->withSum(['transactionDetails as sold_count' => function ($q) {
-                                    $q->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
-                                }], 'quantity')
-                                ->withAvg('reviews', 'rating')
-                                ->orderByDesc('sold_count')
-                                ->orderByDesc('reviews_avg_rating')
-                                ->latest('products.id')
-                                ->limit(8)
-                                ->get();
+                                $popular = $category->products()
+                                    ->select('products.id', 'products.category_id', 'products.title', 'products.price', 'products.image', 'products.created_at')
+                                    ->withSum(['transactionDetails as sold_count' => function ($q) {
+                                        $q->whereHas('transaction', fn ($t) => $t->where('transaction_status', 'settlement'));
+                                    }], 'quantity')
+                                    ->withAvg('reviews', 'rating')
+                                    ->orderByDesc('sold_count')
+                                    ->orderByDesc('reviews_avg_rating')
+                                    ->latest('products.id')
+                                    ->limit(8)
+                                    ->get();
 
-                            $category->setRelation('menuPopularProducts', $popular);
-                        });
+                                $category->setRelation('menuPopularProducts', $popular);
+                            });
+                        }
+
+                        return $categories;
                     }
+                );
+                view()->share('categories', $categoryMenuData);
 
-                    return $categories;
-                }
-            );
-            view()->share('categories', $categoryMenuData);
-
-            $footerCategories = Cache::rememberForever(
-                'shares.footer_categories.v1',
-                fn () => Category::query()
-                    ->withCount('products')
-                    ->whereHas('products')
-                    ->orderByDesc('products_count')
-                    ->orderBy('category_name')
-                    ->limit(6)
-                    ->get()
-            );
-            view()->share('footerCategories', $footerCategories);
+                $footerCategories = Cache::rememberForever(
+                    'shares.footer_categories.v1',
+                    fn () => Category::query()
+                        ->withCount('products')
+                        ->whereHas('products')
+                        ->orderByDesc('products_count')
+                        ->orderBy('category_name')
+                        ->limit(6)
+                        ->get()
+                );
+                view()->share('footerCategories', $footerCategories);
+            }
+        } catch (\Throwable $e) {
+            // Skip view shares when DB is unavailable (e.g. during package:discover in CI).
         }
 
         /*
