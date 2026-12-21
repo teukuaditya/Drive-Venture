@@ -54,8 +54,26 @@
         .btn-primary{background:#111827;border-color:#111827;color:#fff;box-shadow:0 8px 20px rgba(17,24,39,.12)}
         .btn-primary:hover{background:#000;border-color:#000}
         .footer-note{margin-top:28px;padding-top:20px;border-top:1px solid #EEF2F7;font-size:12px;color:#9CA3AF;text-align:center}
-        @media print{body{background:#fff;padding:0}.invoice{border:0;max-width:none;border-radius:0;box-shadow:none}.invoice-top{display:none}.invoice-body{padding:24px}.actions{display:none}}
-        @media (max-width:640px){body{padding:16px 10px}.invoice-body{padding:20px 16px}.head{display:grid;grid-template-columns:1fr}.meta{text-align:left;align-items:flex-start}.info-grid{grid-template-columns:1fr}.paid-stamp{transform:rotate(-12deg) scale(.88)}th,td{padding:10px 8px;font-size:12px}.table-wrap{overflow-x:auto !important;-webkit-overflow-scrolling:touch;}.table-wrap table{min-width:420px}td:first-child{min-width:140px;}}
+        .invoice-items-mobile{display:none;}
+        .invoice-item-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;margin-bottom:12px;}
+        .invoice-item-card:last-child{margin-bottom:0;}
+        .invoice-item-card__row{display:flex;gap:12px;align-items:flex-start;}
+        .invoice-item-card__thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#F3F4F6;border:1px solid #E5E7EB;flex:0 0 64px;}
+        .invoice-item-card__main{min-width:0;flex:1;}
+        .invoice-item-card__name{font-size:14px;font-weight:700;color:#111827;line-height:1.4;margin-bottom:2px;word-break:break-word;}
+        .invoice-item-card__meta{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:12px;color:#6B7280;flex-wrap:wrap;}
+        .invoice-item-card__meta strong{color:#111827;}
+        @media print{body{background:#fff;padding:0}.invoice{border:0;max-width:none;border-radius:0;box-shadow:none}.invoice-top{display:none}.invoice-body{padding:24px}.actions{display:none}.invoice-items-mobile{display:none !important}.invoice-table-desktop{display:block !important}}
+        @media (max-width:640px){
+            body{padding:16px 10px}
+            .invoice-body{padding:20px 16px}
+            .head{display:grid;grid-template-columns:1fr}
+            .meta{text-align:left;align-items:flex-start}
+            .info-grid{grid-template-columns:1fr}
+            .paid-stamp{transform:rotate(-12deg) scale(.88)}
+            .invoice-table-desktop{display:none !important;}
+            .invoice-items-mobile{display:block;}
+        }
 </style>
 </head>
 <body>
@@ -92,18 +110,49 @@
         </div>
     </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Product</th>
-                <th>Varian</th>
-                <th class="right">Price</th>
-                <th class="right">Qty</th>
-                <th class="right">{{ __("ui.subtotal") }}</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($transaction->details as $d)
+    <div class="table-wrap invoice-table-desktop">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Variant</th>
+                    <th class="right">Price</th>
+                    <th class="right">Qty</th>
+                    <th class="right">{{ __("ui.subtotal") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($transaction->details as $d)
+                @php
+                    $img = $d->product_image ?? $d->product?->primaryImagePath();
+                    $imgUrl = null;
+                    if (is_string($img) && trim($img) !== '') {
+                        $img = ltrim(trim($img), '/');
+                        $imgUrl = preg_match('/^https?:\/\//', $img) ? $img : (str_contains($img, '/') ? asset('storage/'.$img) : asset('storage/products/'.$img));
+                    }
+                    $imgUrl = $imgUrl ?: asset('images/product-01.jpg');
+                @endphp
+                <tr>
+                    <td>
+                        <div class="product-cell">
+                            <div class="img-skel" style="width:52px;height:52px;border-radius:10px;overflow:hidden;flex-shrink:0;">
+                                <img src="{{ $imgUrl }}" alt="{{ $d->product_name ?? 'Product' }}" class="product-thumb img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                            </div>
+                            <span class="product-name">{{ $d->product_name ?? $d->product->title ?? 'Product' }}</span>
+                        </div>
+                    </td>
+                    <td>{{ $d->variant ?? '-' }}</td>
+                    <td class="right">Rp {{ number_format((int) $d->price, 0, ',', '.') }}</td>
+                    <td class="right">{{ $d->quantity }}</td>
+                    <td class="right">Rp {{ number_format((int) ($d->subtotal ?? ($d->price * $d->quantity)), 0, ',', '.') }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    <div class="invoice-items-mobile">
+        @foreach($transaction->details as $d)
             @php
                 $img = $d->product_image ?? $d->product?->primaryImagePath();
                 $imgUrl = null;
@@ -112,29 +161,29 @@
                     $imgUrl = preg_match('/^https?:\/\//', $img) ? $img : (str_contains($img, '/') ? asset('storage/'.$img) : asset('storage/products/'.$img));
                 }
                 $imgUrl = $imgUrl ?: asset('images/product-01.jpg');
+                $name = $d->product_name ?? $d->product->title ?? 'Product';
+                $lineTotal = (int) ($d->subtotal ?? ($d->price * $d->quantity));
             @endphp
-            <tr>
-                <td>
-                    <div class="product-cell">
-                        <div class="img-skel" style="width:52px;height:52px;border-radius:10px;overflow:hidden;flex-shrink:0;">
-                            <img src="{{ $imgUrl }}" alt="{{ $d->product_name ?? 'Product' }}" class="product-thumb img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <div class="invoice-item-card">
+                <div class="invoice-item-card__row">
+                    <img src="{{ $imgUrl }}" alt="{{ $name }}" class="invoice-item-card__thumb" loading="lazy" decoding="async">
+                    <div class="invoice-item-card__main">
+                        <div class="invoice-item-card__name">{{ $name }}</div>
+                        <div class="muted">Variant: {{ $d->variant ?? '-' }}</div>
+                        <div class="invoice-item-card__meta">
+                            <span>{{ $d->quantity }} x Rp {{ number_format((int) $d->price, 0, ',', '.') }}</span>
+                            <strong>Rp {{ number_format($lineTotal, 0, ',', '.') }}</strong>
                         </div>
-                        <span class="product-name">{{ $d->product_name ?? $d->product->title ?? 'Product' }}</span>
                     </div>
-                </td>
-                <td>{{ $d->variant ?? '-' }}</td>
-                <td class="right">Rp {{ number_format((int) $d->price, 0, ',', '.') }}</td>
-                <td class="right">{{ $d->quantity }}</td>
-                <td class="right">Rp {{ number_format((int) ($d->subtotal ?? ($d->price * $d->quantity)), 0, ',', '.') }}</td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
+                </div>
+            </div>
+        @endforeach
+    </div>
 
     <div class="totals-wrap">
         @if($transaction->isPaid())
             <div class="paid-stamp" aria-label="Lunas">
-                <span class="paid-stamp__text">LUNAS</span>
+                <span class="paid-stamp__text">PAID</span>
                 <span class="paid-stamp__sub">PAYMENT RECEIVED</span>
                 <span class="paid-stamp__date">{{ optional($transaction->paid_at ?? $transaction->transaction_time ?? $transaction->created_at)->format('d M Y') }}</span>
             </div>
