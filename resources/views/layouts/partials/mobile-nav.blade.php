@@ -24,9 +24,6 @@
             </a>
             <!-- Icon header -->
             <div class="wrap-icon-header flex-w flex-r-m">
-                <a href="{{ route('user.products.index') }}" class="icon-header-item cl2 hov-cl1 trans-04 p-r-11" aria-label="{{ __('ui.search_products') }}">
-                    <i class="zmdi zmdi-search"></i>
-                </a>
 
                 <a href="{{ route('user.cart.index') }}">
                     <div class="icon-header-item cl2 hov-cl1 trans-04 p-l-11 p-r-11 icon-header-noti js-show-cart"

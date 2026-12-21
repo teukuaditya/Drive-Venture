@@ -70,11 +70,17 @@
 
 <!-- Category Banner -->
 @if(isset($bestSellers) && $bestSellers->isNotEmpty())
+<style>
+@media (max-width: 767.98px) {
+  .home-bestseller-section { padding-top: 36px !important; padding-bottom: 28px !important; }
+  .home-bestseller-section .home-sec-title { margin-top: 2px; }
+}
+</style>
 <section class="home-section home-bestseller-section p-t-80 p-b-50" data-reveal>
     <div class="container">
         <div class="d-flex align-items-end justify-content-between flex-wrap" style="gap:16px; margin-bottom: 36px;">
             <div>
-                <span class="home-sec-eyebrow">Paling Diminati</span>
+                <span class="home-sec-eyebrow">Most Popular</span>
                 <h2 class="home-sec-title" style="margin:0; font-size: clamp(28px, 4vw, 42px); line-height:1.1; color:#111827;">{{ __("ui.best_sellers") }}</h2>
                 <p style="margin:10px 0 0; color:#64748B; max-width:560px;">Most-loved products picked by our customers. A safe choice when you want to look on point.</p>
             </div>
