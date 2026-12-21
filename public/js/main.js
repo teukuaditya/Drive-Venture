@@ -68,6 +68,14 @@
         $('.menu-mobile').slideToggle();
     });
 
+    $(document).on('click', function (e) {
+        var $menu = $('.menu-mobile');
+        if (!$menu.is(':visible')) return;
+        if ($(e.target).closest('.menu-mobile, .btn-show-menu-mobile').length) return;
+        $menu.slideUp(180);
+        $('.btn-show-menu-mobile').removeClass('is-active');
+    });
+
     var arrowMainMenu = $('.arrow-main-menu-m');
 
     for(var i=0; i<arrowMainMenu.length; i++){
