@@ -7,31 +7,33 @@
         </div>
     </div>
 
-    <div class="account-sidebar__group">
-        <div class="account-sidebar__label">My Details</div>
-        <a href="{{ route('user.profile.edit') }}" class="account-sidebar__link {{ request()->routeIs('user.profile.edit') || request()->routeIs('user.edit') ? 'is-active' : '' }}">
-            <span class="account-sidebar__icon"><i class="fas fa-user"></i></span><span>{{ __("ui.my_profile") }}</span>
-        </a>
-        <a href="{{ route('user.address.edit') }}" class="account-sidebar__link {{ request()->routeIs('user.address.edit') ? 'is-active' : '' }}">
-            <span class="account-sidebar__icon"><i class="fas fa-map-marker-alt"></i></span><span>{{ __("ui.my_address") }}</span>
-        </a>
+    <div class="account-sidebar-nav">
+        <div class="account-sidebar__group">
+            <div class="account-sidebar__label">My Details</div>
+            <a href="{{ route('user.profile.edit') }}" class="account-sidebar__link {{ request()->routeIs('user.profile.edit') || request()->routeIs('user.edit') ? 'is-active' : '' }}">
+                <span class="account-sidebar__icon"><i class="fas fa-user"></i></span><span>{{ __("ui.my_profile") }}</span>
+            </a>
+            <a href="{{ route('user.address.edit') }}" class="account-sidebar__link {{ request()->routeIs('user.address.edit') ? 'is-active' : '' }}">
+                <span class="account-sidebar__icon"><i class="fas fa-map-marker-alt"></i></span><span>{{ __("ui.my_address") }}</span>
+            </a>
+        </div>
+
+        <div class="account-sidebar__group">
+            <div class="account-sidebar__label">My Purchases</div>
+            <a href="{{ route('user.order.index') }}" class="account-sidebar__link {{ request()->routeIs('user.order.index') ? 'is-active' : '' }}">
+                <span class="account-sidebar__icon"><i class="fas fa-shopping-bag"></i></span><span>{{ __("ui.order_history") }}</span>
+            </a>
+        </div>
+
+        <div class="account-sidebar__group">
+            <div class="account-sidebar__label">Support</div>
+            <a href="{{ route('user.chat.index') }}" class="account-sidebar__link {{ request()->routeIs('user.chat.*') ? 'is-active' : '' }}">
+                <span class="account-sidebar__icon"><i class="fas fa-comments"></i></span><span>Chat Seller</span>
+            </a>
+        </div>
     </div>
 
-    <div class="account-sidebar__group">
-        <div class="account-sidebar__label">My Purchases</div>
-        <a href="{{ route('user.order.index') }}" class="account-sidebar__link {{ request()->routeIs('user.order.index') ? 'is-active' : '' }}">
-            <span class="account-sidebar__icon"><i class="fas fa-shopping-bag"></i></span><span>{{ __("ui.order_history") }}</span>
-        </a>
-    </div>
-
-    <div class="account-sidebar__group">
-        <div class="account-sidebar__label">Support</div>
-        <a href="{{ route('user.chat.index') }}" class="account-sidebar__link {{ request()->routeIs('user.chat.*') ? 'is-active' : '' }}">
-            <span class="account-sidebar__icon"><i class="fas fa-comments"></i></span><span>Chat Penjual</span>
-        </a>
-    </div>
-
-    <div class="account-sidebar__group" style="margin-bottom:0;">
+    <div class="account-sidebar__group account-sidebar__group--account" style="margin-bottom:0;">
         <div class="account-sidebar__label">Account</div>
         <a href="#" class="account-sidebar__link" onclick="event.preventDefault(); window.confirmLogout ? window.confirmLogout('logout-form') : document.getElementById('logout-form').submit();">
             <span class="account-sidebar__icon"><i class="fas fa-sign-out-alt"></i></span><span>{{ __("ui.logout") }}</span>
@@ -79,6 +81,20 @@
     .account-btn-secondary:hover { background:#E5E7EB; color:#111827; }
     .account-btn-danger { background:#FEF2F2; color:#DC2626; border-color:#FECACA; }
     .account-btn-danger:hover { background:#FEE2E2; color:#B91C1C; }
+
+    @media (max-width: 767.98px) {
+        .account-sidebar { padding: 12px; border-radius: 14px; }
+        .account-sidebar__profile { display: none; }
+        .account-sidebar__label { display: none; }
+        .account-sidebar__group { margin-bottom: 0; }
+        .account-sidebar__group--account { display: none; }
+        .account-sidebar-nav { display: flex; gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .account-sidebar-nav::-webkit-scrollbar { display: none; }
+        .account-sidebar-nav .account-sidebar__group { display: flex; gap: 8px; flex: 0 0 auto; }
+        .account-sidebar-nav .account-sidebar__link { margin-bottom: 0; white-space: nowrap; padding: 9px 12px; font-size: 13px; }
+        .account-sidebar-nav .account-sidebar__icon { width: 28px; height: 28px; flex: 0 0 28px; font-size: 12px; }
+        .account-page { margin-top: 10px; }
+    }
     .account-form .form-control { height:48px; border-radius:12px; border:1px solid #DDE5F0; padding:10px 14px; box-shadow:none; }
     .account-form textarea.form-control { height:auto; min-height:110px; }
     .account-form .form-control:focus { border-color:#111827; box-shadow:0 0 0 3px rgba(17,24,39,.08); }
