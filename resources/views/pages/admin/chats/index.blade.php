@@ -12,8 +12,8 @@
         </div>
     </div>
 
-    <div class="row" id="chatLayout" data-chat-theme="dark">
-        <div class="col-lg-4 mb-4">
+    <div class="row {{ $selected ? 'has-active-chat' : 'no-active-chat' }}" id="chatLayout" data-chat-theme="dark">
+        <div class="col-lg-4 mb-4 chat-list-col">
             <div class="adm-table-card chat-list-card chat-card-fixed">
                 <div class="adm-table-card__header" style="border-bottom:none;padding-bottom:8px;">
                     <h2 class="adm-table-card__title"><span class="adm-table-card__title-icon"><i class="fas fa-inbox"></i></span>Percakapan</h2>
@@ -61,13 +61,18 @@
             </div>
         </div>
 
-        <div class="col-lg-8 mb-4">
+        <div class="col-lg-8 mb-4 chat-panel-col">
             <div class="adm-table-card chat-panel chat-card-fixed" id="chatCard" data-chat-theme="dark">
                 <div class="adm-table-card__header">
-                    <h2 class="adm-table-card__title">
-                        <span class="adm-table-card__title-icon"><i class="fas fa-user"></i></span>
-                        <span id="chatHeaderName">{{ $selected?->user?->name ?? __('ui.select_conversation') }}</span>
-                    </h2>
+                    <div class="chat-panel__head-left">
+                        <a href="{{ route('admin.chats.index') }}" class="chat-back-btn" id="chatBackBtn" aria-label="Back to conversations">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
+                        <h2 class="adm-table-card__title" style="margin:0;">
+                            <span class="adm-table-card__title-icon"><i class="fas fa-user"></i></span>
+                            <span id="chatHeaderName">{{ $selected?->user?->name ?? __('ui.select_conversation') }}</span>
+                        </h2>
+                    </div>
                     <div style="display:flex;align-items:center;gap:10px;">
                         <span class="adm-table-card__meta" id="chatHeaderEmail" @if(!$selected) style="display:none;" @endif>{{ $selected->user->email ?? '' }}</span>
                     </div>
@@ -308,6 +313,21 @@
 .chat-preview img { width:88px; height:88px; object-fit:cover; border-radius:12px; border:1px solid #E5E7EB; }
 .chat-preview__remove { position:absolute; top:-8px; right:-8px; width:24px; height:24px; border:none; border-radius:50%; background:#111827; color:#fff; font-size:16px; line-height:1; cursor:pointer; }
 @media (max-width: 991.98px) { .chat-card-fixed{height:auto; min-height:0;} .chat-list,.chat-messages { max-height: 45vh; height:45vh; min-height:280px; flex:none; } }
+
+.chat-panel__head-left{display:flex;align-items:center;gap:10px;min-width:0;}
+.chat-back-btn{display:none;width:36px;height:36px;border-radius:10px;border:1px solid #E5E7EB;background:#fff;color:#111827;align-items:center;justify-content:center;text-decoration:none;flex:0 0 36px;}
+.chat-back-btn:hover{background:#F3F4F6;color:#111827;}
+#chatLayout[data-chat-theme="dark"] .chat-back-btn{background:#1f2937;border-color:#374151;color:#F9FAFB;}
+#chatLayout[data-chat-theme="dark"] .chat-back-btn:hover{background:#374151;}
+
+@media (max-width: 991.98px) {
+  .chat-back-btn{display:inline-flex;}
+  #chatLayout.no-active-chat .chat-panel-col{display:none !important;}
+  #chatLayout.has-active-chat .chat-list-col{display:none !important;}
+  #chatLayout .chat-card-fixed{height: calc(100dvh - 170px); min-height: 420px;}
+  #chatLayout .chat-list-card.chat-card-fixed{height: calc(100dvh - 150px);}
+  #chatLayout .chat-messages{max-height:none;}
+}
 </style>
 @endpush
 
