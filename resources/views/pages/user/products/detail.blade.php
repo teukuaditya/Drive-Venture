@@ -1020,5 +1020,20 @@
     .sec-product-detail .product-stock-value .stock-display { justify-content: flex-start; text-align: left; }
     .sec-product-detail .product-stock-row { gap: 10px !important; justify-content: flex-start; align-items: center !important; flex-wrap: nowrap !important; }
   }
+  @media (hover: none) {
+    .sec-product-detail .btn-num-product-up.hov-btn3:hover,
+    .sec-product-detail .btn-num-product-down.hov-btn3:hover {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      color: #666 !important;
+    }
+    .sec-product-detail .btn-num-product-up.hov-btn3:hover i,
+    .sec-product-detail .btn-num-product-down.hov-btn3:hover i { color: #666 !important; }
+    .sec-product-detail .btn-num-product-up.hov-btn3:active,
+    .sec-product-detail .btn-num-product-down.hov-btn3:active {
+      background-color: #f2f2f2 !important;
+      color: #333 !important;
+    }
+  }
 </style>
 @endpush
