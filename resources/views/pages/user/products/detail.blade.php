@@ -202,7 +202,7 @@
 
                         {{-- Register review --}}
                         <div class="col-md-8 col-lg-9">
-                            <h5 class="mtext-101 cl2 p-b-15">Reviews Pembeli</h5>
+                            <h5 class="mtext-101 cl2 p-b-15">Customer Reviews</h5>
 
                             {{-- Filter reviews --}}
                             <div class="pdp-rfilters flex-w p-b-20" id="reviewFilters">
@@ -210,8 +210,8 @@
                                 @for ($s = 5; $s >= 1; $s--)
                                     <button type="button" class="pdp-rfilter" data-filter="star-{{ $s }}">{{ $s }} Stars <span class="pdp-rfilter__count">({{ $reviewCounts[(string)$s] ?? 0 }})</span></button>
                                 @endfor
-                                <button type="button" class="pdp-rfilter" data-filter="with_comment">Dengan Komentar <span class="pdp-rfilter__count">({{ $reviewCounts['with_comment'] ?? 0 }})</span></button>
-                                <button type="button" class="pdp-rfilter" data-filter="with_media">Dengan Media <span class="pdp-rfilter__count">({{ $reviewCounts['with_media'] ?? 0 }})</span></button>
+                                <button type="button" class="pdp-rfilter" data-filter="with_comment">With Comments <span class="pdp-rfilter__count">({{ $reviewCounts['with_comment'] ?? 0 }})</span></button>
+                                <button type="button" class="pdp-rfilter" data-filter="with_media">With Media <span class="pdp-rfilter__count">({{ $reviewCounts['with_media'] ?? 0 }})</span></button>
                             </div>
 
                             <div id="reviewList">
@@ -224,7 +224,7 @@
                                 <div class="pdp-review bor8 p-all-15 mb-3" data-rating="{{ $rv->rating }}" data-has-comment="{{ $hasComment ? '1' : '0' }}" data-has-media="{{ $hasMedia ? '1' : '0' }}">
                                     <div class="pdp-widgets flex-w flex-sb-m">
                                         <div>
-                                            <strong class="stext-107 cl2">{{ $rv->user->name ?? 'Pembeli' }}</strong>
+                                            <strong class="stext-107 cl2">{{ $rv->user->name ?? 'Customer' }}</strong>
                                             <span class="stext-107 cl6 p-l-10">{{ $rv->created_at->translatedFormat('d M Y') }}</span>
                                         </div>
                                         <div class="pdp-stars pdp-stars--sm">
@@ -239,7 +239,7 @@
                                         <div class="pdp-review-media flex-w p-t-10">
                                             @foreach ($rvImages as $img)
                                                 <a href="{{ asset('storage/reviews/' . $img) }}" class="pdp-review-media__item js-review-preview" data-src="{{ asset('storage/reviews/' . $img) }}">
-                                                    <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto reviews" loading="lazy">
+                                                    <img src="{{ asset('storage/reviews/' . $img) }}" alt="Review photo" loading="lazy">
                                                 </a>
                                             @endforeach
                                         </div>
@@ -249,7 +249,7 @@
                                         <div class="pdp-admin-reply m-t-12">
                                             <div class="pdp-admin-reply__head">
                                                 <i class="fa fa-store"></i>
-                                                <strong>Balasan Admin</strong>
+                                                <strong>Admin Reply</strong>
                                                 @if ($rv->replied_at)
                                                     <span class="pdp-admin-reply__time">{{ $rv->replied_at->translatedFormat('d M Y, H:i') }}</span>
                                                 @endif
@@ -261,17 +261,17 @@
                                     @if (auth()->check() && auth()->user()->role === 'admin')
                                         <div class="m-t-10">
                                             <button type="button" class="btn btn-link btn-sm pl-0 js-admin-reply-toggle" data-target="adminReplyForm-{{ $rv->id }}" style="color:#6366f1;font-weight:600;text-decoration:none;">
-                                                <i class="fa fa-reply"></i> {{ !empty($rv->admin_reply) ? 'Edit Balasan' : 'Balas' }}
+                                                <i class="fa fa-reply"></i> {{ !empty($rv->admin_reply) ? 'Edit Reply' : 'Reply' }}
                                             </button>
                                             <div id="adminReplyForm-{{ $rv->id }}" class="pdp-admin-reply-form" style="display:none;margin-top:8px;">
                                                 <form action="{{ route('admin.reviews.reply', $rv->id) }}" method="POST">
                                                     @csrf
-                                                    <textarea name="admin_reply" rows="3" class="w-full stext-107 cl6 bor8 p-all-12 pdp-textarea" placeholder="Tulis balasan admin..." style="font-size:13px;">{{ $rv->admin_reply }}</textarea>
+                                                    <textarea name="admin_reply" rows="3" class="w-full stext-107 cl6 bor8 p-all-12 pdp-textarea" placeholder="Write an admin reply..." style="font-size:13px;">{{ $rv->admin_reply }}</textarea>
                                                     <div class="flex-w m-t-8" style="gap:8px;">
-                                                        <button type="submit" class="flex-c-m stext-101 cl0 bg1 bor1 hov-btn1 p-lr-15" style="height:36px;border-radius:8px;font-size:12px;">Save Balasan</button>
+                                                        <button type="submit" class="flex-c-m stext-101 cl0 bg1 bor1 hov-btn1 p-lr-15" style="height:36px;border-radius:8px;font-size:12px;">Save Reply</button>
                                                         <button type="button" class="flex-c-m stext-101 cl2 bg0 bor1 p-lr-15 js-admin-reply-cancel" data-target="adminReplyForm-{{ $rv->id }}" style="height:36px;border-radius:8px;font-size:12px;border:1px solid #d1d5db;background:#fff;color:#374151;">{{ __("ui.cancel") }}</button>
                                                     </div>
-                                                    <div class="stext-107 cl6" style="font-size:11px;margin-top:6px;">Kosongkan dan simpan for menghapus balasan.</div>
+                                                    <div class="stext-107 cl6" style="font-size:11px;margin-top:6px;">Leave empty and save to remove the reply.</div>
                                                 </form>
                                             </div>
                                         </div>
@@ -280,8 +280,8 @@
                                     @if (auth()->check() && auth()->id() === $rv->user_id)
                                         <div class="p-t-10">
                                             <small class="stext-101 cl6">
-                                                <button type="button" class="btn btn-link btn-sm pl-0 js-edit-review">Edit review saya</button>
-                                                <form action="{{ route('user.reviews.destroy', $rv->id) }}" method="POST" class="d-inline" data-confirm="Remove review Anda?" data-confirm-title="Remove Review">
+                                                <button type="button" class="btn btn-link btn-sm pl-0 js-edit-review">Edit my review</button>
+                                                <form action="{{ route('user.reviews.destroy', $rv->id) }}" method="POST" class="d-inline" data-confirm="Delete your review?" data-confirm-title="Delete Review">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-link btn-sm text-danger">{{ __("ui.delete") }}</button>
@@ -294,19 +294,19 @@
                                 <div class="text-center" style="padding:28px 12px;color:#6B7280;" id="reviewEmptyDefault">
                                     <div style="font-size:36px;color:#D1D5DB;margin-bottom:10px;"><i class="far fa-star"></i></div>
                                     <p style="font-size:15px;font-weight:600;color:#374151;margin:0 0 4px;">{{ __('ui.no_reviews') }}</p>
-                                    <p style="font-size:13px;margin:0;">Jadilah yang pertama memberi reviews for produk ini.</p>
+                                    <p style="font-size:13px;margin:0;">Be the first to review this product.</p>
                                 </div>
                             @endforelse
                             </div>
                             <div id="reviewLoadMoreWrap" class="text-center p-t-10 p-b-10" style="display:none;">
                                 <button type="button" id="reviewLoadMoreBtn" class="flex-c-m stext-101 cl2 size-101 bg0 bor1 hov-btn1 p-lr-15 trans-04" style="height:42px;border:1px solid #d1d5db;border-radius:10px;background:#fff;color:#374151;margin:0 auto;min-width:180px;">
-                                    Muat lebih banyak
+                                    Show more
                                 </button>
                             </div>
                             <div id="reviewFilterEmpty" style="display:none;text-align:center;padding:24px 12px;color:#6B7280;">
                                 <div style="font-size:32px;color:#D1D5DB;margin-bottom:8px;"><i class="far fa-comment-dots"></i></div>
                                 <p style="font-size:14px;font-weight:600;color:#374151;margin:0 0 4px;">{{ __('ui.no_reviews_filter') }}</p>
-                                <p style="font-size:13px;margin:0;">Coba ubah filter reviews.</p>
+                                <p style="font-size:13px;margin:0;">Try changing the review filter.</p>
                             </div>
 
                             {{-- Form review (auth) --}}
@@ -351,7 +351,7 @@
                                                                     <div class="pdp-review-media flex-w" id="existingReviewImages">
                                                                         @foreach ($myReview->images as $img)
                                                                             <div class="pdp-review-media__item pdp-review-media__item--editable">
-                                                                                <img src="{{ asset('storage/reviews/' . $img) }}" alt="Foto reviews">
+                                                                                <img src="{{ asset('storage/reviews/' . $img) }}" alt="Review photo">
                                                                                 <label class="pdp-review-media__remove" title="Remove foto">
                                                                                     <input type="checkbox" name="remove_images[]" value="{{ $img }}">
                                                                                     <span>&times;</span>
