@@ -8,7 +8,7 @@
 
                 <!-- Logo desktop -->
                 <a href="{{ route('user.home') }}" class="logo">
-                    <span style="font-size: 26px; font-weight: 800; color: #111827; letter-spacing: 1px; font-family: Poppins, sans-serif;">DRVN</span>
+                    <img src="{{ asset('images/drvn-logo.png') }}" alt="DRVN" style="height: 34px; width: auto; display: block;">
                 </a>
 
 

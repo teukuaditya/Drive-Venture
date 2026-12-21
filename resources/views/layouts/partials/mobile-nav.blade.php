@@ -5,7 +5,7 @@
         @guest
             <!-- Logo moblie -->
             <a href="{{ route('user.home') }}" class="logo-mobile">
-                <span style="font-size: 22px; font-weight: 800; color: #111827; letter-spacing: 1px; font-family: Poppins, sans-serif;">DRVN</span>
+                <img src="{{ asset('images/drvn-logo.png') }}" alt="DRVN" style="height: 28px; width: auto; display: block;">
             </a>
             <!-- Jika user belum login -->
             <a href="{{ route('login') }}"
@@ -20,7 +20,7 @@
             </a> --}}
         @else
             <a href="{{ route('user.home') }}" class="logo-mobile">
-                <span style="font-size: 22px; font-weight: 800; color: #111827; letter-spacing: 1px; font-family: Poppins, sans-serif;">DRVN</span>
+                <img src="{{ asset('images/drvn-logo.png') }}" alt="DRVN" style="height: 28px; width: auto; display: block;">
             </a>
             <!-- Icon header -->
             <div class="wrap-icon-header flex-w flex-r-m">
