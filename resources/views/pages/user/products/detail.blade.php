@@ -100,12 +100,12 @@
                                 <input type="hidden" name="size" id="size" value="">
                             @endif
                             <!-- Stock Display -->
-                            <div class="flex-w flex-r-m p-b-10" style="align-items:center;row-gap:6px;">
-                                <div class="size-203 flex-c-m respon6" style="justify-content:flex-start;">
+                            <div class="flex-w flex-r-m p-b-10 product-stock-row" style="align-items:flex-start;row-gap:4px;">
+                                <div class="size-203 flex-c-m respon6 product-stock-label" style="justify-content:flex-start;">
                                     Stock
                                 </div>
-                                <div class="size-204 respon6-next">
-                                    <div class="stock-display" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <div class="size-204 respon6-next product-stock-value">
+                                    <div class="stock-display" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;">
                                         @php $initialStock = $hasSizes ? 0 : (int) $product->stock; @endphp
                                         <span id="stock" data-stock="{{ $initialStock }}" data-total-stock="{{ (int) $product->stock }}" style="{{ $initialStock > 0 ? 'font-weight:600;color:#16A34A;' : 'font-weight:600;color:#6B7280;' }}">
                                             @if($hasSizes)
@@ -1015,6 +1015,9 @@
     .sec-product-detail .size-204, .sec-product-detail .size-204.respon6-next { width: 100%; }
     .sec-product-detail .flex-w.flex-r-m.p-b-10 { align-items: flex-start; }
     .sec-product-detail .btn-addcart-detail, .sec-product-detail .flex-c-m.stext-101 { width: 100%; }
+    .sec-product-detail .product-stock-label { width: 100% !important; margin-bottom: 2px; }
+    .sec-product-detail .product-stock-value { width: 100% !important; }
+    .sec-product-detail .product-stock-row { gap: 2px !important; }
   }
 </style>
 @endpush
