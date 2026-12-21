@@ -186,7 +186,8 @@ class Transaction extends Model
             'dikirim' => 'primary',
             'sampai' => 'success',
             'dibatalkan' => 'danger',
-            default => $this->isPaid() ? 'info' : 'gray',
+            'menunggu_pembayaran', 'waiting_for_payment', 'pending' => 'warning',
+            default => $this->isPaid() ? 'info' : 'warning',
         };
     }
 
