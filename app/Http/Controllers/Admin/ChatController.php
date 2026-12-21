@@ -37,9 +37,7 @@ class ChatController extends Controller
                 $this->authorize('view', $selected);
             }
         }
-        if (! $selected && $conversations->isNotEmpty()) {
-            $selected = $conversations->first();
-        }
+        // Don't auto-select on initial load so mobile shows the conversation list first.
         if ($selected) {
             $this->authorize('view', $selected);
             $messages = $selected->messages()->with(['sender:id,name,role', 'product:id,title,price,image'])->orderBy('id')->get();
