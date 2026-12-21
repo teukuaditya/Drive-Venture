@@ -326,9 +326,9 @@
   #chatLayout.has-active-chat .chat-list-col{display:none !important;}
   #chatLayout .chat-card-fixed{height:auto; min-height:0;}
   #chatLayout .chat-list-card.chat-card-fixed{height:auto; min-height:0;}
-  #chatLayout .chat-list{max-height: calc(100dvh - 260px); overflow-y:auto;}
-  #chatLayout .chat-panel.chat-card-fixed{height: calc(100dvh - 170px); min-height: 420px;}
-  #chatLayout .chat-messages{max-height:none;}
+  #chatLayout .chat-list{height:auto !important; max-height: calc(100dvh - 260px); min-height:220px; overflow-y:auto; flex:1 1 auto;}
+  #chatLayout .chat-panel.chat-card-fixed{height: calc(100dvh - 190px) !important; min-height: 360px; max-height: calc(100dvh - 190px); display:flex; flex-direction:column; overflow:hidden;}
+  #chatLayout .chat-messages{height:auto !important; max-height:none !important; min-height:0 !important; flex:1 1 0 !important; overflow-y:auto;}
 }
 </style>
 @endpush
