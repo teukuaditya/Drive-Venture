@@ -100,12 +100,12 @@
                                 <input type="hidden" name="size" id="size" value="">
                             @endif
                             <!-- Stock Display -->
-                            <div class="flex-w flex-r-m p-b-10">
-                                <div class="size-203 flex-c-m respon6">
+                            <div class="flex-w flex-r-m p-b-10" style="align-items:center;row-gap:6px;">
+                                <div class="size-203 flex-c-m respon6" style="justify-content:flex-start;">
                                     Stock
                                 </div>
                                 <div class="size-204 respon6-next">
-                                    <div class="stock-display" style="padding-left: 20px;">
+                                    <div class="stock-display" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                                         @php $initialStock = $hasSizes ? 0 : (int) $product->stock; @endphp
                                         <span id="stock" data-stock="{{ $initialStock }}" data-total-stock="{{ (int) $product->stock }}" style="{{ $initialStock > 0 ? 'font-weight:600;color:#16A34A;' : 'font-weight:600;color:#6B7280;' }}">
                                             @if($hasSizes)
@@ -113,7 +113,7 @@
                                             @elseif((int)$product->stock <= 0)
                                                 Out of stock
                                             @else
-                                                {{ $product->stock }} tersedia
+                                                {{ $product->stock }} available
                                             @endif
                                         </span>
                                         @if(!$hasSizes && (int)$product->stock <= 0)
@@ -587,16 +587,16 @@
             let quantityInput = document.getElementById('quantity');
             let currentQuantity = parseInt(quantityInput.value);
 
-            // Ambil stok dari elemen HTML yang mengandung ID 'stock'
+            // Get stock from the element with ID 'stock'
             let stock = parseInt(document.getElementById('stock').innerText);
 
-            // Addkan kuantitas jika masih dalam batas stok
+            // Increase quantity if still within stock limit
             if (currentQuantity < stock) {
                 quantityInput.value = currentQuantity + 0; // Increase quantity by 1
             } else {
                 alert(
-                    'Qty kuantitas tidak bisa melebihi stok yang tersedia.'
-                ); // Hanya menampilkan alert jika sudah mencapai stok
+                    'Quantity cannot exceed available stock.'
+                ); // Only show alert when stock limit is reached
             }
 
             updateQuantity(); // Update quantity display or perform other logic
@@ -867,7 +867,7 @@
                 if(sizeInput) sizeInput.value = sz;
                 selectedStock = st;
                 if(sizeError) sizeError.style.display = 'none';
-                setStockDisplay(st, st > 0 ? (st + ' tersedia for ukuran ' + sz) : ('Stock ukuran ' + sz + ' habis'));
+                setStockDisplay(st, st > 0 ? (st + ' available for size ' + sz) : ('Size ' + sz + ' is out of stock'));
                 syncQtyMax();
                 // update chat link
                 var chat = document.querySelector('.pdp-ask-btn');
@@ -899,7 +899,7 @@
                 }
                 if(q > st){
                     e.preventDefault();
-                    alert('Qty melebihi stok tersedia (' + st + ').');
+                    alert('Quantity exceeds available stock (' + st + ').');
                     if(qtyInput) qtyInput.value = st;
                 }
             });
