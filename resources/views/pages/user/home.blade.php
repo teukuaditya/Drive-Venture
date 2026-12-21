@@ -72,7 +72,7 @@
 @if(isset($bestSellers) && $bestSellers->isNotEmpty())
 <style>
 @media (max-width: 767.98px) {
-  .home-bestseller-section { padding-top: 52px !important; padding-bottom: 36px !important; }
+  .home-bestseller-section { padding-top: 32px !important; padding-bottom: 24px !important; }
 }
 </style>
 <section class="home-section home-bestseller-section p-t-80 p-b-50" data-reveal>
