@@ -93,7 +93,7 @@
                         </div>
 
                     <!-- Shipping Method -->
-                    <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm m-t-30">
+                    <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm m-t-30 checkout-select-wrap">
                         <h3 class="mtext-109 cl2 p-b-30">Shipping Method</h3>
                         <div class="size-204 respon6-next">
                             <label for="courier" class="stext-102 cl2">Courier</label>
@@ -117,7 +117,7 @@
                                 </select>
                                 <div class="dropDownSelect2"></div>
                             </div>
-                            <div id="shipping-loading" class="shipping-loading"><i class="fas fa-spinner fa-spin"></i> Menghitung ongkir...</div>
+                            <div id="shipping-loading" class="shipping-loading"><i class="fas fa-spinner fa-spin"></i> Calculating shipping cost...</div>
                         </div>
                         </div>
                     </div>
@@ -301,6 +301,27 @@
           .ui-autocomplete { max-width: calc(100vw - 32px); }
         }
     </style>
+@endpush
+
+@push('styles')
+<style>
+    .checkout-select-wrap .rs1-select2 { border-radius: 10px; overflow: hidden; }
+    .checkout-select-wrap .rs1-select2 .select2-container { width: 100% !important; display:block; }
+    .checkout-select-wrap .rs1-select2 .select2-container .select2-selection--single {
+        height: 46px; border: 0 !important; background: transparent; display:flex; align-items:center;
+    }
+    .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 46px; padding-left: 16px; padding-right: 36px; color:#374151; font-size:14px;
+    }
+    .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 46px; right: 10px;
+    }
+    .checkout-select-wrap .rs1-select2 .dropDownSelect2 { display:none; }
+    .checkout-select-wrap .select2-container--default.select2-container--disabled .select2-selection--single { background:#F9FAFB; cursor:not-allowed; }
+    .checkout-select-wrap .select2-container--default .select2-selection--single .select2-selection__placeholder { color:#9CA3AF; }
+    .checkout-select-wrap .size-204 { width: 100%; }
+    .checkout-select-wrap label { margin-bottom: 8px; display:block; }
+</style>
 @endpush
 
 @push('scripts')
