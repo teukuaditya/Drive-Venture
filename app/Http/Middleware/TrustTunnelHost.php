@@ -14,7 +14,12 @@ class TrustTunnelHost
 
         if ($host && ! in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
             $forwardedProto = $request->header('X-Forwarded-Proto');
-            $isHttps = $request->isSecure() || $forwardedProto === 'https' || str_ends_with($host, '.trycloudflare.com');
+            $isHttps = $request->isSecure()
+                || $forwardedProto === 'https'
+                || str_ends_with($host, '.trycloudflare.com')
+                || str_ends_with($host, '.devtunnels.ms')
+                || str_ends_with($host, '.ngrok-free.app')
+                || str_ends_with($host, '.ngrok.io');
             $scheme = $isHttps ? 'https' : $request->getScheme();
 
             if ($isHttps) {
