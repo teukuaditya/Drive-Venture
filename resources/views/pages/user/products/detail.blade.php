@@ -1015,10 +1015,10 @@
     .sec-product-detail .size-204, .sec-product-detail .size-204.respon6-next { width: 100%; }
     .sec-product-detail .flex-w.flex-r-m.p-b-10 { align-items: flex-start; }
     .sec-product-detail .btn-addcart-detail, .sec-product-detail .flex-c-m.stext-101 { width: 100%; }
-    .sec-product-detail .product-stock-label { width: auto !important; min-width: 60px; margin-bottom: 0; }
-    .sec-product-detail .product-stock-value { width: auto !important; flex: 1; }
-    .sec-product-detail .product-stock-value .stock-display { justify-content: flex-end; text-align: right; }
-    .sec-product-detail .product-stock-row { gap: 8px !important; justify-content: space-between; align-items: center !important; flex-wrap: nowrap !important; }
+    .sec-product-detail .product-stock-label { width: auto !important; min-width: 0; margin-bottom: 0; }
+    .sec-product-detail .product-stock-value { width: auto !important; flex: 0 1 auto; }
+    .sec-product-detail .product-stock-value .stock-display { justify-content: flex-start; text-align: left; }
+    .sec-product-detail .product-stock-row { gap: 10px !important; justify-content: flex-start; align-items: center !important; flex-wrap: nowrap !important; }
   }
 </style>
 @endpush
