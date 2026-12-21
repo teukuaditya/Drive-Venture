@@ -3,12 +3,7 @@
 @section('title', 'Wishlist | DRVN')
 
 @section('content')
-<style>
-@media (max-width: 767.98px) {
-  .wishlist-page-section { padding-top: 36px !important; padding-bottom: 40px !important; }
-}
-</style>
-<section class="bg0 p-t-80 p-b-60 wishlist-page-section">
+<section class="bg0 m-t-23 p-b-60 wishlist-page-section">
     <div class="container">
         <div class="p-b-30">
             <span class="stext-106 cl6 d-inline-block" style="letter-spacing:0.18em; text-transform:uppercase; font-size:11px; margin-bottom:8px;">Your Saved Items</span>
