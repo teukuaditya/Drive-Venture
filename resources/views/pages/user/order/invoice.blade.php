@@ -54,7 +54,7 @@
         .btn-primary:hover{background:#000;border-color:#000}
         .footer-note{margin-top:28px;padding-top:20px;border-top:1px solid #EEF2F7;font-size:12px;color:#9CA3AF;text-align:center}
         @media print{body{background:#fff;padding:0}.invoice{border:0;max-width:none;border-radius:0;box-shadow:none}.invoice-top{display:none}.invoice-body{padding:24px}.actions{display:none}}
-        @media (max-width:640px){body{padding:16px 10px}.invoice{overflow:visible}.invoice-top{border-radius:24px 24px 0 0}.invoice-body{padding:24px 20px}.head{display:grid;grid-template-columns:1fr}.meta{text-align:left;align-items:flex-start}.info-grid{grid-template-columns:1fr}.paid-stamp{transform:rotate(-12deg) scale(.88)}th,td{padding:12px 10px;font-size:13px}.table-wrap table{min-width:480px}}
+        @media (max-width:640px){body{padding:16px 10px}.invoice-body{padding:24px 20px}.head{display:grid;grid-template-columns:1fr}.meta{text-align:left;align-items:flex-start}.info-grid{grid-template-columns:1fr}.paid-stamp{transform:rotate(-12deg) scale(.88)}th,td{padding:12px 10px;font-size:13px}.table-wrap{overflow-x:auto !important;-webkit-overflow-scrolling:touch;}.table-wrap table{min-width:480px}}
 </style>
 </head>
 <body>
