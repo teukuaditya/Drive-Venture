@@ -341,3 +341,17 @@ body.page-home .item-slick1 .flex-col-l-m {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* Prevent navbar user dropdown items turning blue on click */
+#userDropdownMenu .dropdown-item:hover,
+#userDropdownMenu .dropdown-item:focus,
+#userDropdownMenu .dropdown-item:active,
+#userDropdownMenu .dropdown-item.active,
+.dropdown-menu[aria-labelledby="userDropdownM"] .dropdown-item:hover,
+.dropdown-menu[aria-labelledby="userDropdownM"] .dropdown-item:focus,
+.dropdown-menu[aria-labelledby="userDropdownM"] .dropdown-item:active,
+.dropdown-menu[aria-labelledby="userDropdownM"] .dropdown-item.active {
+  background-color: #F3F4F6 !important;
+  color: #111827 !important;
+  outline: none;
+}
