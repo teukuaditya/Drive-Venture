@@ -96,7 +96,7 @@
                     <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm m-t-30 checkout-select-wrap">
                         <h3 class="mtext-109 cl2 p-b-30">Shipping Method</h3>
                         <div class="size-204 respon6-next checkout-field">
-                            <label for="courier" class="checkout-label"><i class="fa fa-truck" aria-hidden="true"></i><span>Courier</span></label>
+                            <label for="courier" class="checkout-label"><i class="fas fa-truck" aria-hidden="true"></i><span>Courier</span></label>
                             <div class="rs1-select2">
                                 <select class="js-select2 form-control" id="courier">
                                     <option value="">Select courier</option>
@@ -110,7 +110,7 @@
 
                         <!-- Dropdown to select shipping service by courier -->
                         <div class="size-204 respon6-next checkout-field">
-                            <label for="shipping-service" class="checkout-label"><i class="fa fa-cube" aria-hidden="true"></i><span>Shipping Service</span></label>
+                            <label for="shipping-service" class="checkout-label"><i class="fas fa-shipping-fast" aria-hidden="true"></i><span>Shipping Service</span></label>
                             <div class="rs1-select2">
                                 <select class="js-select2 form-control" id="shipping-service" disabled>
                                     <option value="">Select service</option>
@@ -364,7 +364,8 @@
     }
     .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__arrow::after {
         content: "\f078" !important;
-        font-family: FontAwesome !important;
+        font-family: "Font Awesome 5 Free" !important;
+        font-weight: 900 !important;
         font-size: 12px !important;
         color: #6B7280 !important;
         position: absolute !important;
