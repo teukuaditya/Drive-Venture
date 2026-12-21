@@ -3,6 +3,20 @@
 @section('title', 'Wishlist | DRVN')
 
 @section('content')
+<style>
+  .product-page-head { margin-bottom: 8px; }
+  .product-page-eyebrow {
+    display: block; margin: 0 0 10px; font-family: 'Poppins', sans-serif;
+    font-size: 0.7rem; font-weight: 600; letter-spacing: 0.24em;
+    text-transform: uppercase; color: #6B7280;
+  }
+  .product-page-title {
+    margin: 0; font-family: 'Poppins', sans-serif; font-weight: 600;
+    font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.1;
+    letter-spacing: 0.02em; text-transform: uppercase; color: #0A0A0A;
+  }
+  .product-page-accent { display: block; width: 48px; height: 3px; background: #222; margin-top: 14px; }
+</style>
 <section class="bg0 m-t-23 p-b-60 wishlist-page-section">
     <div class="container">
         <div class="product-page-head p-b-30">
