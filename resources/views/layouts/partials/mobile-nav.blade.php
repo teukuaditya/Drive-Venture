@@ -105,32 +105,8 @@
                 <a href="{{ route('user.products.index') }}">{{ __('ui.product') }}</a>
             </li>
 
-            <li class="mobile-mega {{ Route::currentRouteName() == 'user.categories.index' ? 'active-menu' : '' }}">
-                <a href="#" class="mobile-mega__toggle" aria-expanded="false">
-                    {{ __('ui.category') }}
-                    <span class="mobile-mega__caret"><i class="zmdi zmdi-chevron-down"></i></span>
-                </a>
-                <ul class="sub-menu mobile-mega__list">
-                    @foreach ($categories as $category)
-                        @php
-                            $menuProducts = $category->relationLoaded('menuProducts') ? $category->menuProducts : collect();
-                        @endphp
-                        <li class="mobile-mega__cat">
-                            <button type="button" class="mobile-mega__cat-toggle" aria-expanded="false">
-                                <span>{{ $category->category_name }}</span>
-                                <i class="zmdi zmdi-chevron-down"></i>
-                            </button>
-                            <div class="mobile-mega__products">
-                                <a href="{{ route('user.products.index', ['category' => $category->category_name]) }}" class="mobile-mega__all">{{ __('ui.view_all') }} {{ $category->category_name }}</a>
-                                @forelse($menuProducts->take(6) as $mp)
-                                    <a href="{{ route('user.products.show', $mp->id) }}" class="mobile-mega__product">{{ $mp->title }}</a>
-                                @empty
-                                    <span class="mobile-mega__empty">{{ app()->getLocale()==='en' ? 'No products yet.' : 'No products yet.' }}</span>
-                                @endforelse
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
+            <li class="{{ Route::currentRouteName() == 'user.categories.index' ? 'active-menu' : '' }}">
+                <a href="{{ route('user.categories.index') }}">{{ __('ui.category') }}</a>
             </li>
 
             <li class="{{ request()->routeIs('user.about.*') ? 'active-menu' : '' }}">
