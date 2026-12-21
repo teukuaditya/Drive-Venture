@@ -95,11 +95,11 @@
                     <!-- Shipping Method -->
                     <div class="bor10 p-lr-40 p-t-30 p-b-30 m-lr-0-xl p-lr-15-sm m-t-30 checkout-select-wrap">
                         <h3 class="mtext-109 cl2 p-b-30">Shipping Method</h3>
-                        <div class="size-204 respon6-next">
-                            <label for="courier" class="stext-102 cl2">Courier</label>
-                            <div class="rs1-select2 bor8 bg0">
+                        <div class="size-204 respon6-next checkout-field">
+                            <label for="courier" class="checkout-label"><i class="fa fa-truck" aria-hidden="true"></i><span>Courier</span></label>
+                            <div class="rs1-select2">
                                 <select class="js-select2 form-control" id="courier">
-                                    <option value="">Select Courier</option>
+                                    <option value="">Select courier</option>
                                     <option value="jne">JNE</option>
                                     <option value="sicepat">SiCepat Express</option>
                                     <option value="pos">POS Indonesia</option>
@@ -109,17 +109,17 @@
                         </div>
 
                         <!-- Dropdown to select shipping service by courier -->
-                        <div class="size-204 respon6-next mt-3">
-                            <label for="shipping-service" class="stext-102 cl2">Shipping Service</label>
-                            <div class="rs1-select2 bor8 bg0">
+                        <div class="size-204 respon6-next checkout-field">
+                            <label for="shipping-service" class="checkout-label"><i class="fa fa-clock-o" aria-hidden="true"></i><span>Shipping Service</span></label>
+                            <div class="rs1-select2">
                                 <select class="js-select2 form-control" id="shipping-service" disabled>
-                                    <option value="">Select Service</option>
+                                    <option value="">Select service</option>
                                 </select>
                                 <div class="dropDownSelect2"></div>
                             </div>
                             <div id="shipping-loading" class="shipping-loading"><i class="fas fa-spinner fa-spin"></i> Calculating shipping cost...</div>
                         </div>
-                        </div>
+                    </div>
                     </div>
                 </div>
 
@@ -305,22 +305,111 @@
 
 @push('styles')
 <style>
-    .checkout-select-wrap .rs1-select2 { border-radius: 10px; overflow: hidden; }
-    .checkout-select-wrap .rs1-select2 .select2-container { width: 100% !important; display:block; }
+    .checkout-select-wrap .size-204 { width: 100%; }
+    .checkout-select-wrap .checkout-field + .checkout-field { margin-top: 18px; }
+    .checkout-select-wrap .checkout-label {
+        display: flex; align-items: center; gap: 8px;
+        margin-bottom: 10px; font-size: 13px; font-weight: 600; color: #374151;
+    }
+    .checkout-select-wrap .checkout-label i {
+        width: 28px; height: 28px; border-radius: 8px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: #EEF2FF; color: #4F46E5; font-size: 13px;
+    }
+    .checkout-select-wrap .rs1-select2 {
+        border: 1px solid #E5E7EB !important;
+        border-radius: 14px;
+        background: #FCFCFD;
+        transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        overflow: visible;
+    }
+    .checkout-select-wrap .rs1-select2:hover {
+        border-color: #C7D2FE !important;
+        background: #FFFFFF;
+    }
+    .checkout-select-wrap .rs1-select2:focus-within {
+        border-color: #818CF8 !important;
+        box-shadow: 0 0 0 4px rgba(79,70,229,.08);
+        background: #FFFFFF;
+    }
+    .checkout-select-wrap .rs1-select2 .select2-container { width: 100% !important; display: block; }
     .checkout-select-wrap .rs1-select2 .select2-container .select2-selection--single {
-        height: 46px; border: 0 !important; background: transparent; display:flex; align-items:center;
+        height: 50px !important;
+        border: 0 !important;
+        background: transparent !important;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
     }
     .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__rendered {
-        line-height: 46px; padding-left: 16px; padding-right: 36px; color:#374151; font-size:14px;
+        line-height: 50px !important;
+        padding-left: 16px;
+        padding-right: 42px;
+        color: #111827;
+        font-size: 14px;
+        font-family: Poppins-Regular, sans-serif;
+    }
+    .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__placeholder {
+        color: #9CA3AF;
     }
     .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 46px; right: 10px;
+        height: 50px !important;
+        right: 12px;
+        width: 20px;
     }
-    .checkout-select-wrap .rs1-select2 .dropDownSelect2 { display:none; }
-    .checkout-select-wrap .select2-container--default.select2-container--disabled .select2-selection--single { background:#F9FAFB; cursor:not-allowed; }
-    .checkout-select-wrap .select2-container--default .select2-selection--single .select2-selection__placeholder { color:#9CA3AF; }
-    .checkout-select-wrap .size-204 { width: 100%; }
-    .checkout-select-wrap label { margin-bottom: 8px; display:block; }
+    .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__arrow b {
+        display: none;
+    }
+    .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__arrow::after {
+        content: "\f107";
+        font-family: FontAwesome;
+        font-size: 14px;
+        color: #6B7280;
+        position: absolute;
+        top: 50%;
+        right: 2px;
+        transform: translateY(-50%);
+        transition: transform .2s ease, color .2s ease;
+    }
+    .checkout-select-wrap .rs1-select2 .select2-container--open .select2-selection--single .select2-selection__arrow::after {
+        transform: translateY(-50%) rotate(180deg);
+        color: #4F46E5;
+    }
+    .checkout-select-wrap .select2-container--default.select2-container--disabled .select2-selection--single {
+        background: #F3F4F6 !important;
+        cursor: not-allowed;
+    }
+    .checkout-select-wrap .select2-container--default.select2-container--disabled .select2-selection--single .select2-selection__rendered {
+        color: #9CA3AF;
+    }
+    /* dropdown panel */
+    .checkout-select-wrap .dropDownSelect2 .select2-dropdown {
+        border: 1px solid #E5E7EB !important;
+        border-radius: 14px !important;
+        box-shadow: 0 12px 28px rgba(15,23,42,.10);
+        overflow: hidden;
+        margin-top: 6px;
+    }
+    .checkout-select-wrap .dropDownSelect2 .select2-results__option {
+        padding: 10px 14px;
+        font-size: 14px;
+        font-family: Poppins-Regular, sans-serif;
+        color: #374151;
+    }
+    .checkout-select-wrap .dropDownSelect2 .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background: #EEF2FF !important;
+        color: #3730A3 !important;
+    }
+    .checkout-select-wrap .dropDownSelect2 .select2-container--default .select2-results__option[aria-selected="true"] {
+        background: #F5F7FF;
+        color: #3730A3;
+        font-weight: 600;
+    }
+    .checkout-select-wrap .dropDownSelect2 .select2-results__options { max-height: 260px; }
+    @media (max-width: 575px) {
+        .checkout-select-wrap .rs1-select2 .select2-container .select2-selection--single { height: 48px !important; }
+        .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 48px !important; font-size: 13px; }
+    }
 </style>
 @endpush
 
@@ -463,12 +552,12 @@
                             if (response.success) {
                                 location.reload();
                             } else {
-                                window.tuToast('Failed menyimpan', 'Please coba lagi.', 'error');
+                                window.tuToast('Save failed', 'Please try again.', 'error');
                             }
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            window.tuToast('Something went wrong', 'Please coba lagi.', 'error');
+                            window.tuToast('Something went wrong', 'Please try again.', 'error');
                         },
                         complete: function() {
                             $('#save-address-btn').html('Save Address').attr('disabled', false);
@@ -511,12 +600,12 @@
                             if (response.success) {
                                 location.reload();
                             } else {
-                                window.tuToast('Failed memperbarui', 'Please coba lagi.', 'error');
+                                window.tuToast('Update failed', 'Please try again.', 'error');
                             }
                         },
                         error: function(xhr) {
                             console.error(xhr.responseText);
-                            window.tuToast('Something went wrong', 'Please coba lagi.', 'error');
+                            window.tuToast('Something went wrong', 'Please try again.', 'error');
                         },
                         complete: function() {
                             $('#save-edit-address-btn').html('Save Changes').attr('disabled',
@@ -551,7 +640,7 @@
 
                 // Set status loading + beritahu select2 agar UI ikut ter-update
                 $('#shipping-loading').addClass('is-visible');
-                $('#shipping-service').html('<option value="">Memuat layanan...</option>')
+                $('#shipping-service').html('<option value="">Loading services...</option>')
                     .prop('disabled', true).trigger('change');
 
                 $.ajax({
@@ -566,7 +655,7 @@
                         cart_items: '{{ request("cartItems") }}'
                     },
                     success: function(data) {
-                        let servicesOptions = '<option value="">Select Service</option>';
+                        let servicesOptions = '<option value="">Select service</option>';
 
                         if (data.services && data.services.length > 0) {
                             data.services.forEach(function(service) {
@@ -691,14 +780,14 @@
                         } else {
                             window.checkoutState.coupon = '';
                             window.checkoutState.discount = 0;
-                            $('#coupon-feedback').text(res.message || 'Coupon tidak valid.').css('color', '#DC2626');
+                            $('#coupon-feedback').text(res.message || 'Invalid coupon.').css('color', '#DC2626');
                         }
                         updateTotal();
                     },
                     error: function(xhr) {
                         window.checkoutState.coupon = '';
                         window.checkoutState.discount = 0;
-                        var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Coupon tidak valid.';
+                        var msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Invalid coupon.';
                         $('#coupon-feedback').text(msg).css('color', '#DC2626');
                         updateTotal();
                     },
