@@ -41,7 +41,7 @@
                 </a>
                 <!-- Dropdown User Info -->
                 <div class="tu-dd">
-                    <a class="icon-header-item cl2 hov-cl1 trans-04 p-l-11 p-r-11" href="#" id="userDropdownM"
+                    <a class="icon-header-item cl2 trans-04 p-l-11 p-r-11" href="#" id="userDropdownM"
                         role="button" data-tu-dropdown aria-haspopup="true" aria-expanded="false">
                         <i class="zmdi zmdi-account"></i>
                     </a>

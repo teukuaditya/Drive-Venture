@@ -193,7 +193,7 @@
                     @else
                     <!-- Dropdown User Info (mandiri — tidak bergantung data-toggle Bootstrap/modal) -->
                     <div class="tu-dd">
-                        <a class="icon-header-item cl2 hov-cl1 trans-04 p-l-22 p-r-11" href="#" id="userDropdown"
+                        <a class="icon-header-item cl2 trans-04 p-l-22 p-r-11" href="#" id="userDropdown"
                             role="button" data-tu-dropdown aria-haspopup="true" aria-expanded="false">
                             <i class="zmdi zmdi-account"></i>
                         </a>
