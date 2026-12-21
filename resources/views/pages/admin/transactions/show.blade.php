@@ -273,22 +273,22 @@
         <div style="grid-column:span 5;">
             <div class="adm-detail-card mb-4">
                 <div class="adm-detail-card__head">
-                    <h2 class="adm-detail-card__title"><i class="fas fa-calculator"></i> Ringkasan Biaya</h2>
+                    <h2 class="adm-detail-card__title"><i class="fas fa-calculator"></i> Cost Summary</h2>
                 </div>
                 <div class="adm-detail-card__body">
-                    <div class="adm-summary-row"><span>Subtotal item</span><span class="val">{{ $rp($storedSubtotal) }}</span></div>
-                    <div class="adm-summary-row"><span>Ongkir</span><span class="val">{{ $rp($shippingCost) }}</span></div>
+                    <div class="adm-summary-row"><span>Items subtotal</span><span class="val">{{ $rp($storedSubtotal) }}</span></div>
+                    <div class="adm-summary-row"><span>Shipping cost</span><span class="val">{{ $rp($shippingCost) }}</span></div>
                     <div class="adm-summary-row"><span>{{ __("ui.discount") }}</span><span class="val">-{{ $rp($discount) }}</span></div>
-                    <div class="adm-summary-row"><span>Biaya layanan</span><span class="val">{{ $rp($serviceFee) }}</span></div>
+                    <div class="adm-summary-row"><span>Service fee</span><span class="val">{{ $rp($serviceFee) }}</span></div>
                     <div class="adm-summary-row total"><span>Grand total</span><span class="val">{{ $rp($grandTotal) }}</span></div>
                     @if($transaction->is_cost_estimated)
                         <div class="alert alert-warning py-2 px-3 mt-3 mb-0" style="font-size:.78rem;">
-                            Rincian biaya diperkirakan (data lama).
+                            Cost breakdown is estimated (legacy data).
                         </div>
                     @endif
                     @if($isMismatch)
                         <div class="alert alert-danger py-2 px-3 mt-2 mb-0" style="font-size:.78rem;">
-                            Peringatan: jumlah komponen ({{ $rp($computedTotal) }}) tidak sama with grand total ({{ $rp($grandTotal) }}). Selisih {{ $rp(abs($computedTotal - $grandTotal)) }}.
+                            Warning: component total ({{ $rp($computedTotal) }}) does not match grand total ({{ $rp($grandTotal) }}). Difference {{ $rp(abs($computedTotal - $grandTotal)) }}.
                         </div>
                     @endif
                 </div>

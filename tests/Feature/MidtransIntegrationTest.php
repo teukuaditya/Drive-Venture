@@ -22,7 +22,7 @@ class MidtransIntegrationTest extends TestCase
         fclose($connected);
 
         $user = User::factory()->create();
-        $category = Category::first() ?? Category::create(['name' => 'Testing', 'slug' => 'testing']);
+        $category = Category::first() ?? Category::create(['category_name' => 'Testing', 'size_type' => 'letter']);
         $product = Product::first() ?? Product::create([
             'category_id' => $category->id,
             'title' => 'Test Item',

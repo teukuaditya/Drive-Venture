@@ -28,7 +28,7 @@ jobs:
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
-        run: php artisan migrate --force
+        run: php artisan migrate --force --seed
       - name: Run tests
         env:
           DB_CONNECTION: sqlite

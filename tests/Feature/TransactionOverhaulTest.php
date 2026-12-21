@@ -127,7 +127,7 @@ class TransactionOverhaulTest extends TestCase
     {
         $admin = User::where('email', 'admin@demo.com')->first();
         if (! $admin) {
-            $admin = User::factory()->create(['is_admin' => true, 'email' => 'admin-test-'.uniqid().'@demo.com']);
+            $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin-test-'.uniqid().'@demo.com']);
         }
 
         $trx = $this->makeTransaction(['is_cost_estimated' => true]);
@@ -135,7 +135,7 @@ class TransactionOverhaulTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.transactions.show', $trx));
         $response->assertOk();
         $response->assertSee('Rp 235.000');
-        $response->assertSee('Rincian biaya diperkirakan (data lama)');
+        $response->assertSee('Cost breakdown is estimated (legacy data).');
     }
 
     public function test_create_transaction_is_idempotent_and_does_not_double_decrement_stock(): void

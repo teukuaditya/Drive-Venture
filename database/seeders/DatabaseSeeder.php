@@ -34,6 +34,27 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Demo users used by feature tests / local demo login.
+        User::firstOrCreate(
+            ['email' => 'admin@demo.com'],
+            [
+                'name' => 'Admin Demo',
+                'password' => Hash::make('password123'),
+                'role' => 'admin',
+                'phone' => '081234567892',
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'user@demo.com'],
+            [
+                'name' => 'User Demo',
+                'password' => Hash::make('password123'),
+                'role' => 'user',
+                'phone' => '081234567893',
+            ]
+        );
+
         if (\App\Models\Category::count() === 0) {
             $cat = \App\Models\Category::create(['category_name' => 'Kaos Kaki', 'description' => 'Kategori default']);
             \App\Models\Product::create([
