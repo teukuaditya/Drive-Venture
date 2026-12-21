@@ -326,9 +326,18 @@ body.page-home .item-slick1 .flex-col-l-m {
 }
 
 /* Prevent profile dropdown trigger turning blue on click/focus */
-#userDropdown:focus, #userDropdown:active,
-#userDropdownM:focus, #userDropdownM:active {
-  color: inherit !important;
+#userDropdown,
+#userDropdown:hover,
+#userDropdown:focus,
+#userDropdown:active,
+#userDropdown.show,
+#userDropdownM,
+#userDropdownM:hover,
+#userDropdownM:focus,
+#userDropdownM:active,
+#userDropdownM.show {
+  color: #222 !important;
   text-decoration: none !important;
-  outline: none;
+  outline: none !important;
+  box-shadow: none !important;
 }
