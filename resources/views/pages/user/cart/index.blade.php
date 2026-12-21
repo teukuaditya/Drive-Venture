@@ -95,9 +95,9 @@
                                 <div style="text-align:center;padding:48px 16px;color:#6B7280;">
                                     <div style="font-size:44px;color:#D1D5DB;margin-bottom:12px;"><i class="fas fa-shopping-bag"></i></div>
                                     <p style="font-size:16px;font-weight:600;color:#374151;margin:0 0 6px;">{{ __("ui.empty_cart") }}</p>
-                                    <p style="font-size:14px;margin:0 0 16px;">Yuk, temukan produk favorit Anda.</p>
+                                    <p style="font-size:14px;margin:0 0 16px;">Let's find your favorite products.</p>
                                     <a href="{{ route('user.products.index') }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;background:#111827;color:#fff;font-size:14px;font-weight:600;text-decoration:none;">
-                                        <i class="zmdi zmdi-shopping-cart"></i> Belanja Sekarang
+                                        <i class="zmdi zmdi-shopping-cart"></i> Start Shopping
                                     </a>
                                 </div>
                             @endforelse

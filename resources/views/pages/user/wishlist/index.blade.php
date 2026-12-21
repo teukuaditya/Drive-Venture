@@ -14,9 +14,9 @@
         @if($wishlists->isEmpty())
             <div class="txt-center p-t-40 p-b-40 bor10" style="background:#fafafa;">
                 <i class="zmdi zmdi-favorite-outline" style="font-size:56px;color:#c7c7c7;"></i>
-                <p class="stext-106 cl6 p-t-15">Wishlist kamu masih kosong.</p>
-                <a href="{{ route('user.products.index') }}" class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 m-t-20" style="max-width:220px;margin-left:auto;margin-right:auto;">
-                    Explore Products
+                <p class="stext-106 cl6 p-t-15">Your wishlist is empty.</p>
+                <a href="{{ route('user.products.index') }}" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;background:#111827;color:#fff;font-size:14px;font-weight:600;text-decoration:none;margin-top:20px;">
+                    <i class="zmdi zmdi-shopping-cart"></i> Start Shopping
                 </a>
             </div>
         @else
