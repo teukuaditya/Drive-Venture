@@ -79,9 +79,10 @@
 <section class="home-section home-bestseller-section p-t-80 p-b-50" data-reveal>
     <div class="container">
         <div class="d-flex align-items-end justify-content-between flex-wrap" style="gap:16px; margin-bottom: 36px;">
-            <div>
+            <div class="home-sec-head home-sec-head--left m-b-0">
                 <span class="home-sec-eyebrow">Most Popular</span>
-                <h2 class="home-sec-title" style="margin:0; font-size: clamp(28px, 4vw, 42px); line-height:1.1; color:#111827;">{{ __("ui.best_sellers") }}</h2>
+                <h3 class="ltext-103 cl5 home-sec-title m-b-0">{{ __("ui.best_sellers") }}</h3>
+                <span class="home-sec-accent home-sec-accent--left" aria-hidden="true"></span>
                 <p style="margin:10px 0 0; color:#64748B; max-width:560px;">Most-loved products picked by our customers. A safe choice when you want to look on point.</p>
             </div>
             <a href="{{ route('user.products.index') }}" class="home-newarrivals-link stext-101 cl2 hov-cl1 trans-04 m-tb-10">
