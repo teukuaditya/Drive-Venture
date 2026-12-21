@@ -321,14 +321,16 @@
 #chatLayout[data-chat-theme="dark"] .chat-back-btn:hover{background:#374151;}
 
 @media (max-width: 991.98px) {
+  html.chat-mobile-lock, body.chat-mobile-lock { overflow:hidden !important; overscroll-behavior:none; height:100%; }
+  body.chat-mobile-lock .c-main { overflow:hidden; }
   .chat-back-btn{display:inline-flex;}
   #chatLayout.no-active-chat .chat-panel-col{display:none !important;}
   #chatLayout.has-active-chat .chat-list-col{display:none !important;}
   #chatLayout .chat-card-fixed{height:auto; min-height:0;}
   #chatLayout .chat-list-card.chat-card-fixed{height:auto; min-height:0;}
   #chatLayout .chat-list{height:auto !important; max-height: calc(100dvh - 260px); min-height:220px; overflow-y:auto; flex:1 1 auto;}
-  #chatLayout .chat-panel.chat-card-fixed{height: calc(100dvh - 190px) !important; min-height: 360px; max-height: calc(100dvh - 190px); display:flex; flex-direction:column; overflow:hidden;}
-  #chatLayout .chat-messages{height:auto !important; max-height:none !important; min-height:0 !important; flex:1 1 0 !important; overflow-y:auto;}
+  #chatLayout .chat-panel.chat-card-fixed{height: calc(100dvh - 190px) !important; min-height: 320px; max-height: calc(100dvh - 190px); display:flex; flex-direction:column; overflow:hidden !important; overscroll-behavior:contain;}
+  #chatLayout .chat-messages{height:auto !important; max-height:none !important; min-height:0 !important; flex:1 1 0 !important; overflow-y:auto; overscroll-behavior:contain;}
 }
 </style>
 @endpush
@@ -337,6 +339,38 @@
 @push('scripts')
 <script>
 (function () {
+    function syncChatViewport() {
+        var vv = window.visualViewport;
+        var h = vv ? vv.height : window.innerHeight;
+        var offsetTop = vv ? vv.offsetTop : 0;
+        document.documentElement.style.setProperty('--chat-vh', h + 'px');
+        document.documentElement.style.setProperty('--chat-vv-top', offsetTop + 'px');
+        var panel = document.getElementById('chatPanelCard');
+        if (panel && window.innerWidth <= 991.98) {
+            var top = panel.getBoundingClientRect().top;
+            var target = Math.max(320, Math.floor(h - top - 12));
+            panel.style.height = target + 'px';
+            panel.style.maxHeight = target + 'px';
+        }
+    }
+    function lockChatScroll(lock) {
+        document.body.classList.toggle('chat-mobile-lock', !!lock);
+        document.documentElement.classList.toggle('chat-mobile-lock', !!lock);
+    }
+    if (window.innerWidth <= 991.98) {
+        lockChatScroll(true);
+        syncChatViewport();
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncChatViewport);
+            window.visualViewport.addEventListener('scroll', syncChatViewport);
+        }
+        window.addEventListener('resize', syncChatViewport);
+        window.addEventListener('orientationchange', function(){ setTimeout(syncChatViewport, 150); });
+        document.addEventListener('focusin', function(e){ if (e.target && (e.target.id === 'chatBody' || e.target.id === 'chatImage')) { setTimeout(syncChatViewport, 120); setTimeout(syncChatViewport, 350); } });
+        document.addEventListener('focusout', function(){ setTimeout(syncChatViewport, 120); });
+    }
+    window.addEventListener('beforeunload', function(){ lockChatScroll(false); });
+
     var messagesEl = document.getElementById('chatMessages');
     var form = document.getElementById('chatForm');
     var bodyInput = document.getElementById('chatBody');
