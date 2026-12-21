@@ -110,7 +110,7 @@
 
                         <!-- Dropdown to select shipping service by courier -->
                         <div class="size-204 respon6-next checkout-field">
-                            <label for="shipping-service" class="checkout-label"><i class="fa fa-clock-o" aria-hidden="true"></i><span>Shipping Service</span></label>
+                            <label for="shipping-service" class="checkout-label"><i class="fa fa-cube" aria-hidden="true"></i><span>Shipping Service</span></label>
                             <div class="rs1-select2">
                                 <select class="js-select2 form-control" id="shipping-service" disabled>
                                     <option value="">Select service</option>
@@ -354,26 +354,34 @@
     }
     .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__arrow {
         height: 50px !important;
-        right: 12px;
+        right: 14px;
         width: 20px;
+        top: 0;
     }
     .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__arrow b {
-        display: none;
+        display: none !important;
+        border: 0 !important;
     }
     .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__arrow::after {
-        content: "\f107";
-        font-family: FontAwesome;
-        font-size: 14px;
-        color: #6B7280;
-        position: absolute;
-        top: 50%;
-        right: 2px;
-        transform: translateY(-50%);
-        transition: transform .2s ease, color .2s ease;
+        content: "\f078" !important;
+        font-family: FontAwesome !important;
+        font-size: 12px !important;
+        color: #6B7280 !important;
+        position: absolute !important;
+        top: 50% !important;
+        right: 0 !important;
+        left: auto !important;
+        width: auto !important;
+        height: auto !important;
+        border: 0 !important;
+        margin: 0 !important;
+        transform: translateY(-50%) !important;
+        transition: transform .2s ease, color .2s ease !important;
+        display: block !important;
     }
     .checkout-select-wrap .rs1-select2 .select2-container--open .select2-selection--single .select2-selection__arrow::after {
-        transform: translateY(-50%) rotate(180deg);
-        color: #4F46E5;
+        transform: translateY(-50%) rotate(180deg) !important;
+        color: #4F46E5 !important;
     }
     .checkout-select-wrap .select2-container--default.select2-container--disabled .select2-selection--single {
         background: #F3F4F6 !important;
