@@ -285,6 +285,9 @@ body.page-home .item-slick1 .flex-col-l-m {
         top: 80px !important;               /* 12 + 60 + 8 */
         left: 12px !important;
         right: 12px !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
+        box-sizing: border-box !important;
         z-index: 1099 !important;
         border-radius: 20px !important;
         overflow: hidden !important;

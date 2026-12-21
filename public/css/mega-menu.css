@@ -317,3 +317,47 @@
 }
 .mobile-mega__all { color:#a5b4fc; font-weight:600; }
 .mobile-mega__all:hover, .mobile-mega__product:hover { color:#fff; text-decoration:none; }
+
+/* Mobile menu category fixes (white menu context) */
+.menu-mobile .mobile-mega__list.sub-menu {
+  padding: 4px 0 8px !important;
+  background: #F8FAFC !important;
+  width: auto !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+.menu-mobile .mobile-mega__cat {
+  border-bottom: 1px solid #E5E7EB;
+}
+.menu-mobile .mobile-mega__cat:last-child { border-bottom: 0; }
+.menu-mobile .mobile-mega__cat-toggle {
+  color: #1F2937;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-family: Poppins-Medium, sans-serif;
+}
+.menu-mobile .mobile-mega__cat-toggle:hover {
+  background: #F3F4F6;
+}
+.menu-mobile .mobile-mega__products {
+  padding: 0 20px 10px 32px;
+  background: #fff;
+}
+.menu-mobile .mobile-mega__all,
+.menu-mobile .mobile-mega__product,
+.menu-mobile .mobile-mega__empty {
+  color: #4B5563;
+  font-size: 13px;
+  padding: 7px 0;
+}
+.menu-mobile .mobile-mega__all {
+  color: #4F46E5;
+  font-weight: 600;
+}
+.menu-mobile .mobile-mega__all:hover,
+.menu-mobile .mobile-mega__product:hover {
+  color: #111827;
+}
+.menu-mobile .mobile-mega__empty {
+  color: #9CA3AF;
+}
