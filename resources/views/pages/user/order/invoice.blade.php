@@ -28,7 +28,12 @@
         .meta{text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
         .meta .order-id{font-size:16px;font-weight:700;color:var(--ink)}
         .pill{display:inline-flex;padding:6px 12px;border-radius:999px;background:#F8FAFC;border:1px solid #E5E7EB;font-size:12px;font-weight:600;color:#374151}
-        .pill.is-paid{background:#ECFDF5;border-color:#BBF7D0;color:#166534}
+        .pill.is-paid,.pill.tone-success{background:#ECFDF5;border-color:#BBF7D0;color:#166534}
+        .pill.tone-warning{background:#FFFBEB;border-color:#FDE68A;color:#B45309}
+        .pill.tone-danger{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+        .pill.tone-info{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
+        .pill.tone-primary{background:#EEF2FF;border-color:#C7D2FE;color:#4338CA}
+        .pill.tone-gray{background:#F8FAFC;border-color:#E5E7EB;color:#374151}
         .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:28px}
         .info-card{padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#FFFFFF 0%,#FCFCFD 100%)}
         .info-card strong{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;color:#6B7280}
@@ -84,13 +89,13 @@
         <div class="brand">
             <div class="eyebrow">Order Invoice</div>
             <h1>Drive Venture</h1>
-            <div class="muted">Terima kasih telah berbelanja di Drive Venture.</div>
+            <div class="muted">Thank you for shopping at Drive Venture.</div>
         </div>
         <div class="meta">
             <div class="order-id">{{ $transaction->order_id }}</div>
             <div class="muted">{{ optional($transaction->transaction_time ?? $transaction->created_at)->format('d M Y, H:i') }}</div>
-            <div class="pill {{ $transaction->isPaid() ? 'is-paid' : '' }}">Payment: {{ $transaction->paymentStatusLabel() }}</div>
-            <div class="pill">Shipping: {{ $transaction->shippingStatusLabel() }}</div>
+            <div class="pill tone-{{ $transaction->paymentStatusTone() }}">Payment: {{ $transaction->paymentStatusLabel() }}</div>
+            <div class="pill tone-{{ $transaction->shippingStatusTone() }}">Shipping: {{ $transaction->shippingStatusLabel() }}</div>
         </div>
     </div>
 
@@ -182,7 +187,7 @@
 
     <div class="totals-wrap">
         @if($transaction->isPaid())
-            <div class="paid-stamp" aria-label="Lunas">
+            <div class="paid-stamp" aria-label="Paid">
                 <span class="paid-stamp__text">PAID</span>
                 <span class="paid-stamp__sub">PAYMENT RECEIVED</span>
                 <span class="paid-stamp__date">{{ optional($transaction->paid_at ?? $transaction->transaction_time ?? $transaction->created_at)->format('d M Y') }}</span>
