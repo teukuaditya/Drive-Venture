@@ -325,23 +325,6 @@ body.page-home .item-slick1 .flex-col-l-m {
     z-index: 1300 !important;
 }
 
-/* Prevent profile dropdown trigger turning blue on click/focus */
-#userDropdown,
-#userDropdown:hover,
-#userDropdown:focus,
-#userDropdown:active,
-#userDropdown.show,
-#userDropdownM,
-#userDropdownM:hover,
-#userDropdownM:focus,
-#userDropdownM:active,
-#userDropdownM.show {
-  color: #222 !important;
-  text-decoration: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-}
-
 /* Prevent navbar user dropdown items turning blue on click */
 #userDropdownMenu .dropdown-item:hover,
 #userDropdownMenu .dropdown-item:focus,
