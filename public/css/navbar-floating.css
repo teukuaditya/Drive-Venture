@@ -324,3 +324,11 @@ body.page-home .item-slick1 .flex-col-l-m {
 .modal-backdrop {
     z-index: 1300 !important;
 }
+
+/* Prevent profile dropdown trigger turning blue on click/focus */
+#userDropdown:focus, #userDropdown:active,
+#userDropdownM:focus, #userDropdownM:active {
+  color: inherit !important;
+  text-decoration: none !important;
+  outline: none;
+}
