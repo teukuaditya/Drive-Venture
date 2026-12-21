@@ -70,12 +70,6 @@
 
 <!-- Category Banner -->
 @if(isset($bestSellers) && $bestSellers->isNotEmpty())
-<style>
-@media (max-width: 767.98px) {
-  .home-bestseller-section { padding-top: 36px !important; padding-bottom: 28px !important; }
-  .home-bestseller-section .home-sec-title { margin-top: 2px; }
-}
-</style>
 <section class="home-section home-bestseller-section p-t-80 p-b-50" data-reveal>
     <div class="container">
         <div class="d-flex align-items-end justify-content-between flex-wrap" style="gap:16px; margin-bottom: 36px;">
