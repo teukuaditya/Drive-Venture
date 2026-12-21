@@ -399,22 +399,36 @@
         overflow: hidden;
         margin-top: 6px;
     }
-    .checkout-select-wrap .dropDownSelect2 .select2-results__option {
-        padding: 10px 14px;
+    .checkout-select-wrap .dropDownSelect2 .select2-results__option,
+    .select2-container--default .select2-results__option {
+        padding: 11px 14px;
         font-size: 14px;
         font-family: Poppins-Regular, sans-serif;
         color: #374151;
+        transition: background-color .15s ease, color .15s ease;
+        cursor: pointer;
     }
-    .checkout-select-wrap .dropDownSelect2 .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background: #EEF2FF !important;
-        color: #3730A3 !important;
+    .checkout-select-wrap .dropDownSelect2 .select2-results__option--highlighted[aria-selected],
+    .checkout-select-wrap .dropDownSelect2 .select2-results__option--highlighted[data-selected],
+    .select2-container--default .select2-results__option--highlighted[aria-selected],
+    .select2-container--default .select2-results__option--highlighted[data-selected] {
+        background-color: #EEF2FF !important;
+        color: #312E81 !important;
     }
-    .checkout-select-wrap .dropDownSelect2 .select2-container--default .select2-results__option[aria-selected="true"] {
-        background: #F5F7FF;
-        color: #3730A3;
+    .checkout-select-wrap .dropDownSelect2 .select2-results__option[aria-selected="true"],
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+        background-color: #E0E7FF !important;
+        color: #312E81 !important;
         font-weight: 600;
     }
-    .checkout-select-wrap .dropDownSelect2 .select2-results__options { max-height: 260px; }
+    .checkout-select-wrap .dropDownSelect2 .select2-results__option--highlighted[aria-selected="true"],
+    .select2-container--default .select2-results__option--highlighted[aria-selected="true"] {
+        background-color: #E0E7FF !important;
+        color: #312E81 !important;
+    }
+    .checkout-select-wrap .dropDownSelect2 .select2-results__options { max-height: 260px; padding: 6px; }
+    .checkout-select-wrap .dropDownSelect2 .select2-results__option { border-radius: 8px; margin-bottom: 2px; }
+    .checkout-select-wrap .dropDownSelect2 .select2-results__option:last-child { margin-bottom: 0; }
     @media (max-width: 575px) {
         .checkout-select-wrap .rs1-select2 .select2-container .select2-selection--single { height: 48px !important; }
         .checkout-select-wrap .rs1-select2 .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 48px !important; font-size: 13px; }
