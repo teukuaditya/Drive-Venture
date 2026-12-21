@@ -82,8 +82,8 @@
         var $sub = $li.children('.sub-menu');
         if (!$sub.length) return;
         $li.addClass('menu-item-has-children');
-        if ($li.children('.mobile-submenu-toggle').length) return;
-        var $btn = $('<button type="button" class="mobile-submenu-toggle" aria-label="Buka submenu"><i class="fa fa-angle-right" aria-hidden="true"></i></button>');
+        if ($li.hasClass('mobile-mega') || $li.children('.mobile-submenu-toggle').length) return;
+        var $btn = $('<button type="button" class="mobile-submenu-toggle" aria-label="Open submenu"><i class="fa fa-angle-right" aria-hidden="true"></i></button>');
         $btn.on('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
