@@ -260,4 +260,75 @@ class TransactionOverhaulTest extends TestCase
 
         $response->assertSessionHasErrors(['image1']);
     }
+
+    public function test_create_transaction_creates_pending_order_and_clears_cart(): void
+    {
+        $user = $this->makeUser();
+        $product = $this->makeProduct(5);
+        \App\Models\Cart::create([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'quantity' => 2,
+            'size' => '',
+        ]);
+
+        $orderId = 'CT-'.uniqid();
+
+        $response = $this->actingAs($user)->postJson('/user/checkout/createTransaction', [
+            'order_id' => $orderId,
+            'gross_amount' => 180000,
+            'payment_type' => 'qris',
+            'transaction_status' => 'pending',
+            'transaction_id' => 'trx-'.uniqid(),
+            'customer_name' => $user->name,
+            'courier' => '',
+            'courier_service' => '',
+            'snap_token' => 'snap-'.uniqid(),
+            'items' => [['id' => $product->id, 'quantity' => 2, 'size' => '']],
+        ]);
+
+        $response->assertOk()->assertJson(['success' => true, 'order_id' => $orderId]);
+
+        $transaction = Transaction::where('order_id', $orderId)->firstOrFail();
+        $this->assertSame('pending', $transaction->transaction_status);
+        $this->assertSame(2, $transaction->details()->sum('quantity'));
+        $this->assertDatabaseMissing('carts', ['user_id' => $user->id, 'product_id' => $product->id]);
+        $this->assertSame(3, $product->fresh()->stock);
+    }
+
+    public function test_create_transaction_existing_order_is_idempotent(): void
+    {
+        $user = $this->makeUser();
+        $product = $this->makeProduct(5);
+        \App\Models\Cart::create([
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'size' => '',
+        ]);
+
+        $orderId = 'CT-IDEMP-'.uniqid();
+        $payload = [
+            'order_id' => $orderId,
+            'gross_amount' => 90000,
+            'payment_type' => 'qris',
+            'transaction_status' => 'pending',
+            'transaction_id' => 'trx-'.uniqid(),
+            'customer_name' => $user->name,
+            'courier' => '',
+            'courier_service' => '',
+            'snap_token' => 'snap-'.uniqid(),
+            'items' => [['id' => $product->id, 'quantity' => 1, 'size' => '']],
+        ];
+
+        $first = $this->actingAs($user)->postJson('/user/checkout/createTransaction', $payload);
+        $first->assertOk()->assertJson(['success' => true]);
+
+        // Simulate duplicate submit after cart was already cleared.
+        $second = $this->actingAs($user)->postJson('/user/checkout/createTransaction', $payload);
+        $second->assertOk()->assertJson(['success' => true, 'message' => 'Transaction already exists']);
+
+        $this->assertSame(1, Transaction::where('order_id', $orderId)->count());
+        $this->assertSame(4, $product->fresh()->stock);
+    }
 }
