@@ -141,73 +141,18 @@ class MidtransController extends Controller
 
         // Reserve stock + create pending transaction atomically (idempotent by order_id).
         $reservation = DB::transaction(function () use ($orderId, $user, $productIds, $lines, $calculatedItemsTotal, $shippingCost, $discount, $couponCode, $verifiedGrossAmount, $courier, $service, $address, $paymentType, $customerName) {
-            $existing = Transaction::with('details')->where('order_id', $orderId)->lockForUpdate()->first();
-            if ($existing) {
-                if ((int) $existing->user_id !== (int) $user->id) {
-                    return ['error' => response()->json(['error' => 'Order ID sudah digunakan.'], 409)];
-                }
-                if ($existing->isPaid()) {
-                    return ['error' => response()->json(['error' => 'Transaksi sudah dibayar.'], 409)];
-                }
-                if ($existing->isTerminalPaymentFailure()) {
-                    return ['error' => response()->json(['error' => 'Transaksi sudah berakhir. Silakan buat pesanan baru.'], 409)];
-                }
-                // Pending existing: reuse, do not decrement stock again.
-                if (! empty($existing->snap_token)) {
-                    return ['transaction' => $existing, 'created' => false, 'reuse_token' => $existing->snap_token];
-                }
-
-                return ['transaction' => $existing, 'created' => false];
-            }
-
-            $lockedProducts = Product::with(['category', 'sizeStocks'])->whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
-            $cartItems = Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->get();
-            $detailRows = [];
-            foreach ($lines as $line) {
-                $product = $lockedProducts->get($line['product_id']);
-                if (! $product) {
-                    return ['error' => response()->json(['error' => 'Produk tidak ditemukan.'], 404)];
-                }
-                $variant = ($line['size'] ?? null);
-                $cartMatch = $cartItems->first(function ($c) use ($line, $variant) {
-                    if ((int) $c->product_id !== (int) $line['product_id']) {
-                        return false;
-                    }
-                    if ($variant !== null && $variant !== '') {
-                        return (string) $c->size === (string) $variant;
-                    }
-
-                    return true;
-                });
-                if (($variant === null || $variant === '') && $cartMatch?->size) {
-                    $variant = $cartMatch->size;
-                }
-                $stockCheck = \App\Services\CheckoutService::validateStockLine($product, $variant, (int) $line['qty']);
-                if (! $stockCheck['ok']) {
-                    return ['error' => response()->json(['error' => $stockCheck['message']], 422)];
-                }
-                $variant = $stockCheck['variant'];
-                $detailRows[] = ['product' => $product, 'qty' => $line['qty'], 'price' => $line['price'], 'variant' => $variant];
-            }
-
-            $couponReservation = \App\Services\CheckoutService::reserveCoupon($couponCode, $discount);
-            if (! $couponReservation['ok']) {
-                return ['error' => response()->json(['error' => $couponReservation['message']], 422)];
-            }
-
-            $transaction = Transaction::create(\App\Services\CheckoutService::buildTransactionPayload([
+            return \App\Services\CheckoutService::reservePendingOrder([
                 'order_id' => $orderId,
-                'user_id' => $user->id,
+                'user' => $user,
+                'product_ids' => $productIds,
+                'lines' => $lines,
                 'gross_amount' => $verifiedGrossAmount,
                 'subtotal_items' => $calculatedItemsTotal,
                 'shipping_cost' => $shippingCost,
                 'discount' => $discount,
                 'coupon_code' => $couponCode,
-                'service_fee' => 0,
                 'grand_total' => $verifiedGrossAmount,
-                'is_cost_estimated' => false,
                 'payment_type' => $paymentType,
-                'transaction_status' => Transaction::PAYMENT_PENDING,
                 'transaction_time' => now(),
                 'customer_name' => $customerName,
                 'recipient_name' => $address['recipient_name'] ?? ($user->name ?? null),
@@ -218,20 +163,11 @@ class MidtransController extends Controller
                 'shipping_postal_code' => null,
                 'courier' => CheckoutNormalizer::courier($courier),
                 'courier_service' => $service !== '' ? strtoupper($service) : null,
-                'snap_token' => null,
-            ]));
-
-            \App\Services\CheckoutService::createDetailsAndReserveStock($transaction, $detailRows);
-
-            Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->delete();
-            $transaction->logStatus('payment', null, Transaction::PAYMENT_PENDING, 'system', 'Transaksi pending dibuat dan stok direservasi saat snap token.');
-            $transaction->logStatus('shipping', null, $transaction->shipping_status, 'system', 'Status pengiriman awal (menunggu pembayaran).');
-
-            return ['transaction' => $transaction, 'created' => true];
+            ]);
         });
 
-        if (isset($reservation['error'])) {
-            return $reservation['error'];
+        if (! ($reservation['ok'] ?? false)) {
+            return response()->json(['error' => $reservation['message'] ?? 'Checkout gagal.'], $reservation['status'] ?? 422);
         }
 
         $transaction = $reservation['transaction'];
