@@ -85,29 +85,29 @@
                             @csrf
                             <input type="hidden" name="product_id" id="chatProductId" value="{{ !empty($askProduct) ? $askProduct->id : '' }}">
                             <input type="hidden" name="size" id="chatProductSize" value="{{ !empty($askSize) ? $askSize : '' }}">
-                            <div class="chat-compose__row">
-                                @if(!empty($askProduct))
-                                    @php
-                                        $askImg = is_array($askProduct->image) ? ($askProduct->image[0] ?? '') : $askProduct->image;
-                                        $askUrl = route('user.products.show', $askProduct->id);
-                                        $askPrefill = "Halo Admin, saya ingin bertanya tentang produk ini:\n" . $askProduct->title . (!empty($askSize) ? "\nUkuran: " . $askSize : "") . "\n" . $askUrl;
-                                    @endphp
-                                    <div class="chat-ask-product" id="chatAskProduct">
-                                        <div class="chat-ask-product__card">
-                                            <a href="{{ $askUrl }}" class="chat-ask-product__link" target="_blank">
-                                                <div class="img-skel" style="width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;">
-                                                    <img src="{{ $askImg ? asset('storage/products/' . $askImg) : asset('images/drvn-logo.png') }}" alt="{{ $askProduct->title }}" class="chat-ask-product__img img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
-                                                </div>
-                                                <div class="chat-ask-product__body">
-                                                    <div class="chat-ask-product__label"><i class="fas fa-tag"></i> Ask About Product</div>
-                                                    <div class="chat-ask-product__title">{{ $askProduct->title }}</div>
-                                                    <div class="chat-ask-product__price">Rp {{ number_format($askProduct->price, 0, ',', '.') }}</div>
-                                                </div>
-                                            </a>
-                                            <button type="button" class="chat-ask-product__close" id="chatAskProductClose" aria-label="Remove">&times;</button>
-                                        </div>
+                            @if(!empty($askProduct))
+                                @php
+                                    $askImg = is_array($askProduct->image) ? ($askProduct->image[0] ?? '') : $askProduct->image;
+                                    $askUrl = route('user.products.show', $askProduct->id);
+                                    $askPrefill = "Halo Admin, saya ingin bertanya tentang produk ini:\n" . $askProduct->title . (!empty($askSize) ? "\nUkuran: " . $askSize : "") . "\n" . $askUrl;
+                                @endphp
+                                <div class="chat-ask-product" id="chatAskProduct">
+                                    <div class="chat-ask-product__card">
+                                        <a href="{{ $askUrl }}" class="chat-ask-product__link" target="_blank">
+                                            <div class="img-skel" style="width:56px;height:56px;border-radius:8px;overflow:hidden;flex-shrink:0;">
+                                                <img src="{{ $askImg ? asset('storage/products/' . $askImg) : asset('images/drvn-logo.png') }}" alt="{{ $askProduct->title }}" class="chat-ask-product__img img-skel-target" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover;display:block;">
+                                            </div>
+                                            <div class="chat-ask-product__body">
+                                                <div class="chat-ask-product__label"><i class="fas fa-tag"></i> Ask About Product</div>
+                                                <div class="chat-ask-product__title">{{ $askProduct->title }}</div>
+                                                <div class="chat-ask-product__price">Rp {{ number_format($askProduct->price, 0, ',', '.') }}</div>
+                                            </div>
+                                        </a>
+                                        <button type="button" class="chat-ask-product__close" id="chatAskProductClose" aria-label="Remove">&times;</button>
                                     </div>
-                                @endif
+                                </div>
+                            @endif
+                            <div class="chat-compose__row">
                                 <label for="chatImage" class="chat-compose__attach" title="Choose image" aria-label="Choose image" tabindex="0">
                                     <i class="fas fa-image"></i>
                                 </label>
@@ -275,7 +275,7 @@
 .chat-card[data-chat-theme="dark"] .chat-preview__name { color:#e9edef; }
 .chat-card[data-chat-theme="dark"] .chat-preview__hint { color:#8696a0; }
 .chat-card[data-chat-theme="dark"] .chat-preview img { border-color:#374151; }
-.chat-ask-product{display:block;padding:8px 10px;border:1px solid #DDE5F0;border-bottom:none;border-radius:14px 14px 0 0;background:#F8FAFC;position:absolute;left:108px;right:54px;bottom:calc(100% - 1px);margin:0;z-index:5;box-shadow:0 -4px 16px rgba(15,23,42,.04);}
+.chat-ask-product{display:block;margin:0 0 10px 0;}
 .chat-ask-product__card{position:relative;background:#fff;border:1px solid #E5E7EB;border-radius:10px;}
 .chat-ask-product__link{display:flex;gap:10px;align-items:center;min-width:0;text-decoration:none;color:inherit;padding:8px 36px 8px 8px;border-radius:10px;}
 .chat-ask-product__link:hover{text-decoration:none;color:inherit;background:#F9FAFB;}
@@ -286,7 +286,7 @@
 .chat-ask-product__price{font-size:12px;margin-top:4px;color:#6B7280;}
 .chat-ask-product__close{position:absolute;top:6px;right:6px;border:none;background:transparent;color:#9CA3AF;font-size:20px;line-height:1;cursor:pointer;padding:2px 4px;z-index:2;}
 .chat-ask-product__close:hover{color:#111827;}
-.chat-compose__row:has(.chat-ask-product:not([hidden])) .chat-compose__input { border-top-left-radius:0; border-top-right-radius:0; }
+
 .chat-card[data-chat-theme="dark"] .chat-ask-product{background:#202c33;border-color:#374151;}
 .chat-card[data-chat-theme="dark"] .chat-ask-product__card{background:#111827;border-color:#374151;}
 .chat-card[data-chat-theme="dark"] .chat-ask-product__link:hover{background:#1a2730;}
