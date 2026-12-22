@@ -216,28 +216,18 @@ class CheckoutController extends Controller
                 ], 422);
             }
 
-            $couponReservation = \App\Services\CheckoutService::reserveCoupon($couponCode, $discount);
-            if (! $couponReservation['ok']) {
-                DB::rollBack();
-
-                return response()->json(['success' => false, 'message' => $couponReservation['message']], 422);
-            }
-
-            $transaction = Transaction::create(\App\Services\CheckoutService::buildTransactionPayload([
+            $reservation = \App\Services\CheckoutService::reservePendingOrder([
                 'order_id' => $request->order_id,
-                'user_id' => Auth::id(),
+                'user' => Auth::user(),
+                'product_ids' => $productIds,
+                'detail_rows' => $lines,
                 'gross_amount' => $storedGross,
                 'subtotal_items' => $grossAmount,
                 'shipping_cost' => $shippingCost,
                 'discount' => $discount,
                 'coupon_code' => $couponCode,
-                'service_fee' => 0,
                 'grand_total' => $storedGross,
-                'is_cost_estimated' => false,
                 'payment_type' => CheckoutNormalizer::paymentType($request->payment_type),
-                // Status selalu dimulai dari "pending" — PERUBAHAN hanya boleh
-                // dilakukan webhook Midtrans yang tervarifikasi (temuan audit K1)
-                'transaction_status' => 'pending',
                 'transaction_time' => now(),
                 'customer_name' => $request->customer_name,
                 'recipient_name' => $address['recipient_name'] ?? $request->customer_name,
@@ -249,23 +239,39 @@ class CheckoutController extends Controller
                 'courier' => CheckoutNormalizer::courier($courier),
                 'courier_service' => $courierService !== '' ? strtoupper($courierService) : $request->courier_service,
                 'snap_token' => $request->snap_token,
-            ]));
+                'payment_log_message' => 'Transaksi dibuat saat checkout.',
+                // Checkout-specific existing-order behavior
+                'existing_mismatch_status' => 403,
+                'existing_mismatch_message' => 'Order tidak valid.',
+                'reject_paid_existing' => false,
+                'reject_terminal_existing' => false,
+                'update_existing_pending' => true,
+                'delete_cart_on_existing' => true,
+            ]);
 
-            // Simpan detail transaksi + update stok produk + bersihkan cart + log status
-            \App\Services\CheckoutService::finalizePendingTransaction(
-                $transaction,
-                $lines,
-                (int) Auth::id(),
-                $productIds,
-                'Transaksi dibuat saat checkout.'
-            );
+            if (! ($reservation['ok'] ?? false)) {
+                DB::rollBack();
+
+                return response()->json([
+                    'success' => false,
+                    'message' => $reservation['message'] ?? 'Gagal menyimpan transaksi.',
+                ], $reservation['status'] ?? 422);
+            }
 
             DB::commit();
             session()->forget('checkout_shipping_quote');
 
+            if (! ($reservation['created'] ?? false)) {
+                return response()->json([
+                    'success' => true,
+                    'order_id' => $reservation['transaction']->order_id,
+                    'message' => 'Transaction already exists',
+                ]);
+            }
+
             return response()->json([
                 'success' => true,
-                'order_id' => $transaction->order_id,
+                'order_id' => $reservation['transaction']->order_id,
                 'message' => 'Transaction created successfully',
             ]);
         } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
