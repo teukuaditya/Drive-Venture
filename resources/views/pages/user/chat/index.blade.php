@@ -275,7 +275,7 @@
 .chat-card[data-chat-theme="dark"] .chat-preview__name { color:#e9edef; }
 .chat-card[data-chat-theme="dark"] .chat-preview__hint { color:#8696a0; }
 .chat-card[data-chat-theme="dark"] .chat-preview img { border-color:#374151; }
-.chat-ask-product{display:block;margin:0 0 10px 0;}
+.chat-ask-product{display:block;margin:0 0 10px 0;max-width:420px;}
 .chat-ask-product__card{position:relative;background:#fff;border:1px solid #E5E7EB;border-radius:10px;}
 .chat-ask-product__link{display:flex;gap:10px;align-items:center;min-width:0;text-decoration:none;color:inherit;padding:8px 36px 8px 8px;border-radius:10px;}
 .chat-ask-product__link:hover{text-decoration:none;color:inherit;background:#F9FAFB;}
