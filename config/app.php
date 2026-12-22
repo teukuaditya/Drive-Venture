@@ -58,6 +58,8 @@ return [
 
     'force_https' => (bool) env('FORCE_HTTPS', false),
 
+    'csp_report_only' => (bool) env('CSP_REPORT_ONLY', true),
+
     'asset_url' => env('ASSET_URL', '/'),
 
     /*

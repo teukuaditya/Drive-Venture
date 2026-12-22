@@ -22,8 +22,7 @@ class SecurityHeaders
         // CSP: permissive baseline to avoid breaking existing assets/integrations.
         // Default report-only; set CSP_REPORT_ONLY=false to enforce after asset audit.
         $csp = "default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https:; object-src 'none'; base-uri 'self'";
-        $header = filter_var(env('CSP_REPORT_ONLY', true), FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
-        $reportOnly = $header ?? true;
+        $reportOnly = (bool) config('app.csp_report_only', true);
         $response->headers->set($reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy', $csp);
 
         if ($request->isSecure()) {
