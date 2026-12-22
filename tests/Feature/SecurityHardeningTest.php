@@ -44,4 +44,14 @@ class SecurityHardeningTest extends TestCase
         ]);
         $response->assertSessionHasErrors(['image']);
     }
+
+    public function test_security_headers_are_present(): void
+    {
+        $response = $this->get('/up');
+
+        $response->assertOk();
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $this->assertTrue($response->headers->has('Content-Security-Policy-Report-Only') || $response->headers->has('Content-Security-Policy'));
+    }
 }
