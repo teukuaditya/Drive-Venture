@@ -188,20 +188,45 @@ class CheckoutService
     {
         $orderId = (string) $data['order_id'];
         $user = $data['user'];
-        $productIds = $data['product_ids'];
-        $lines = $data['lines'];
+        $productIds = $data['product_ids'] ?? [];
+        $lines = $data['lines'] ?? [];
 
         $existing = Transaction::with('details')->where('order_id', $orderId)->lockForUpdate()->first();
         if ($existing) {
             if ((int) $existing->user_id !== (int) $user->id) {
-                return ['ok' => false, 'status' => 409, 'message' => 'Order ID sudah digunakan.'];
+                return [
+                    'ok' => false,
+                    'status' => (int) ($data['existing_mismatch_status'] ?? 409),
+                    'message' => (string) ($data['existing_mismatch_message'] ?? 'Order ID sudah digunakan.'),
+                ];
             }
-            if ($existing->isPaid()) {
+
+            if (($data['reject_paid_existing'] ?? true) && $existing->isPaid()) {
                 return ['ok' => false, 'status' => 409, 'message' => 'Transaksi sudah dibayar.'];
             }
-            if ($existing->isTerminalPaymentFailure()) {
+            if (($data['reject_terminal_existing'] ?? true) && $existing->isTerminalPaymentFailure()) {
                 return ['ok' => false, 'status' => 409, 'message' => 'Transaksi sudah berakhir. Silakan buat pesanan baru.'];
             }
+
+            if (($data['update_existing_pending'] ?? false)) {
+                $snapToken = $data['snap_token'] ?? null;
+                $paymentType = $data['payment_type'] ?? null;
+                if (! empty($snapToken)) {
+                    $existing->snap_token = $snapToken;
+                }
+                if (! empty($paymentType)) {
+                    $existing->payment_type = $paymentType;
+                }
+                if ($existing->isDirty()) {
+                    $existing->save();
+                }
+                if (($data['delete_cart_on_existing'] ?? false)) {
+                    \App\Models\Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->delete();
+                }
+
+                return ['ok' => true, 'created' => false, 'transaction' => $existing, 'updated_existing' => true];
+            }
+
             if (! empty($existing->snap_token)) {
                 return ['ok' => true, 'created' => false, 'transaction' => $existing, 'reuse_token' => $existing->snap_token];
             }
@@ -209,34 +234,37 @@ class CheckoutService
             return ['ok' => true, 'created' => false, 'transaction' => $existing];
         }
 
-        $lockedProducts = \App\Models\Product::with(['category', 'sizeStocks'])->whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
-        $cartItems = \App\Models\Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->get();
-        $detailRows = [];
-        foreach ($lines as $line) {
-            $product = $lockedProducts->get($line['product_id']);
-            if (! $product) {
-                return ['ok' => false, 'status' => 404, 'message' => 'Produk tidak ditemukan.'];
-            }
-            $variant = ($line['size'] ?? null);
-            $cartMatch = $cartItems->first(function ($c) use ($line, $variant) {
-                if ((int) $c->product_id !== (int) $line['product_id']) {
-                    return false;
+        $detailRows = $data['detail_rows'] ?? null;
+        if (! is_array($detailRows)) {
+            $lockedProducts = \App\Models\Product::with(['category', 'sizeStocks'])->whereIn('id', $productIds)->lockForUpdate()->get()->keyBy('id');
+            $cartItems = \App\Models\Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->get();
+            $detailRows = [];
+            foreach ($lines as $line) {
+                $product = $lockedProducts->get($line['product_id']);
+                if (! $product) {
+                    return ['ok' => false, 'status' => 404, 'message' => 'Produk tidak ditemukan.'];
                 }
-                if ($variant !== null && $variant !== '') {
-                    return (string) $c->size === (string) $variant;
-                }
+                $variant = ($line['size'] ?? null);
+                $cartMatch = $cartItems->first(function ($c) use ($line, $variant) {
+                    if ((int) $c->product_id !== (int) $line['product_id']) {
+                        return false;
+                    }
+                    if ($variant !== null && $variant !== '') {
+                        return (string) $c->size === (string) $variant;
+                    }
 
-                return true;
-            });
-            if (($variant === null || $variant === '') && $cartMatch?->size) {
-                $variant = $cartMatch->size;
+                    return true;
+                });
+                if (($variant === null || $variant === '') && $cartMatch?->size) {
+                    $variant = $cartMatch->size;
+                }
+                $stockCheck = self::validateStockLine($product, $variant, (int) $line['qty']);
+                if (! $stockCheck['ok']) {
+                    return ['ok' => false, 'status' => 422, 'message' => $stockCheck['message']];
+                }
+                $variant = $stockCheck['variant'];
+                $detailRows[] = ['product' => $product, 'qty' => (int) $line['qty'], 'price' => (int) $line['price'], 'variant' => $variant];
             }
-            $stockCheck = self::validateStockLine($product, $variant, (int) $line['qty']);
-            if (! $stockCheck['ok']) {
-                return ['ok' => false, 'status' => 422, 'message' => $stockCheck['message']];
-            }
-            $variant = $stockCheck['variant'];
-            $detailRows[] = ['product' => $product, 'qty' => (int) $line['qty'], 'price' => (int) $line['price'], 'variant' => $variant];
         }
 
         $couponReservation = self::reserveCoupon($data['coupon_code'] ?? null, (int) ($data['discount'] ?? 0));
@@ -267,7 +295,7 @@ class CheckoutService
             'shipping_postal_code' => $data['shipping_postal_code'] ?? null,
             'courier' => $data['courier'] ?? null,
             'courier_service' => $data['courier_service'] ?? null,
-            'snap_token' => null,
+            'snap_token' => $data['snap_token'] ?? null,
         ]));
 
         self::finalizePendingTransaction(
@@ -275,7 +303,7 @@ class CheckoutService
             $detailRows,
             (int) $user->id,
             $productIds,
-            'Transaksi pending dibuat dan stok direservasi saat snap token.'
+            (string) ($data['payment_log_message'] ?? 'Transaksi pending dibuat dan stok direservasi saat snap token.')
         );
 
         return ['ok' => true, 'created' => true, 'transaction' => $transaction];
