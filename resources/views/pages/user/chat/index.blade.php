@@ -164,7 +164,7 @@
 .chat-status__dot { width:8px; height:8px; border-radius:50%; background:#22C55E; box-shadow:0 0 0 4px rgba(34,197,94,.15); }
 .chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .chat-theme-toggle:hover{background:#F3F4F6;}
-.chat-messages { flex:1 1 auto; height:auto; min-height: 60vh; max-height: calc(100svh - 220px); overflow-y: auto; padding: 24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-messages { flex:1 1 auto; height: clamp(380px, 48vh, 520px); min-height: 380px; max-height: calc(100svh - 260px); overflow-y: auto; padding: 24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-messages::-webkit-scrollbar { display:none; }
 .chat-date { display:flex; justify-content:center; margin:8px 0 14px; position:relative; }
 .chat-date span { background:rgba(255,255,255,.9); color:#54656f; font-size:11px; font-weight:600; padding:5px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
@@ -296,7 +296,7 @@
 .chat-card[data-chat-theme="dark"] .chat-ask-product__close{color:#8696a0;}
 .chat-card[data-chat-theme="dark"] .chat-ask-product__close:hover{color:#e9edef;}
 @media (max-width: 767.98px) {
-    .chat-messages { padding:20px; height:62vh; min-height:420px; max-height:calc(100svh - 200px); flex:0 0 auto; }
+    .chat-messages { padding:20px; height:52vh; min-height:340px; max-height:calc(100svh - 220px); flex:0 0 auto; }
     .chat-compose { padding:16px 20px; }
     .chat-ask-product { left:108px; right:54px; }
     .chat-msg__bubble { max-width: 88%; }
