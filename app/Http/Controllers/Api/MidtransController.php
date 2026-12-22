@@ -232,35 +232,7 @@ class MidtransController extends Controller
                 'courier_service' => $service !== '' ? strtoupper($service) : null,
             ]);
 
-            foreach ($detailRows as $row) {
-                $product = $row['product'];
-                $image = $product->primaryImagePath();
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'product_id' => $product->id,
-                    'product_name' => $product->title ?? 'Produk dihapus',
-                    'product_image' => is_string($image) ? $image : null,
-                    'variant' => $row['variant'],
-                    'quantity' => $row['qty'],
-                    'price' => $row['price'],
-                    'subtotal' => $row['qty'] * $row['price'],
-                ]);
-                $variant = $row['variant'] ?: null;
-                $sizeRowQuery = \App\Models\ProductSizeStock::where('product_id', $product->id);
-                if ($variant === null) {
-                    $sizeRowQuery->whereNull('size');
-                } else {
-                    $sizeRowQuery->where('size', $variant);
-                }
-                $sizeRow = $sizeRowQuery->lockForUpdate()->first();
-                if (! $sizeRow && $variant !== null) {
-                    $sizeRow = \App\Models\ProductSizeStock::where('product_id', $product->id)->whereNull('size')->lockForUpdate()->first();
-                }
-                if ($sizeRow) {
-                    $sizeRow->decrement('stock', $row['qty']);
-                }
-                $product->decrement('stock', $row['qty']);
-            }
+            \App\Services\CheckoutService::createDetailsAndReserveStock($transaction, $detailRows);
 
             Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->delete();
             $transaction->logStatus('payment', null, Transaction::PAYMENT_PENDING, 'system', 'Transaksi pending dibuat dan stok direservasi saat snap token.');

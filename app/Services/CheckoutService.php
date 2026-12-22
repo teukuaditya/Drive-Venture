@@ -4,6 +4,10 @@ namespace App\Services;
 
 use App\Support\CheckoutShippingQuote;
 
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
+use App\Models\ProductSizeStock;
+
 class CheckoutService
 {
     /**
@@ -53,5 +57,48 @@ class CheckoutService
         }
 
         return ['ok' => true, 'message' => null];
+    }
+
+    /**
+     * Create transaction details and decrement stock for reserved lines.
+     *
+     * @param array<int, array{product:mixed,qty:int,price:int,variant:mixed}> $lines
+     */
+    public static function createDetailsAndReserveStock(Transaction $transaction, array $lines): void
+    {
+        foreach ($lines as $line) {
+            $product = $line['product'];
+            $qty = (int) $line['qty'];
+            $price = (int) $line['price'];
+            $image = $product->primaryImagePath();
+            $variant = $line['variant'] ?? null;
+            $variant = ($variant === '' || $variant === null) ? null : (string) $variant;
+
+            TransactionDetail::create([
+                'transaction_id' => $transaction->id,
+                'product_id' => $product->id,
+                'product_name' => $product->title ?? 'Produk dihapus',
+                'product_image' => is_string($image) ? $image : null,
+                'variant' => $variant,
+                'quantity' => $qty,
+                'price' => $price,
+                'subtotal' => $qty * $price,
+            ]);
+
+            $sizeRowQuery = ProductSizeStock::where('product_id', $product->id);
+            if ($variant === null) {
+                $sizeRowQuery->whereNull('size');
+            } else {
+                $sizeRowQuery->where('size', $variant);
+            }
+            $sizeRow = $sizeRowQuery->lockForUpdate()->first();
+            if (! $sizeRow && $variant !== null) {
+                $sizeRow = ProductSizeStock::where('product_id', $product->id)->whereNull('size')->lockForUpdate()->first();
+            }
+            if ($sizeRow) {
+                $sizeRow->decrement('stock', $qty);
+            }
+            $product->decrement('stock', $qty);
+        }
     }
 }

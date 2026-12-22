@@ -273,39 +273,7 @@ class CheckoutController extends Controller
             }
 
             // Simpan detail transaksi + update stok produk
-            foreach ($lines as $line) {
-                $product = $line['product'];
-                $qty = $line['qty'];
-                $price = $line['price'];
-                $image = $product->primaryImagePath();
-
-                TransactionDetail::create([
-                    'transaction_id' => $transaction->id,
-                    'product_id' => $product->id,
-                    'product_name' => $product->title ?? 'Produk dihapus',
-                    'product_image' => is_string($image) ? $image : null,
-                    'variant' => $line['variant'] ?: null,
-                    'quantity' => $qty,
-                    'price' => $price,
-                    'subtotal' => $qty * $price,
-                ]);
-
-                $variant = $line['variant'] ?: null;
-                $sizeRowQuery = \App\Models\ProductSizeStock::where('product_id', $product->id);
-                if ($variant === null) {
-                    $sizeRowQuery->whereNull('size');
-                } else {
-                    $sizeRowQuery->where('size', $variant);
-                }
-                $sizeRow = $sizeRowQuery->lockForUpdate()->first();
-                if (! $sizeRow && $variant !== null) {
-                    $sizeRow = \App\Models\ProductSizeStock::where('product_id', $product->id)->whereNull('size')->lockForUpdate()->first();
-                }
-                if ($sizeRow) {
-                    $sizeRow->decrement('stock', $qty);
-                }
-                $product->decrement('stock', $qty);
-            }
+            \App\Services\CheckoutService::createDetailsAndReserveStock($transaction, $lines);
 
             $transaction->logStatus('payment', null, 'pending', 'system', 'Transaksi dibuat saat checkout.');
             $transaction->logStatus('shipping', null, $transaction->shipping_status, 'system', 'Status pengiriman awal (menunggu pembayaran).');
