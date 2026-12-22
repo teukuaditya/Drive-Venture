@@ -267,10 +267,14 @@ class FullApplicationFlowTest extends TestCase
         $product = Product::firstOrFail();
         $this->get(route('user.products.show', $product->id))->assertOk();
 
-        $searchUrl = '/products/search?query='.urlencode(substr($product->title, 0, 3));
+        $searchUrl = route('user.products.search', ['query' => substr($product->title, 0, 3)]);
         $this->get($searchUrl)->assertOk();
         $ajax = $this->getJson($searchUrl, ['X-Requested-With' => 'XMLHttpRequest']);
         $ajax->assertOk()->assertJsonStructure(['count', 'query', 'html', 'pagination']);
+
+        // Legacy URL should redirect to canonical search route.
+        $this->get('/products/search?query='.urlencode(substr($product->title, 0, 3)))
+            ->assertRedirect(route('user.products.search', ['query' => substr($product->title, 0, 3)]));
     }
 
     public function test_admin_quick_search_returns_json(): void

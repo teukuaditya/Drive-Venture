@@ -24,7 +24,7 @@ class HomeSmokeTest extends TestCase
         $this->get(route('user.about.index'))->assertOk();
         $this->get(route('user.products.index'))->assertOk();
         $this->get(route('user.categories.index'))->assertOk();
-        $this->get('/products/search?query=ref')->assertOk();
+        $this->get(route('user.products.search', ['query' => 'ref']))->assertOk();
     }
 
     public function test_kategori_redirect_ke_produk_dengan_filter(): void

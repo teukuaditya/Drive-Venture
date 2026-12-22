@@ -42,7 +42,7 @@ class ProductAjaxPaginationTest extends TestCase
 
     public function test_search_endpoint_ajax_supports_pagination(): void
     {
-        $response = $this->get('/products/search?query=Kaos', [
+        $response = $this->get(route('user.products.search', ['query' => 'Kaos']), [
             'X-Requested-With' => 'XMLHttpRequest',
         ]);
         $response->assertOk();

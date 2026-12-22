@@ -35,8 +35,10 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/user', 302);
 Route::get('/up', fn () => response()->json(['status' => 'ok', 'time' => now()->toIso8601String()]))->name('health.up');
 
-// Public product search (legacy route name kept for compatibility)
-Route::get('/products/search', [UserProductController::class, 'search'])->middleware('throttle:60,1')->name('products.search');
+// Public product search (legacy URL kept for compatibility)
+Route::get('/products/search', function (\Illuminate\Http\Request $request) {
+    return redirect()->route('user.products.search', $request->query());
+})->middleware('throttle:60,1')->name('products.search');
 
 /**
  * -------------------------------------------------------
