@@ -22,14 +22,14 @@ class CartController extends Controller
 
         $user = Auth::user();
         $size = $validated['size'] ?? null;
-        $size = ($size === '' || $size === null) ? null : trim((string) $size);
+        $size = ($size === '' || $size === null) ? '' : trim((string) $size);
         $quantity = (int) $validated['quantity'];
 
-        if ($product->hasSizeOptions() && ! $size) {
+        if ($product->hasSizeOptions() && $size === '') {
             return redirect()->back()->with('error', 'Pilih ukuran terlebih dahulu.');
         }
         if (! $product->hasSizeOptions()) {
-            $size = null; // normalize
+            $size = ''; // normalize
         }
 
         $availableStock = $product->stockForSize($size);
@@ -40,12 +40,12 @@ class CartController extends Controller
         // Cari cart item user + produk; SEMUA query di-scope user_id (temuan audit K3)
         $result = \Illuminate\Support\Facades\DB::transaction(function () use ($user, $product, $size, $quantity, $availableStock) {
             $query = Cart::where('user_id', $user->id)->where('product_id', $product->id);
-            if ($size !== null) {
+            if ($size !== '') {
                 $query->where('size', $size);
             } else {
-                // (temuan audit S1) size=NULL harus pakai whereNull —
-                // where('size', null) menghasilkan "size = NULL" yang TIDAK PERNAH match
-                $query->whereNull('size');
+                $query->where(function ($q) {
+                    $q->whereNull('size')->orWhere('size', '');
+                });
             }
 
             $cart = $query->lockForUpdate()->first();
