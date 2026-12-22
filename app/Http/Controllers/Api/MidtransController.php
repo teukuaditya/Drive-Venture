@@ -198,13 +198,9 @@ class MidtransController extends Controller
                 $detailRows[] = ['product' => $product, 'qty' => $line['qty'], 'price' => $line['price'], 'variant' => $variant];
             }
 
-            if ($couponCode !== '' && $discount > 0) {
-                $affected = Coupon::where('code', $couponCode)->where(function ($q) {
-                    $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
-                })->increment('used_count');
-                if ($affected === 0) {
-                    return ['error' => response()->json(['error' => 'Kupon sudah habis atau tidak dapat digunakan.'], 422)];
-                }
+            $couponReservation = \App\Services\CheckoutService::reserveCoupon($couponCode, $discount);
+            if (! $couponReservation['ok']) {
+                return ['error' => response()->json(['error' => $couponReservation['message']], 422)];
             }
 
             $transaction = Transaction::create([

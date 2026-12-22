@@ -60,6 +60,29 @@ class CheckoutService
     }
 
     /**
+     * Atomically increment coupon usage if applicable.
+     *
+     * @return array{ok:bool,message:?string}
+     */
+    public static function reserveCoupon(?string $couponCode, int $discount): array
+    {
+        $couponCode = \App\Models\Coupon::normalizeCode($couponCode ?? '');
+        if ($couponCode === '' || $discount <= 0) {
+            return ['ok' => true, 'message' => null];
+        }
+
+        $affected = \App\Models\Coupon::where('code', $couponCode)->where(function ($q) {
+            $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
+        })->increment('used_count');
+
+        if ($affected === 0) {
+            return ['ok' => false, 'message' => 'Kupon sudah habis atau tidak dapat digunakan.'];
+        }
+
+        return ['ok' => true, 'message' => null];
+    }
+
+    /**
      * Create transaction details and decrement stock for reserved lines.
      *
      * @param array<int, array{product:mixed,qty:int,price:int,variant:mixed}> $lines

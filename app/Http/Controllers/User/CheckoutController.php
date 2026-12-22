@@ -261,15 +261,11 @@ class CheckoutController extends Controller
                 ->whereIn('product_id', $productIds)
                 ->delete();
 
-            if ($couponCode !== '' && $discount > 0) {
-                $affected = Coupon::where('code', $couponCode)->where(function ($q) {
-                    $q->whereNull('max_uses')->orWhereColumn('used_count', '<', 'max_uses');
-                })->increment('used_count');
-                if ($affected === 0) {
-                    DB::rollBack();
+            $couponReservation = \App\Services\CheckoutService::reserveCoupon($couponCode, $discount);
+            if (! $couponReservation['ok']) {
+                DB::rollBack();
 
-                    return response()->json(['success' => false, 'message' => 'Kupon sudah habis atau tidak dapat digunakan.'], 422);
-                }
+                return response()->json(['success' => false, 'message' => $couponReservation['message']], 422);
             }
 
             // Simpan detail transaksi + update stok produk
