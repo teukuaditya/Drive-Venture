@@ -60,6 +60,36 @@ class CheckoutService
     }
 
     /**
+     * Resolve a coupon code and discount amount.
+     *
+     * @return array{ok:bool,coupon_code:?string,discount:int,message:?string}
+     */
+    public static function resolveCouponDiscount(?string $couponCode, int $itemsTotal, bool $forUpdate = false): array
+    {
+        $couponCode = \App\Models\Coupon::normalizeCode($couponCode ?? '');
+        if ($couponCode === '') {
+            return ['ok' => true, 'coupon_code' => null, 'discount' => 0, 'message' => null];
+        }
+
+        $coupon = \App\Models\Coupon::findUsableByCode($couponCode, $itemsTotal, $forUpdate);
+        if (! $coupon) {
+            return [
+                'ok' => false,
+                'coupon_code' => $couponCode,
+                'discount' => 0,
+                'message' => 'Kupon tidak valid atau tidak dapat digunakan.',
+            ];
+        }
+
+        return [
+            'ok' => true,
+            'coupon_code' => $couponCode,
+            'discount' => $coupon->discountFor($itemsTotal),
+            'message' => null,
+        ];
+    }
+
+    /**
      * Atomically increment coupon usage if applicable.
      *
      * @return array{ok:bool,message:?string}

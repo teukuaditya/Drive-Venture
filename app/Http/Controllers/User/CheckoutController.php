@@ -203,17 +203,14 @@ class CheckoutController extends Controller
                 }
                 $shippingCost = (int) $resolvedShipping['cost'];
             }
-            $couponCode = Coupon::normalizeCode($request->input('coupon_code', ''));
-            $discount = 0;
-            if ($couponCode !== '') {
-                $coupon = Coupon::findUsableByCode($couponCode, $grossAmount, forUpdate: true);
-                if (! $coupon) {
-                    DB::rollBack();
+            $couponResolution = \App\Services\CheckoutService::resolveCouponDiscount($request->input('coupon_code', ''), $grossAmount, true);
+            if (! $couponResolution['ok']) {
+                DB::rollBack();
 
-                    return response()->json(['success' => false, 'message' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
-                }
-                $discount = $coupon->discountFor($grossAmount);
+                return response()->json(['success' => false, 'message' => $couponResolution['message']], 422);
             }
+            $couponCode = (string) ($couponResolution['coupon_code'] ?? '');
+            $discount = (int) $couponResolution['discount'];
 
             $storedGross = \App\Services\CheckoutService::calculateGrandTotal($grossAmount, $shippingCost, $discount);
 

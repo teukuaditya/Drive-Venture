@@ -111,22 +111,19 @@ class MidtransController extends Controller
             $itemDetails[] = $shipping['item'];
         }
 
-        $couponCode = Coupon::normalizeCode($request->input('coupon_code', ''));
-        $discount = 0;
-        if ($couponCode !== '') {
-            $coupon = Coupon::findUsableByCode($couponCode, $calculatedItemsTotal);
-            if (! $coupon) {
-                return response()->json(['error' => 'Kupon tidak valid atau tidak dapat digunakan.'], 422);
-            }
-            $discount = $coupon->discountFor($calculatedItemsTotal);
-            if ($discount > 0) {
-                $itemDetails[] = [
-                    'id' => 'DISCOUNT',
-                    'quantity' => 1,
-                    'name' => 'Discount '.$couponCode,
-                    'price' => -$discount,
-                ];
-            }
+        $couponResolution = \App\Services\CheckoutService::resolveCouponDiscount($request->input('coupon_code', ''), $calculatedItemsTotal);
+        if (! $couponResolution['ok']) {
+            return response()->json(['error' => $couponResolution['message']], 422);
+        }
+        $couponCode = (string) ($couponResolution['coupon_code'] ?? '');
+        $discount = (int) $couponResolution['discount'];
+        if ($couponCode !== '' && $discount > 0) {
+            $itemDetails[] = [
+                'id' => 'DISCOUNT',
+                'quantity' => 1,
+                'name' => 'Discount '.$couponCode,
+                'price' => -$discount,
+            ];
         }
 
         $verifiedGrossAmount = \App\Services\CheckoutService::calculateGrandTotal($calculatedItemsTotal, $shippingCost, $discount);
