@@ -79,9 +79,9 @@ class GoogleLoginController extends Controller
                         'name' => $googleUser->getName(),
                         'email' => $googleUser->getEmail(),
                         'password' => Hash::make(Str::random(24)), // Password random karena login via Google
-                        'google_id' => $googleUser->getId(),
                     ]);
                     $user->forceFill([
+                        'google_id' => $googleUser->getId(),
                         'google_token' => $googleUser->token,
                         'google_refresh_token' => $googleUser->refreshToken,
                         'google_token_expires_at' => $googleUser->expiresIn

@@ -40,7 +40,6 @@ class User extends Authenticatable
         'password',
         'phone',
         'address',
-        'google_id',
         'remember_token',
     ];
 
