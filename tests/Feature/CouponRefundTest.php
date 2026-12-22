@@ -206,7 +206,7 @@ class CouponRefundTest extends TestCase
 
     public function test_admin_coupon_percent_cannot_exceed_100(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $resp = $this->actingAs($admin)->post(route('admin.coupons.store'), [
             'code' => 'BADPCT',
             'type' => 'percent',
@@ -220,7 +220,7 @@ class CouponRefundTest extends TestCase
 
     public function test_admin_refund_status_transition_is_validated(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->admin()->create();
         $user = $this->makeUser();
         $tx = Transaction::create([
             'order_id' => 'REFTR-'.uniqid(),

@@ -163,8 +163,7 @@ class AuthFlowTest extends TestCase
 
     public function test_user_login_throttles_after_six_failed_attempts(): void
     {
-        $admin = User::factory()->create([
-            'role' => 'admin',
+        $admin = User::factory()->admin()->create([
             'email' => 'throttle-admin@example.com',
             'password' => bcrypt('password123'),
         ]);

@@ -16,14 +16,14 @@ class SecurityHardeningTest extends TestCase
 
     public function test_non_admin_cannot_access_admin_dashboard(): void
     {
-        $user = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create();
         $this->actingAs($user)->get('/admin/dashboard')->assertForbidden();
     }
 
     public function test_user_cannot_delete_other_users_review(): void
     {
-        $owner = User::factory()->create(['role' => 'user']);
-        $other = User::factory()->create(['role' => 'user']);
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
         $category = Category::first() ?? Category::create(['category_name' => 'CAT-'.uniqid()]);
         $product = Product::create([
             'category_id' => $category->id, 'brand' => 'B', 'title' => 'T', 'description' => 'd',
@@ -37,7 +37,7 @@ class SecurityHardeningTest extends TestCase
 
     public function test_category_upload_rejects_svg(): void
     {
-        $admin = User::where('role', 'admin')->first() ?? User::factory()->create(['role' => 'admin', 'email' => 'admin-cat-'.uniqid().'@demo.com']);
+        $admin = User::where('role', 'admin')->first() ?? User::factory()->admin()->create(['email' => 'admin-cat-'.uniqid().'@demo.com']);
         $response = $this->actingAs($admin)->post(route('admin.categories.store'), [
             'category_name' => 'Kategori SVG',
             'image' => UploadedFile::fake()->create('cat.svg', 10, 'image/svg+xml'),

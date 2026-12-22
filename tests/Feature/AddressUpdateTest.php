@@ -12,7 +12,7 @@ class AddressUpdateTest extends TestCase
 
     public function test_user_can_view_address_page(): void
     {
-        $user = User::where('role', 'user')->first() ?? User::factory()->create(['role' => 'user']);
+        $user = User::where('role', 'user')->first() ?? User::factory()->create();
 
         $response = $this->actingAs($user)->get('/user/address/edit');
         $response->assertStatus(200);
@@ -21,7 +21,7 @@ class AddressUpdateTest extends TestCase
 
     public function test_user_can_update_address_via_form(): void
     {
-        $user = User::where('role', 'user')->first() ?? User::factory()->create(['role' => 'user']);
+        $user = User::where('role', 'user')->first() ?? User::factory()->create();
 
         $response = $this->actingAs($user)->post('/user/address/update', [
             'recipient_name' => 'Budi Pengujian',
@@ -42,7 +42,7 @@ class AddressUpdateTest extends TestCase
 
     public function test_user_can_update_address_via_ajax(): void
     {
-        $user = User::where('role', 'user')->first() ?? User::factory()->create(['role' => 'user']);
+        $user = User::where('role', 'user')->first() ?? User::factory()->create();
 
         $response = $this->actingAs($user)->postJson('/user/address/update', [
             'recipient_name' => 'Siti Pengujian',
@@ -62,7 +62,7 @@ class AddressUpdateTest extends TestCase
 
     public function test_user_can_save_address_without_destination_id(): void
     {
-        $user = User::where('role', 'user')->first() ?? User::factory()->create(['role' => 'user']);
+        $user = User::where('role', 'user')->first() ?? User::factory()->create();
 
         $response = $this->actingAs($user)->postJson('/user/address/save', [
             'recipient_name' => 'Ahmad Tanpa Dest ID',

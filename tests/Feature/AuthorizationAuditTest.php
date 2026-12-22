@@ -16,8 +16,8 @@ class AuthorizationAuditTest extends TestCase
 
     public function test_user_cannot_update_other_users_cart_item(): void
     {
-        $owner = User::factory()->create(['role' => 'user']);
-        $other = User::factory()->create(['role' => 'user']);
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
         $cat = Category::first() ?? Category::create(['category_name' => 'C-'.uniqid()]);
         $product = Product::create(['category_id' => $cat->id, 'brand' => 'B', 'title' => 'T', 'description' => 'd', 'price' => 1000, 'stock' => 10, 'weight' => 100]);
         $cart = Cart::create(['user_id' => $owner->id, 'product_id' => $product->id, 'quantity' => 1]);
@@ -29,8 +29,8 @@ class AuthorizationAuditTest extends TestCase
 
     public function test_user_cannot_delete_other_users_cart_item(): void
     {
-        $owner = User::factory()->create(['role' => 'user']);
-        $other = User::factory()->create(['role' => 'user']);
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
         $cat = Category::first() ?? Category::create(['category_name' => 'C-'.uniqid()]);
         $product = Product::create(['category_id' => $cat->id, 'brand' => 'B', 'title' => 'T', 'description' => 'd', 'price' => 1000, 'stock' => 10, 'weight' => 100]);
         $cart = Cart::create(['user_id' => $owner->id, 'product_id' => $product->id, 'quantity' => 1]);
@@ -41,8 +41,8 @@ class AuthorizationAuditTest extends TestCase
 
     public function test_user_cannot_view_other_users_order_snap_token(): void
     {
-        $owner = User::factory()->create(['role' => 'user']);
-        $other = User::factory()->create(['role' => 'user']);
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
         $orderId = 'ORD-AUDIT-'.uniqid();
         Transaction::create([
             'order_id' => $orderId, 'user_id' => $owner->id, 'customer_name' => 'A',

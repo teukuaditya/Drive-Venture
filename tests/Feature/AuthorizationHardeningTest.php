@@ -18,7 +18,7 @@ class AuthorizationHardeningTest extends TestCase
 
     public function test_non_admin_cannot_access_admin_coupon_routes(): void
     {
-        $user = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create();
         $coupon = Coupon::create([
             'code' => 'TESTAUTH', 'type' => 'fixed', 'value' => 1000, 'min_order' => 0, 'is_active' => true, 'used_count' => 0,
         ]);
@@ -30,7 +30,7 @@ class AuthorizationHardeningTest extends TestCase
 
     public function test_non_admin_cannot_update_refund_status(): void
     {
-        $user = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create();
         $tx = Transaction::create([
             'order_id' => 'AUTH-'.uniqid(), 'user_id' => $user->id, 'gross_amount' => 1000,
             'subtotal_items' => 1000, 'shipping_cost' => 0, 'discount' => 0, 'service_fee' => 0,
@@ -44,8 +44,8 @@ class AuthorizationHardeningTest extends TestCase
 
     public function test_user_cannot_access_other_users_invoice_or_snap_token(): void
     {
-        $user = User::factory()->create(['role' => 'user']);
-        $other = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create();
+        $other = User::factory()->create();
         $tx = Transaction::create([
             'order_id' => 'INV-'.uniqid(), 'user_id' => $other->id, 'gross_amount' => 1000,
             'subtotal_items' => 1000, 'shipping_cost' => 0, 'discount' => 0, 'service_fee' => 0,
@@ -60,8 +60,8 @@ class AuthorizationHardeningTest extends TestCase
 
     public function test_user_cannot_modify_other_users_cart_item(): void
     {
-        $user = User::factory()->create(['role' => 'user']);
-        $other = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create();
+        $other = User::factory()->create();
         $cat = Category::first() ?? Category::create(['category_name' => 'CAT '.uniqid()]);
         $product = Product::create([
             'category_id' => $cat->id, 'brand' => 'T', 'title' => 'P '.uniqid(), 'description' => 'd',
@@ -76,8 +76,8 @@ class AuthorizationHardeningTest extends TestCase
 
     public function test_user_cannot_delete_other_users_review(): void
     {
-        $user = User::factory()->create(['role' => 'user']);
-        $other = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create();
+        $other = User::factory()->create();
         $cat = Category::first() ?? Category::create(['category_name' => 'CAT '.uniqid()]);
         $product = Product::create([
             'category_id' => $cat->id, 'brand' => 'T', 'title' => 'P '.uniqid(), 'description' => 'd',
@@ -91,7 +91,7 @@ class AuthorizationHardeningTest extends TestCase
 
     public function test_non_admin_cannot_access_admin_management_pages(): void
     {
-        $user = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create();
 
         $this->actingAs($user)->get(route('admin.products.index'))->assertForbidden();
         $this->actingAs($user)->get(route('admin.categories.index'))->assertForbidden();
@@ -102,13 +102,13 @@ class AuthorizationHardeningTest extends TestCase
 
     public function test_non_admin_cannot_mutate_admin_resources(): void
     {
-        $user = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create();
         $cat = Category::first() ?? Category::create(['category_name' => 'CAT '.uniqid()]);
         $product = Product::create([
             'category_id' => $cat->id, 'brand' => 'T', 'title' => 'P '.uniqid(), 'description' => 'd',
             'price' => 10000, 'stock' => 10, 'weight' => 100,
         ]);
-        $targetUser = User::factory()->create(['role' => 'user']);
+        $targetUser = User::factory()->create();
 
         $this->actingAs($user)->post(route('admin.categories.store'), [])->assertForbidden();
         $this->actingAs($user)->patch(route('admin.categories.update', $cat), [])->assertForbidden();

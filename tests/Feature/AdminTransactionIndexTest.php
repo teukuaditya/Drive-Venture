@@ -13,8 +13,8 @@ class AdminTransactionIndexTest extends TestCase
 
     public function test_admin_can_filter_transactions_by_search_and_status(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
-        $user = User::factory()->create(['role' => 'user']);
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
 
         Transaction::create([
             'order_id' => 'ORD-FILTER-1',
@@ -44,8 +44,8 @@ class AdminTransactionIndexTest extends TestCase
 
     public function test_admin_transactions_index_ajax_returns_json_html(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
-        $user = User::factory()->create(['role' => 'user']);
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
         Transaction::create([
             'order_id' => 'ORD-AJAX-1',
             'user_id' => $user->id,

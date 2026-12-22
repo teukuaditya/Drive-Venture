@@ -127,7 +127,7 @@ class TransactionOverhaulTest extends TestCase
     {
         $admin = User::where('email', 'admin@demo.com')->first();
         if (! $admin) {
-            $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin-test-'.uniqid().'@demo.com']);
+            $admin = User::factory()->admin()->create(['email' => 'admin-test-'.uniqid().'@demo.com']);
         }
 
         $trx = $this->makeTransaction(['is_cost_estimated' => true]);
@@ -244,7 +244,7 @@ class TransactionOverhaulTest extends TestCase
 
     public function test_product_upload_rejects_svg(): void
     {
-        $admin = User::where('role', 'admin')->first() ?? User::factory()->create(['role' => 'admin', 'email' => 'admin-svg-'.uniqid().'@demo.com']);
+        $admin = User::where('role', 'admin')->first() ?? User::factory()->admin()->create(['email' => 'admin-svg-'.uniqid().'@demo.com']);
         $category = \App\Models\Category::first() ?? \App\Models\Category::create(['category_name' => 'CAT-'.uniqid()]);
 
         $response = $this->actingAs($admin)->post(route('admin.products.store'), [

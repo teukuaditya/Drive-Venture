@@ -26,6 +26,20 @@ class UserFactory extends Factory
         ];
     }
 
+    public function admin(): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) {
+            $user->forceFill(['role' => 'admin'])->save();
+        });
+    }
+
+    public function role(string $role): static
+    {
+        return $this->afterCreating(function (\App\Models\User $user) use ($role) {
+            $user->forceFill(['role' => $role])->save();
+        });
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      *
