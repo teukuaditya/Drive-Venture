@@ -159,22 +159,13 @@ class CheckoutController extends Controller
                 $variant = ($variant === '' || $variant === null) ? null : (string) $variant;
 
                 $product->loadMissing(['category', 'sizeStocks']);
-                $requiresSize = $product->hasSizeOptions();
-                if ($requiresSize && ! $variant) {
+                $stockCheck = \App\Services\CheckoutService::validateStockLine($product, $variant, $qty);
+                if (! $stockCheck['ok']) {
                     DB::rollBack();
 
-                    return response()->json(['success' => false, 'message' => "Pilih ukuran untuk produk '{$product->title}' terlebih dahulu."], 422);
+                    return response()->json(['success' => false, 'message' => $stockCheck['message']], 422);
                 }
-
-                $availableStock = $product->stockForSize($variant);
-                if ($availableStock < $qty) {
-                    DB::rollBack();
-
-                    return response()->json([
-                        'success' => false,
-                        'message' => "Stok untuk produk '{$product->title}'".($variant ? " ukuran {$variant}" : '')." tidak mencukupi. Sisa stok: {$availableStock}",
-                    ], 422);
-                }
+                $variant = $stockCheck['variant'];
 
                 // Harga diambil dari DATABASE, bukan dari payload client (K2)
                 $price = (int) $product->price;

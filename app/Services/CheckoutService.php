@@ -113,6 +113,35 @@ class CheckoutService
     }
 
     /**
+     * Validate a cart/request line against a locked product.
+     *
+     * @return array{ok:bool,message:?string,variant:?string}
+     */
+    public static function validateStockLine($product, $variant, int $qty): array
+    {
+        $variant = ($variant === '' || $variant === null) ? null : (string) $variant;
+
+        if ($product->hasSizeOptions() && ! $variant) {
+            return [
+                'ok' => false,
+                'message' => "Pilih ukuran untuk produk '{$product->title}' terlebih dahulu.",
+                'variant' => null,
+            ];
+        }
+
+        $availableStock = $product->stockForSize($variant);
+        if ($availableStock < $qty) {
+            return [
+                'ok' => false,
+                'message' => "Stok untuk produk '{$product->title}'".($variant ? " ukuran {$variant}" : '')." tidak mencukupi. Sisa stok: {$availableStock}",
+                'variant' => $variant,
+            ];
+        }
+
+        return ['ok' => true, 'message' => null, 'variant' => $variant];
+    }
+
+    /**
      * Create transaction details and decrement stock for reserved lines.
      *
      * @param array<int, array{product:mixed,qty:int,price:int,variant:mixed}> $lines

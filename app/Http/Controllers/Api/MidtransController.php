@@ -182,16 +182,11 @@ class MidtransController extends Controller
                 if (($variant === null || $variant === '') && $cartMatch?->size) {
                     $variant = $cartMatch->size;
                 }
-                $variant = ($variant === '' || $variant === null) ? null : (string) $variant;
-                if ($product->hasSizeOptions() && ! $variant) {
-                    return ['error' => response()->json(['error' => "Pilih ukuran untuk produk '{$product->title}' terlebih dahulu."], 422)];
+                $stockCheck = \App\Services\CheckoutService::validateStockLine($product, $variant, (int) $line['qty']);
+                if (! $stockCheck['ok']) {
+                    return ['error' => response()->json(['error' => $stockCheck['message']], 422)];
                 }
-                $availableStock = $product->stockForSize($variant);
-                if ($availableStock < $line['qty']) {
-                    return ['error' => response()->json([
-                        'error' => "Stok untuk produk '{$product->title}'".($variant ? " ukuran {$variant}" : '')." tidak mencukupi. Sisa stok: {$availableStock}",
-                    ], 422)];
-                }
+                $variant = $stockCheck['variant'];
                 $detailRows[] = ['product' => $product, 'qty' => $line['qty'], 'price' => $line['price'], 'variant' => $variant];
             }
 
