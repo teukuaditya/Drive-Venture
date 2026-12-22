@@ -172,7 +172,7 @@ class FullApplicationFlowTest extends TestCase
         $this->assertDatabaseHas('products', ['id' => $product->id, 'stock' => 5]);
 
         $this->delete("/admin/products/{$product->id}")->assertRedirect();
-        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+        $this->assertSoftDeleted('products', ['id' => $product->id]);
     }
 
     public function test_admin_pages_load(): void

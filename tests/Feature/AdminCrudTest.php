@@ -78,6 +78,6 @@ class AdminCrudTest extends TestCase
 
         $product = Product::where('title', 'TESTPRODUK')->firstOrFail();
         $this->delete("/admin/products/{$product->id}")->assertStatus(302);
-        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+        $this->assertSoftDeleted('products', ['id' => $product->id]);
     }
 }
