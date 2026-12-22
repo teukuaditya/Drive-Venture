@@ -327,6 +327,32 @@
 
     function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
     function esc(s) { return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+    function compressImage(file, maxDim, quality){
+        maxDim = maxDim || 1600; quality = quality || 0.82;
+        return new Promise(function(resolve){
+            if(!file || !file.type || !/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type)) { resolve(file); return; }
+            var img = new Image();
+            var url = URL.createObjectURL(file);
+            img.onload = function(){
+                try{
+                    var w = img.width, h = img.height, scale = Math.min(1, maxDim / Math.max(w,h));
+                    var cw = Math.round(w * scale), ch = Math.round(h * scale);
+                    var canvas = document.createElement('canvas');
+                    canvas.width = cw; canvas.height = ch;
+                    canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+                    canvas.toBlob(function(blob){
+                        URL.revokeObjectURL(url);
+                        if(!blob) { resolve(file); return; }
+                        if(blob.size >= file.size && scale === 1) { resolve(file); return; }
+                        var name = (file.name || 'image').replace(/\.[^.]+$/, '') + '.jpg';
+                        resolve(new File([blob], name, {type:'image/jpeg', lastModified: Date.now()}));
+                    }, 'image/jpeg', quality);
+                }catch(e){ URL.revokeObjectURL(url); resolve(file); }
+            };
+            img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+            img.src = url;
+        });
+    }
     function renderMessage(m) {
         var empty = document.getElementById('chatEmpty');
         if (empty) empty.remove();
@@ -377,8 +403,10 @@
         if (webcamModal) webcamModal.style.display = 'none';
     }
     async function openWebcam() {
-        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
-            if (cameraInput) cameraInput.click();
+        if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.isSecureContext) {
+            if (cameraInput) { cameraInput.click(); return; }
+            if (imageInput) { imageInput.click(); return; }
+            window.tuToast('Kamera tidak didukung', 'Browser tidak mendukung akses kamera.', 'error');
             return;
         }
         try {
@@ -386,10 +414,16 @@
             if (webcamVideo) webcamVideo.srcObject = webcamStream;
             if (webcamModal) webcamModal.style.display = 'flex';
         } catch (err) {
-            if (cameraInput) cameraInput.click();
+            if (cameraInput) { cameraInput.click(); return; }
+            window.tuToast('Kamera tidak bisa diakses', 'Pastikan izin kamera diberikan dan halaman dibuka via HTTPS.', 'error');
         }
     }
-    if (cameraBtn) cameraBtn.addEventListener('click', openWebcam);
+    function openCamera(){
+        var isMobile = window.matchMedia('(max-width: 767.98px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if(isMobile && cameraInput){ cameraInput.click(); return; }
+        openWebcam();
+    }
+    if (cameraBtn) cameraBtn.addEventListener('click', openCamera);
     if (webcamClose) webcamClose.addEventListener('click', stopWebcam);
     if (webcamCancel) webcamCancel.addEventListener('click', stopWebcam);
     if (webcamModal) webcamModal.addEventListener('click', function(e){ if (e.target === webcamModal) stopWebcam(); });
@@ -411,8 +445,8 @@
     });
     if (cameraInput) cameraInput.addEventListener('change', function () {
         var file = cameraInput.files && cameraInput.files[0];
-        if (file) imageInput.value = '';
-        setSelectedImage(file);
+        if (file) { imageInput.value = ''; setSelectedImage(file); }
+        cameraInput.value = '';
     });
     removeImage.addEventListener('click', function () {
         imageInput.value = '';
@@ -446,24 +480,31 @@
         }
     });
 
-    form.addEventListener('submit', function (e) {
+    form.addEventListener('submit', async function (e) {
         e.preventDefault();
         var body = bodyInput.value.trim();
         var hasImage = !!selectedImageFile;
         if (!body && !hasImage) return;
         sendBtn.disabled = true;
         sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-        var fd = new FormData(form);
-        fd.delete('image');
-        if (selectedImageFile) fd.append('image', selectedImageFile);
-        fetch(storeUrl, {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
-            body: fd
-        }).then(function (r) { return r.json().then(function(d){ return {ok:r.ok, data:d}; }); })
-        .then(function (res) {
-            if (!res.ok) throw new Error(res.data.message || 'Gagal mengirim pesan');
-            renderMessage(res.data.message);
+        try {
+            var fileToSend = selectedImageFile;
+            if (fileToSend) fileToSend = await compressImage(fileToSend, 1600, 0.82);
+            var fd = new FormData(form);
+            fd.delete('image');
+            if (fileToSend) fd.append('image', fileToSend);
+            var r = await fetch(storeUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
+                body: fd
+            });
+            var data = null;
+            try { data = await r.json(); } catch(parseErr) { data = null; }
+            if (!r.ok) {
+                var msg = (data && (data.message || (data.errors && ((data.errors.image && data.errors.image[0]) || (data.errors.body && data.errors.body[0]))))) || ('Gagal mengirim pesan (HTTP '+r.status+')');
+                throw new Error(msg);
+            }
+            renderMessage(data.message);
             bodyInput.value = '';
             imageInput.value = '';
             if (cameraInput) cameraInput.value = '';
@@ -475,9 +516,14 @@
             askPrefillText = '';
             bodyInput.style.height = 'auto';
             scrollBottom();
-        }).catch(function (err) {
-            window.tuToast('Gagal mengirim pesan', err.message || 'Coba lagi.', 'error');
-        }).finally(function () { sendBtn.disabled = false; sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>'; bodyInput.focus(); });
+        } catch (err) {
+            var msg = err.message || 'Coba lagi.';
+            if (window.tuToast) window.tuToast('Gagal mengirim pesan', msg, 'error'); else alert(msg);
+        } finally {
+            sendBtn.disabled = false;
+            sendBtn.innerHTML = '<i class="fas fa-paper-plane"></i>';
+            bodyInput.focus();
+        }
     });
 
     function updateReadTicks(adminLastReadAt) {

@@ -42,6 +42,7 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     </label>
                     <input type="file" id="drvnCwImage" accept="image/*" hidden>
+                    <input type="file" id="drvnCwCameraCapture" accept="image/*" capture="environment" hidden>
                     <button type="button" class="drvn-cw__attach" id="drvnCwCameraBtn" title="Ambil foto">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                     </button>
@@ -168,11 +169,11 @@
   .drvn-cw{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));}
   .drvn-cw__fab{width:54px;height:54px;padding:0;border-radius:50%;justify-content:center;}
   .drvn-cw__fab-text{display:none;}
-  .drvn-cw__panel{position:fixed;inset:0;right:auto;bottom:auto;width:100%;height:100dvh;max-height:none;border-radius:0;border:none;transform:translateY(16px);transform-origin:bottom center;}
+  .drvn-cw__panel{position:fixed;top:var(--cw-vt,0px);left:0;right:0;bottom:var(--cw-vb,0px);width:100%;height:auto;max-height:none;border-radius:0;border:none;transform:translateY(16px);transform-origin:bottom center;overscroll-behavior:contain;background:#0b141a;}
   .drvn-cw.is-open .drvn-cw__panel{transform:translateY(0);}
   .drvn-cw.is-open .drvn-cw__fab{display:none;}
   .drvn-cw__header{padding-top:calc(14px + env(safe-area-inset-top,0px));}
-  .drvn-cw__compose{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  .drvn-cw__compose{padding-bottom:max(12px, env(safe-area-inset-bottom,0px));}
 }
 </style>
 
@@ -190,6 +191,7 @@
   var input = document.getElementById('drvnCwInput');
   var sendBtn = document.getElementById('drvnCwSend');
   var imageInput = document.getElementById('drvnCwImage');
+  var cameraCapture = document.getElementById('drvnCwCameraCapture');
   var cameraBtn = document.getElementById('drvnCwCameraBtn');
   var webcamModal = document.getElementById('drvnCwWebcam');
   var webcamVideo = document.getElementById('drvnCwWebcamVideo');
@@ -215,8 +217,63 @@
   var loaded = false;
   var draftKey = 'drvn_cw_draft';
   var openKey = 'drvn_cw_open';
+  var historyPushed = false;
+
+  function syncViewport(){
+    if(!panel) return;
+    var mobile = window.matchMedia('(max-width: 767.98px)').matches;
+    if(!mobile || !widget.classList.contains('is-open')){
+      panel.style.removeProperty('--cw-vt');
+      panel.style.removeProperty('--cw-vb');
+      return;
+    }
+    var vv = window.visualViewport;
+    var h = vv ? vv.height : window.innerHeight;
+    var t = vv ? vv.offsetTop : 0;
+    var b = Math.max(0, window.innerHeight - (t + h));
+    panel.style.setProperty('--cw-vt', t + 'px');
+    panel.style.setProperty('--cw-vb', b + 'px');
+    // Prevent layout-viewport scroll from creating a white gap under the panel on mobile.
+    if((window.scrollY || window.pageYOffset)) window.scrollTo(0, 0);
+    // Keep latest messages visible when keyboard opens/resizes.
+    if(messagesEl){
+      var nearBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 140;
+      if(nearBottom) scrollBottom();
+    }
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', syncViewport);
+    window.visualViewport.addEventListener('scroll', syncViewport);
+  }
+  window.addEventListener('orientationchange', function(){ setTimeout(syncViewport, 120); });
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];}); }
+  function compressImage(file, maxDim, quality){
+    maxDim = maxDim || 1600; quality = quality || 0.82;
+    return new Promise(function(resolve){
+      if(!file || !file.type || !/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type)) { resolve(file); return; }
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function(){
+        try{
+          var w = img.width, h = img.height, scale = Math.min(1, maxDim / Math.max(w,h));
+          var cw = Math.round(w * scale), ch = Math.round(h * scale);
+          var canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          canvas.toBlob(function(blob){
+            URL.revokeObjectURL(url);
+            if(!blob) { resolve(file); return; }
+            if(blob.size >= file.size && scale === 1) { resolve(file); return; }
+            var name = (file.name || 'image').replace(/\.[^.]+$/, '') + '.jpg';
+            resolve(new File([blob], name, {type:'image/jpeg', lastModified: Date.now()}));
+          }, 'image/jpeg', quality);
+        }catch(e){ URL.revokeObjectURL(url); resolve(file); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
   function scrollBottom(){ if(messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight; }
   function setBadge(n){
     n = parseInt(n||0,10);
@@ -310,14 +367,30 @@
       .then(function(d){ setBadge(d.unread || 0); })
       .catch(function(){});
   }
-  function openPanel(){
+  var prevBodyOverflow = '';
+  function lockBodyScroll(){
+    if(!window.matchMedia('(max-width: 767.98px)').matches) return;
+    prevBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  }
+  function unlockBodyScroll(){
+    document.body.style.overflow = prevBodyOverflow;
+  }
+
+  function openPanel(skipHistory){
+    if(widget.classList.contains('is-open')) return;
     widget.classList.add('is-open');
     panel.setAttribute('aria-hidden','false');
     fab.setAttribute('aria-expanded','true');
     try{ sessionStorage.setItem(openKey,'1'); }catch(e){}
+    if(!skipHistory){
+      try{ history.pushState({drvnCwOpen:true}, ''); historyPushed = true; }catch(e){}
+    }
+    lockBodyScroll();
+    syncViewport();
     if(isAuth){
       loadMessages();
-      setTimeout(function(){ if(input) input.focus(); }, 220);
+      setTimeout(function(){ if(input) input.focus(); syncViewport(); }, 220);
       clearInterval(pollTimer); pollTimer = setInterval(pollMessages, 4000);
       setBadge(0);
     }
@@ -328,21 +401,47 @@
     if(webcamModal) webcamModal.style.display='none';
   }
   async function openWebcam(){
-    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { alert('Kamera tidak didukung di browser ini.'); return; }
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.isSecureContext){
+      if(cameraCapture) { cameraCapture.click(); return; }
+      if(imageInput) { imageInput.click(); return; }
+      alert('Kamera tidak didukung di browser ini.');
+      return;
+    }
     try{
       webcamStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
       if(webcamVideo) webcamVideo.srcObject = webcamStream;
       if(webcamModal) webcamModal.style.display='flex';
-    }catch(e){ alert('Tidak dapat mengakses kamera.'); }
+    }catch(e){
+      // Fallback for mobile/permission issues: use native file capture.
+      if(cameraCapture) { cameraCapture.click(); return; }
+      alert('Tidak dapat mengakses kamera. Pastikan izin kamera diberikan dan halaman dibuka via HTTPS.');
+    }
+  }
+  function openCamera(){
+    var isMobile = window.matchMedia('(max-width: 767.98px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if(isMobile && cameraCapture){
+      cameraCapture.click();
+      return;
+    }
+    openWebcam();
   }
 
-  function closePanel(){
+  function closePanel(fromPopstate){
+    if(!widget.classList.contains('is-open')) return;
     widget.classList.remove('is-open');
     panel.setAttribute('aria-hidden','true');
     fab.setAttribute('aria-expanded','false');
     try{ sessionStorage.setItem(openKey,'0'); }catch(e){}
     clearInterval(pollTimer);
     stopWebcam();
+    unlockBodyScroll();
+    syncViewport();
+    if(!fromPopstate && historyPushed){
+      historyPushed = false;
+      try{ history.back(); }catch(e){}
+    } else {
+      historyPushed = false;
+    }
   }
   fab.addEventListener('click', function(){
     if(widget.classList.contains('is-open')) closePanel(); else openPanel();
@@ -350,6 +449,11 @@
   if(closeBtn) closeBtn.addEventListener('click', closePanel);
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape' && widget.classList.contains('is-open')) closePanel();
+  });
+  window.addEventListener('popstate', function(){
+    if(widget.classList.contains('is-open')){
+      closePanel(true);
+    }
   });
 
   if(input){
@@ -359,6 +463,8 @@
       updateSendState();
       try{ sessionStorage.setItem(draftKey, this.value); }catch(e){}
     });
+    input.addEventListener('focus', function(){ setTimeout(syncViewport, 60); setTimeout(syncViewport, 300); });
+    input.addEventListener('blur', function(){ setTimeout(syncViewport, 60); });
     input.addEventListener('keydown', function(e){
       if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){
         e.preventDefault();
@@ -370,8 +476,13 @@
   if(imageInput) imageInput.addEventListener('change', function(){
     var f = imageInput.files && imageInput.files[0]; setPreview(f || null);
   });
+  if(cameraCapture) cameraCapture.addEventListener('change', function(){
+    var f = cameraCapture.files && cameraCapture.files[0];
+    if(f){ if(imageInput) imageInput.value=''; setPreview(f); }
+    cameraCapture.value='';
+  });
   if(previewRemove) previewRemove.addEventListener('click', function(){ setPreview(null); });
-  if(cameraBtn) cameraBtn.addEventListener('click', openWebcam);
+  if(cameraBtn) cameraBtn.addEventListener('click', openCamera);
   if(webcamClose) webcamClose.addEventListener('click', stopWebcam);
   if(webcamCancel) webcamCancel.addEventListener('click', stopWebcam);
   if(webcamModal) webcamModal.addEventListener('click', function(e){ if(e.target===webcamModal) stopWebcam(); });
@@ -390,28 +501,36 @@
   });
 
   if(form){
-    form.addEventListener('submit', function(e){
+    form.addEventListener('submit', async function(e){
       e.preventDefault();
       if(!isAuth || !storeUrl) return;
       var body = input.value.trim();
       if(!body && !selectedFile) return;
       sendBtn.disabled = true;
-      var fd = new FormData();
-      fd.append('body', body);
-      if(selectedFile) fd.append('image', selectedFile);
-      fetch(storeUrl, {method:'POST', headers:{'X-CSRF-TOKEN':csrf,'Accept':'application/json'}, body:fd})
-        .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,data:d}; }); })
-        .then(function(res){
-          if(!res.ok) throw new Error(res.data.message || 'Gagal mengirim pesan');
-          renderMessage(res.data.message);
-          input.value = '';
-          input.style.height='auto';
-          setPreview(null);
-          try{ sessionStorage.removeItem(draftKey); }catch(e){}
-          scrollBottom();
-        })
-        .catch(function(err){ alert(err.message || 'Gagal mengirim pesan'); })
-        .finally(function(){ sendBtn.disabled=false; updateSendState(); input.focus(); });
+      try{
+        var fileToSend = selectedFile;
+        if(fileToSend) fileToSend = await compressImage(fileToSend, 1600, 0.82);
+        var fd = new FormData();
+        fd.append('body', body);
+        if(fileToSend) fd.append('image', fileToSend);
+        var r = await fetch(storeUrl, {method:'POST', headers:{'X-CSRF-TOKEN':csrf,'Accept':'application/json'}, body:fd});
+        var data = null;
+        try { data = await r.json(); } catch(parseErr) { data = null; }
+        if(!r.ok){
+          var msg = (data && (data.message || (data.errors && (data.errors.image && data.errors.image[0]) || (data.errors.body && data.errors.body[0])))) || ('Gagal mengirim pesan (HTTP '+r.status+')');
+          throw new Error(msg);
+        }
+        renderMessage(data.message);
+        input.value = '';
+        input.style.height='auto';
+        setPreview(null);
+        try{ sessionStorage.removeItem(draftKey); }catch(e){}
+        scrollBottom();
+      }catch(err){
+        alert(err.message || 'Gagal mengirim pesan');
+      }finally{
+        sendBtn.disabled=false; updateSendState(); if(input) input.focus();
+      }
     });
   }
 

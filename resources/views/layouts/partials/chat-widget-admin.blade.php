@@ -37,6 +37,7 @@
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                     </label>
                     <input type="file" id="drvnAcwImage" accept="image/*" hidden>
+                    <input type="file" id="drvnAcwCameraCaptureInput" accept="image/*" capture="environment" hidden>
                     <button type="button" class="drvn-acw__attach" id="drvnAcwCameraBtn" title="Ambil foto">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                     </button>
@@ -164,11 +165,11 @@
   .drvn-acw{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));}
   .drvn-acw__fab{width:54px;height:54px;padding:0;border-radius:50%;justify-content:center;}
   .drvn-acw__fab-text{display:none;}
-  .drvn-acw__panel{position:fixed;inset:0;right:auto;bottom:auto;width:100%;height:100dvh;max-height:none;border-radius:0;border:none;transform:translateY(16px);transform-origin:bottom center;}
+  .drvn-acw__panel{position:fixed;top:var(--acw-vt,0px);left:0;right:0;bottom:var(--acw-vb,0px);width:100%;height:auto;max-height:none;border-radius:0;border:none;transform:translateY(16px);transform-origin:bottom center;overscroll-behavior:contain;background:#0b141a;}
   .drvn-acw.is-open .drvn-acw__panel{transform:translateY(0);}
   .drvn-acw.is-open .drvn-acw__fab{display:none;}
   .drvn-acw__head{padding-top:calc(14px + env(safe-area-inset-top,0px));}
-  .drvn-acw__compose,.drvn-acw__footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+  .drvn-acw__compose,.drvn-acw__footer{padding-bottom:max(12px, env(safe-area-inset-bottom,0px));}
 }
 </style>
 
@@ -184,13 +185,39 @@
   var cameraBtn=document.getElementById('drvnAcwCameraBtn'), webcamModal=document.getElementById('drvnAcwWebcam'), webcamVideo=document.getElementById('drvnAcwWebcamVideo'), webcamCanvas=document.getElementById('drvnAcwWebcamCanvas'), webcamCapture=document.getElementById('drvnAcwWebcamCapture'), webcamClose=document.getElementById('drvnAcwWebcamClose'), webcamCancel=document.getElementById('drvnAcwWebcamCancel'), webcamStream=null;
   var listUrl=@json(route('admin.chats.list')), fetchTpl=@json(route('admin.chats.fetch', ['conversation'=>'__ID__'])), storeTpl=@json(route('admin.chats.store', ['conversation'=>'__ID__']));
   var csrf=document.querySelector('meta[name="csrf-token"]')?document.querySelector('meta[name="csrf-token"]').getAttribute('content'):'';
-  var currentId=null,lastId=0,lastDateKey=null,selectedFile=null,pollTimer=null,listTimer=null,loadedList=false;
+  var currentId=null,lastId=0,lastDateKey=null,selectedFile=null,pollTimer=null,listTimer=null,loadedList=false,historyPushed=false,convHistoryPushed=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+  function compressImage(file, maxDim, quality){
+    maxDim = maxDim || 1600; quality = quality || 0.82;
+    return new Promise(function(resolve){
+      if(!file || !file.type || !/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type)) { resolve(file); return; }
+      var img = new Image(); var url = URL.createObjectURL(file);
+      img.onload = function(){
+        try{
+          var w=img.width,h=img.height,scale=Math.min(1,maxDim/Math.max(w,h));
+          var cw=Math.round(w*scale), ch=Math.round(h*scale);
+          var canvas=document.createElement('canvas'); canvas.width=cw; canvas.height=ch;
+          canvas.getContext('2d').drawImage(img,0,0,cw,ch);
+          canvas.toBlob(function(blob){
+            URL.revokeObjectURL(url);
+            if(!blob){ resolve(file); return; }
+            if(blob.size>=file.size && scale===1){ resolve(file); return; }
+            var name=(file.name||'image').replace(/\.[^.]+$/, '')+'.jpg';
+            resolve(new File([blob], name, {type:'image/jpeg', lastModified:Date.now()}));
+          }, 'image/jpeg', quality);
+        }catch(e){ URL.revokeObjectURL(url); resolve(file); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
   function setBadge(n){n=parseInt(n||0,10); if(n>0){badge.style.display='';badge.textContent=n>99?'99+':String(n);fab.classList.add('has-unread');}else{badge.style.display='none';badge.textContent='0';fab.classList.remove('has-unread');}}
   function updateSend(){sendBtn.disabled=!(input.value.trim()||selectedFile);}
   function setPreview(f){selectedFile=f||null; if(f){prevImg.src=URL.createObjectURL(f);prevWrap.style.display='inline-block';}else{prevImg.src='';prevWrap.style.display='none';imgInput.value='';} updateSend();}
+  var cameraCaptureInput=document.getElementById('drvnAcwCameraCaptureInput');
   function stopWebcam(){ if(webcamStream){webcamStream.getTracks().forEach(function(t){t.stop();});webcamStream=null;} if(webcamVideo) webcamVideo.srcObject=null; if(webcamModal) webcamModal.style.display='none'; }
-  async function openWebcam(){ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ alert('Kamera tidak didukung di browser ini.'); return; } try{ webcamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}); if(webcamVideo) webcamVideo.srcObject=webcamStream; if(webcamModal) webcamModal.style.display='flex'; }catch(e){ alert('Tidak dapat mengakses kamera.'); } }
+  async function openWebcam(){ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia) || !window.isSecureContext){ if(cameraCaptureInput){cameraCaptureInput.click();return;} if(imgInput){imgInput.click();return;} alert('Kamera tidak didukung di browser ini.'); return; } try{ webcamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false}); if(webcamVideo) webcamVideo.srcObject=webcamStream; if(webcamModal) webcamModal.style.display='flex'; }catch(e){ if(cameraCaptureInput){cameraCaptureInput.click();return;} alert('Tidak dapat mengakses kamera. Pastikan izin kamera diberikan dan halaman dibuka via HTTPS.'); } }
+  function openCamera(){ var isMobile=window.matchMedia('(max-width:767.98px)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); if(isMobile && cameraCaptureInput){ cameraCaptureInput.click(); return; } openWebcam(); }
   function scrollBottom(){msgsEl.scrollTop=msgsEl.scrollHeight;}
   function updateReadTicks(userLastReadAt){
     if(!userLastReadAt || !msgsEl) return;
@@ -216,6 +243,20 @@
     wrap.innerHTML='<div class="drvn-acw__bubble'+(imageOnly?' is-image-only':(hasImage?' has-image':''))+'">'+product+img+body+'<div class="drvn-acw__meta">'+esc(m.sender_name)+' · '+esc(m.created_at||'')+' '+ticks+'</div></div>';
     msgsEl.appendChild(wrap); lastId=Math.max(lastId, parseInt(m.id,10)||0);
   }
+  function syncViewport(){
+    var mobile=window.matchMedia('(max-width:767.98px)').matches;
+    if(!mobile || !w.classList.contains('is-open')){ panel.style.removeProperty('--acw-vt'); panel.style.removeProperty('--acw-vb'); return; }
+    var vv=window.visualViewport, h=vv?vv.height:window.innerHeight, t=vv?vv.offsetTop:0;
+    var b=Math.max(0, window.innerHeight-(t+h));
+    panel.style.setProperty('--acw-vt', t+'px'); panel.style.setProperty('--acw-vb', b+'px');
+    if(window.scrollY||window.pageYOffset) window.scrollTo(0,0);
+    if(msgsEl && chatEl.style.display!=='none'){ var nearBottom=msgsEl.scrollHeight-msgsEl.scrollTop-msgsEl.clientHeight < 140; if(nearBottom) scrollBottom(); }
+  }
+  function lockBodyScroll(){ if(window.matchMedia('(max-width:767.98px)').matches){ document.body.dataset.acwOverflow=document.body.style.overflow; document.body.style.overflow='hidden'; } }
+  function unlockBodyScroll(){ if(document.body.dataset.acwOverflow!==undefined){ document.body.style.overflow=document.body.dataset.acwOverflow||''; delete document.body.dataset.acwOverflow; } }
+  if(window.visualViewport){ window.visualViewport.addEventListener('resize', syncViewport); window.visualViewport.addEventListener('scroll', syncViewport); }
+  window.addEventListener('orientationchange', function(){ setTimeout(syncViewport,120); });
+
   function showList(){chatEl.style.display='none';listEl.style.display='';backBtn.style.display='none';titleEl.textContent='Chat Customer';subEl.textContent='Admin inbox';currentId=null;clearInterval(pollTimer);}
   function openConv(id,name,email){
     currentId=id; lastId=0; lastDateKey=null; msgsEl.innerHTML='<div class="drvn-acw__empty">Memuat...</div>';
@@ -261,27 +302,46 @@
   }
   listEl.addEventListener('click', function(e){ var item=e.target.closest('.drvn-acw__item'); if(!item) return; openConv(parseInt(item.dataset.id,10), item.dataset.name, item.dataset.email||''); });
   backBtn.addEventListener('click', showList);
-  fab.addEventListener('click', function(){ if(w.classList.contains('is-open')){ w.classList.remove('is-open'); panel.setAttribute('aria-hidden','true'); fab.setAttribute('aria-expanded','false'); clearInterval(pollTimer); stopWebcam(); } else { w.classList.add('is-open'); panel.setAttribute('aria-hidden','false'); fab.setAttribute('aria-expanded','true'); if(!loadedList) loadList(); if(currentId) { clearInterval(pollTimer); pollTimer=setInterval(pollMsgs,4000); } } });
-  closeBtn.addEventListener('click', function(){ w.classList.remove('is-open'); panel.setAttribute('aria-hidden','true'); fab.setAttribute('aria-expanded','false'); clearInterval(pollTimer); stopWebcam(); });
+  function closeAcw(fromPopstate){ if(!w.classList.contains('is-open')) return; w.classList.remove('is-open'); panel.setAttribute('aria-hidden','true'); fab.setAttribute('aria-expanded','false'); clearInterval(pollTimer); stopWebcam(); unlockBodyScroll(); syncViewport(); if(!fromPopstate && historyPushed){ historyPushed=false; try{ history.back(); }catch(e){} } else { historyPushed=false; } }
+  function openAcw(){ if(w.classList.contains('is-open')) return; w.classList.add('is-open'); panel.setAttribute('aria-hidden','false'); fab.setAttribute('aria-expanded','true'); try{ history.pushState({drvnAcwOpen:true}, ''); historyPushed=true; }catch(e){} lockBodyScroll(); syncViewport(); if(!loadedList) loadList(); if(currentId) { clearInterval(pollTimer); pollTimer=setInterval(pollMsgs,4000); } setTimeout(syncViewport,220); }
+  fab.addEventListener('click', function(){ if(w.classList.contains('is-open')) closeAcw(); else openAcw(); });
+  closeBtn.addEventListener('click', closeAcw);
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && w.classList.contains('is-open')) closeBtn.click(); });
+  window.addEventListener('popstate', function(){
+    if(!w.classList.contains('is-open')) return;
+    if(currentId){ showList(); try{ history.pushState({drvnAcwOpen:true}, ''); historyPushed=true; }catch(e){} return; }
+    closeAcw(true);
+  });
   input.addEventListener('input', function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,96)+'px'; updateSend(); });
+  input.addEventListener('focus', function(){ setTimeout(syncViewport,60); setTimeout(syncViewport,300); });
+  input.addEventListener('blur', function(){ setTimeout(syncViewport,60); });
   input.addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); if(!sendBtn.disabled) form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})); } });
   imgInput.addEventListener('change', function(){ var f=imgInput.files&&imgInput.files[0]; setPreview(f||null); });
+  if(cameraCaptureInput) cameraCaptureInput.addEventListener('change', function(){ var f=cameraCaptureInput.files&&cameraCaptureInput.files[0]; if(f){ imgInput.value=''; setPreview(f); } cameraCaptureInput.value=''; });
   prevRm.addEventListener('click', function(){ setPreview(null); });
-  if(cameraBtn) cameraBtn.addEventListener('click', openWebcam);
+  if(cameraBtn) cameraBtn.addEventListener('click', openCamera);
   if(webcamClose) webcamClose.addEventListener('click', stopWebcam);
   if(webcamCancel) webcamCancel.addEventListener('click', stopWebcam);
   if(webcamModal) webcamModal.addEventListener('click', function(e){ if(e.target===webcamModal) stopWebcam(); });
   if(webcamCapture) webcamCapture.addEventListener('click', function(){ if(!webcamVideo||!webcamCanvas) return; var wv=webcamVideo.videoWidth||1280,hv=webcamVideo.videoHeight||720; webcamCanvas.width=wv; webcamCanvas.height=hv; webcamCanvas.getContext('2d').drawImage(webcamVideo,0,0,wv,hv); webcamCanvas.toBlob(function(blob){ if(!blob) return; var file=new File([blob],'camera-'+Date.now()+'.jpg',{type:'image/jpeg'}); imgInput.value=''; setPreview(file); stopWebcam(); },'image/jpeg',0.92); });
-  form.addEventListener('submit', function(e){
+  form.addEventListener('submit', async function(e){
     e.preventDefault(); if(!currentId) return;
     var body=input.value.trim(); if(!body && !selectedFile) return;
-    sendBtn.disabled=true; var fd=new FormData(); fd.append('body',body); if(selectedFile) fd.append('image',selectedFile);
-    fetch(storeTpl.replace('__ID__',currentId), {method:'POST', headers:{'X-CSRF-TOKEN':csrf,'Accept':'application/json'}, body:fd})
-      .then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d};});})
-      .then(function(res){ if(!res.ok) throw new Error(res.data.message||'Gagal'); var empty=msgsEl.querySelector('.drvn-acw__empty'); if(empty) empty.remove(); renderMsg(res.data.message); input.value=''; input.style.height='auto'; setPreview(null); scrollBottom(); loadList(); })
-      .catch(function(err){ alert(err.message||'Gagal mengirim pesan'); })
-      .finally(function(){ sendBtn.disabled=false; updateSend(); input.focus(); });
+    sendBtn.disabled=true;
+    try{
+      var fileToSend = selectedFile;
+      if(fileToSend) fileToSend = await compressImage(fileToSend, 1600, 0.82);
+      var fd=new FormData(); fd.append('body',body); if(fileToSend) fd.append('image',fileToSend);
+      var r = await fetch(storeTpl.replace('__ID__',currentId), {method:'POST', headers:{'X-CSRF-TOKEN':csrf,'Accept':'application/json'}, body:fd});
+      var data=null; try{ data = await r.json(); }catch(parseErr){ data=null; }
+      if(!r.ok){
+        var msg=(data && (data.message || (data.errors && ((data.errors.image&&data.errors.image[0]) || (data.errors.body&&data.errors.body[0]))))) || ('Gagal mengirim pesan (HTTP '+r.status+')');
+        throw new Error(msg);
+      }
+      var empty=msgsEl.querySelector('.drvn-acw__empty'); if(empty) empty.remove();
+      renderMsg(data.message); input.value=''; input.style.height='auto'; setPreview(null); scrollBottom(); loadList();
+    }catch(err){ alert(err.message||'Gagal mengirim pesan'); }
+    finally{ sendBtn.disabled=false; updateSend(); input.focus(); }
   });
   loadList(); listTimer=setInterval(function(){ if(!w.classList.contains('is-open') || !currentId) loadList(); }, 8000);
 })();
