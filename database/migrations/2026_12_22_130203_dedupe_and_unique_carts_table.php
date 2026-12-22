@@ -51,6 +51,8 @@ return new class extends Migration
         $exists = false;
         if ($driver === 'mysql') {
             $exists = collect(DB::select("SHOW INDEX FROM carts WHERE Key_name = ?", [$indexName]))->isNotEmpty();
+        } elseif ($driver === 'pgsql') {
+            $exists = collect(DB::select('SELECT indexname FROM pg_indexes WHERE tablename = ? AND indexname = ?', ['carts', $indexName]))->isNotEmpty();
         }
         if (! $exists) {
             Schema::table('carts', function (Blueprint $table) use ($indexName) {
@@ -70,15 +72,25 @@ return new class extends Migration
             return;
         }
 
+        $indexName = 'carts_user_product_size_unique';
+        $exists = false;
         if ($driver === 'mysql') {
-            $indexName = 'carts_user_product_size_unique';
             $exists = collect(DB::select("SHOW INDEX FROM carts WHERE Key_name = ?", [$indexName]))->isNotEmpty();
-            if ($exists) {
-                Schema::table('carts', function (Blueprint $table) use ($indexName) {
-                    $table->dropUnique($indexName);
-                });
-            }
+        } elseif ($driver === 'pgsql') {
+            $exists = collect(DB::select('SELECT indexname FROM pg_indexes WHERE tablename = ? AND indexname = ?', ['carts', $indexName]))->isNotEmpty();
+        }
+
+        if ($exists) {
+            Schema::table('carts', function (Blueprint $table) use ($indexName) {
+                $table->dropUnique($indexName);
+            });
+        }
+
+        if ($driver === 'mysql') {
             DB::statement("ALTER TABLE carts MODIFY size VARCHAR(50) NULL DEFAULT NULL");
+        } elseif ($driver === 'pgsql') {
+            DB::statement('ALTER TABLE carts ALTER COLUMN size DROP NOT NULL');
+            DB::statement("ALTER TABLE carts ALTER COLUMN size DROP DEFAULT");
         }
     }
 };

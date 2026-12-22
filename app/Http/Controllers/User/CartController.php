@@ -38,36 +38,45 @@ class CartController extends Controller
         }
 
         // Cari cart item user + produk; SEMUA query di-scope user_id (temuan audit K3)
-        $result = \Illuminate\Support\Facades\DB::transaction(function () use ($user, $product, $size, $quantity, $availableStock) {
-            $query = Cart::where('user_id', $user->id)->where('product_id', $product->id);
-            if ($size !== '') {
-                $query->where('size', $size);
-            } else {
-                $query->where(function ($q) {
-                    $q->whereNull('size')->orWhere('size', '');
-                });
-            }
-
-            $cart = $query->lockForUpdate()->first();
-
-            if ($cart) {
-                // Gaung plus kuantitas baru tidak boleh melebihi stok (temuan audit S7)
-                if ($cart->quantity + $quantity > $availableStock) {
-                    return ['error' => 'Stok tidak mencukupi.'];
+        $addToCart = function () use ($user, $product, $size, $quantity, $availableStock) {
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($user, $product, $size, $quantity, $availableStock) {
+                $query = Cart::where('user_id', $user->id)->where('product_id', $product->id);
+                if ($size !== '') {
+                    $query->where('size', $size);
+                } else {
+                    $query->where(function ($q) {
+                        $q->whereNull('size')->orWhere('size', '');
+                    });
                 }
-                $cart->quantity += $quantity;
-                $cart->save();
-            } else {
-                Cart::create([
-                    'user_id' => $user->id,
-                    'product_id' => $product->id,
-                    'size' => $size,
-                    'quantity' => $quantity,
-                ]);
-            }
 
-            return ['ok' => true];
-        });
+                $cart = $query->lockForUpdate()->first();
+
+                if ($cart) {
+                    // Gaung plus kuantitas baru tidak boleh melebihi stok (temuan audit S7)
+                    if ($cart->quantity + $quantity > $availableStock) {
+                        return ['error' => 'Stok tidak mencukupi.'];
+                    }
+                    $cart->quantity += $quantity;
+                    $cart->save();
+                } else {
+                    Cart::create([
+                        'user_id' => $user->id,
+                        'product_id' => $product->id,
+                        'size' => $size,
+                        'quantity' => $quantity,
+                    ]);
+                }
+
+                return ['ok' => true];
+            });
+        };
+
+        try {
+            $result = $addToCart();
+        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
+            // Concurrent insert won the race; retry once as an update.
+            $result = $addToCart();
+        }
 
         if (! empty($result['error'])) {
             return redirect()->back()->with('error', $result['error']);
