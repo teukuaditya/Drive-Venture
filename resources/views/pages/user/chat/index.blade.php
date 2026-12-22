@@ -467,7 +467,7 @@
     function dismissAskProduct(e) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
         var card = document.getElementById('chatAskProduct');
-        if (card) { card.hidden = true; card.style.display = 'none'; }
+        if (card) { card.style.visibility = 'hidden'; card.style.pointerEvents = 'none'; }
         var pid = document.getElementById('chatProductId');
         if (pid) pid.value = '';
     }
