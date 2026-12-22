@@ -474,9 +474,7 @@
     if (askProductClose) askProductClose.addEventListener('click', dismissAskProduct);
     if (askProduct && bodyInput && bodyInput.value.trim() !== '') {
         bodyInput.style.height = 'auto';
-        bodyInput.style.height = Math.min(bodyInput.scrollHeight, 140) + 'px';
-        bodyInput.focus();
-        bodyInput.setSelectionRange(bodyInput.value.length, bodyInput.value.length);
+        bodyInput.style.height = Math.min(bodyInput.scrollHeight, 88) + 'px';
     }
     bodyInput.addEventListener('input', function () {
         this.style.height = 'auto';
