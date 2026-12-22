@@ -251,16 +251,14 @@ class CheckoutController extends Controller
                 'snap_token' => $request->snap_token,
             ]));
 
-            // Simpan detail transaksi + update stok produk
-            \App\Services\CheckoutService::createDetailsAndReserveStock($transaction, $lines);
-
-            // Hapus produk dari cart user
-            Cart::where('user_id', Auth::id())
-                ->whereIn('product_id', $productIds)
-                ->delete();
-
-            $transaction->logStatus('payment', null, 'pending', 'system', 'Transaksi dibuat saat checkout.');
-            $transaction->logStatus('shipping', null, $transaction->shipping_status, 'system', 'Status pengiriman awal (menunggu pembayaran).');
+            // Simpan detail transaksi + update stok produk + bersihkan cart + log status
+            \App\Services\CheckoutService::finalizePendingTransaction(
+                $transaction,
+                $lines,
+                (int) Auth::id(),
+                $productIds,
+                'Transaksi dibuat saat checkout.'
+            );
 
             DB::commit();
             session()->forget('checkout_shipping_quote');

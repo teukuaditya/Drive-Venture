@@ -270,13 +270,27 @@ class CheckoutService
             'snap_token' => null,
         ]));
 
-        self::createDetailsAndReserveStock($transaction, $detailRows);
-
-        \App\Models\Cart::where('user_id', $user->id)->whereIn('product_id', $productIds)->delete();
-        $transaction->logStatus('payment', null, Transaction::PAYMENT_PENDING, 'system', 'Transaksi pending dibuat dan stok direservasi saat snap token.');
-        $transaction->logStatus('shipping', null, $transaction->shipping_status, 'system', 'Status pengiriman awal (menunggu pembayaran).');
+        self::finalizePendingTransaction(
+            $transaction,
+            $detailRows,
+            (int) $user->id,
+            $productIds,
+            'Transaksi pending dibuat dan stok direservasi saat snap token.'
+        );
 
         return ['ok' => true, 'created' => true, 'transaction' => $transaction];
+    }
+
+    /**
+     * Finalize a pending transaction after it has been created.
+     */
+    public static function finalizePendingTransaction(Transaction $transaction, array $detailRows, int $userId, array $productIds, string $paymentLogMessage): void
+    {
+        self::createDetailsAndReserveStock($transaction, $detailRows);
+
+        \App\Models\Cart::where('user_id', $userId)->whereIn('product_id', $productIds)->delete();
+        $transaction->logStatus('payment', null, Transaction::PAYMENT_PENDING, 'system', $paymentLogMessage);
+        $transaction->logStatus('shipping', null, $transaction->shipping_status, 'system', 'Status pengiriman awal (menunggu pembayaran).');
     }
 
     /**
