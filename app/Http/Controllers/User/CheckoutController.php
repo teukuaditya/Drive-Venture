@@ -216,6 +216,13 @@ class CheckoutController extends Controller
                 ], 422);
             }
 
+            $couponReservation = \App\Services\CheckoutService::reserveCoupon($couponCode, $discount);
+            if (! $couponReservation['ok']) {
+                DB::rollBack();
+
+                return response()->json(['success' => false, 'message' => $couponReservation['message']], 422);
+            }
+
             $transaction = Transaction::create(\App\Services\CheckoutService::buildTransactionPayload([
                 'order_id' => $request->order_id,
                 'user_id' => Auth::id(),
@@ -244,20 +251,13 @@ class CheckoutController extends Controller
                 'snap_token' => $request->snap_token,
             ]));
 
+            // Simpan detail transaksi + update stok produk
+            \App\Services\CheckoutService::createDetailsAndReserveStock($transaction, $lines);
+
             // Hapus produk dari cart user
             Cart::where('user_id', Auth::id())
                 ->whereIn('product_id', $productIds)
                 ->delete();
-
-            $couponReservation = \App\Services\CheckoutService::reserveCoupon($couponCode, $discount);
-            if (! $couponReservation['ok']) {
-                DB::rollBack();
-
-                return response()->json(['success' => false, 'message' => $couponReservation['message']], 422);
-            }
-
-            // Simpan detail transaksi + update stok produk
-            \App\Services\CheckoutService::createDetailsAndReserveStock($transaction, $lines);
 
             $transaction->logStatus('payment', null, 'pending', 'system', 'Transaksi dibuat saat checkout.');
             $transaction->logStatus('shipping', null, $transaction->shipping_status, 'system', 'Status pengiriman awal (menunggu pembayaran).');
