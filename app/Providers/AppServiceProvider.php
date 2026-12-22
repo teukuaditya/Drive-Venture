@@ -141,7 +141,7 @@ class AppServiceProvider extends ServiceProvider
         try {
             if (Schema::hasTable('categories')) {
                 $categoryMenuData = Cache::rememberForever(
-                    'shares.categories.v3',
+                    'shares.categories.v4',
                     function () {
                         $categories = Category::query()->orderBy('category_name')->get();
                         if (Schema::hasTable('products')) {
@@ -197,7 +197,7 @@ class AppServiceProvider extends ServiceProvider
          */
         $forgetCategoryMenu = function () {
             Cache::forget('shares.categories.v2');
-            Cache::forget('shares.categories.v3');
+            Cache::forget('shares.categories.v4');
             Cache::forget('shares.footer_categories.v1');
         };
         Category::saved($forgetCategoryMenu);
