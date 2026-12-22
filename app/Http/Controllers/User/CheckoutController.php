@@ -188,20 +188,20 @@ class CheckoutController extends Controller
             $courierService = strtolower(trim((string) $request->input('courier_service', '')));
             $shippingCost = 0;
             if ($courier !== '' || $courierService !== '') {
-                $quote = CheckoutShippingQuote::resolve(
+                $resolvedShipping = \App\Services\CheckoutService::resolveShipping(
                     $courier,
                     $courierService,
-                    collect($lines)->map(fn ($l) => ['id' => $l['product']->id, 'qty' => $l['qty']])
+                    collect($lines)->map(fn ($l) => ['id' => $l['product']->id, 'qty' => $l['qty']])->all()
                 );
-                if (! $quote['ok']) {
+                if (! $resolvedShipping['ok']) {
                     DB::rollBack();
 
                     return response()->json([
                         'success' => false,
-                        'message' => $quote['message'],
+                        'message' => $resolvedShipping['message'] ?? 'Ongkir tidak valid.',
                     ], 422);
                 }
-                $shippingCost = $quote['cost'];
+                $shippingCost = (int) $resolvedShipping['cost'];
             }
             $couponCode = Coupon::normalizeCode($request->input('coupon_code', ''));
             $discount = 0;
@@ -215,15 +215,16 @@ class CheckoutController extends Controller
                 $discount = $coupon->discountFor($grossAmount);
             }
 
-            $storedGross = max(0, $grossAmount + $shippingCost - $discount);
+            $storedGross = \App\Services\CheckoutService::calculateGrandTotal($grossAmount, $shippingCost, $discount);
 
             $minOrder = (int) Setting::getValue('min_order_amount', 0);
-            if ($minOrder > 0 && ($grossAmount + $shippingCost - $discount) < $minOrder) {
+            $minOrderCheck = \App\Services\CheckoutService::validateMinimumOrder($grossAmount, $shippingCost, $discount, $minOrder);
+            if (! $minOrderCheck['ok']) {
                 DB::rollBack();
 
                 return response()->json([
                     'success' => false,
-                    'message' => 'Minimum pembelian adalah Rp '.number_format($minOrder, 0, ',', '.').'.',
+                    'message' => $minOrderCheck['message'],
                 ], 422);
             }
 

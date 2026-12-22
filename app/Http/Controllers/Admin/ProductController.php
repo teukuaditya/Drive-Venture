@@ -83,16 +83,21 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
+        if ($product->transactionDetails()->exists()) {
+            return redirect()->route('admin.products.index')
+                ->with('error', 'Produk tidak bisa dihapus karena sudah memiliki riwayat transaksi. Arsipkan/nonaktifkan produk ini agar riwayat order tetap aman.');
+        }
+
         foreach ($this->existingImages($product) as $oldImage) {
             if ($oldImage && Storage::exists('public/products/'.$oldImage)) {
                 Storage::delete('public/products/'.$oldImage);
             }
         }
 
-        // Hapus data terkait untuk menjaga integritas referensi
+        // Hapus data terkait non-transaksional saja.
         $product->reviews()->delete();
         \App\Models\Cart::where('product_id', $product->id)->delete();
-        $product->transactionDetails()->delete();
+        $product->sizeStocks()->delete();
 
         $product->delete();
 

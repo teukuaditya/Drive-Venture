@@ -40,13 +40,13 @@ class UserController extends Controller
     {
         $validated = $request->validated();
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
-            'role' => $validated['role'],
             'password' => bcrypt($validated['password']),
         ]);
+        $user->forceFill(['role' => $validated['role']])->save();
 
         return redirect()
             ->route('admin.users.index')
@@ -78,7 +78,11 @@ class UserController extends Controller
             unset($validated['password']);
         }
 
+        $role = $validated['role'] ?? $user->role;
+        unset($validated['role']);
+
         $user->update($validated);
+        $user->forceFill(['role' => $role])->save();
 
         return redirect()
             ->route('admin.users.index')

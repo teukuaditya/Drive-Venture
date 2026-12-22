@@ -129,10 +129,11 @@ class MidtransController extends Controller
             }
         }
 
-        $verifiedGrossAmount = max(0, $calculatedItemsTotal + $shippingCost - $discount);
+        $verifiedGrossAmount = \App\Services\CheckoutService::calculateGrandTotal($calculatedItemsTotal, $shippingCost, $discount);
         $minOrder = (int) Setting::getValue('min_order_amount', 0);
-        if ($minOrder > 0 && ($calculatedItemsTotal + $shippingCost - $discount) < $minOrder) {
-            return response()->json(['error' => 'Minimum pembelian adalah Rp '.number_format($minOrder, 0, ',', '.').'.'], 422);
+        $minOrderCheck = \App\Services\CheckoutService::validateMinimumOrder($calculatedItemsTotal, $shippingCost, $discount, $minOrder);
+        if (! $minOrderCheck['ok']) {
+            return response()->json(['error' => $minOrderCheck['message']], 422);
         }
 
         $courier = strtolower(trim((string) $request->input('courier', '')));
@@ -386,7 +387,8 @@ class MidtransController extends Controller
 
             // Metadata pembayaran terverifikasi
             $transaction->payment_gateway_transaction_id = $request->input('transaction_id') ?: $transaction->payment_gateway_transaction_id;
-            $transaction->payment_type = $request->input('payment_type') ?: $transaction->payment_type;
+            $normalizedPaymentType = \App\Support\CheckoutNormalizer::paymentType((string) $request->input('payment_type', ''));
+            $transaction->payment_type = $normalizedPaymentType ?: $transaction->payment_type;
             $transaction->payment_metadata = [
                 'transaction_id' => $request->input('transaction_id'),
                 'order_id' => $request->input('order_id'),
@@ -431,20 +433,21 @@ class MidtransController extends Controller
     {
         $courier = strtolower(trim((string) $request->input('courier', '')));
         $service = strtolower(trim((string) $request->input('service', '')));
-        if ($courier === '' && $service === '') {
-            return ['cost' => 0, 'item' => null];
-        }
 
-        $quote = CheckoutShippingQuote::resolve(
+        $resolved = \App\Services\CheckoutService::resolveShipping(
             $courier,
             $service,
-            collect($items)->map(fn ($item) => ['id' => $item['id'] ?? null, 'qty' => $item['quantity'] ?? 1])
+            collect($items)->map(fn ($item) => ['id' => $item['id'] ?? null, 'qty' => $item['quantity'] ?? 1])->all()
         );
-        if (! $quote['ok']) {
-            return ['error' => response()->json(['error' => $quote['message']], 422)];
+
+        if (! $resolved['ok']) {
+            return ['error' => response()->json(['error' => $resolved['message'] ?? 'Ongkir tidak valid.'], 422)];
         }
 
-        $shippingCost = $quote['cost'];
+        $shippingCost = (int) $resolved['cost'];
+        if ($shippingCost <= 0) {
+            return ['cost' => 0, 'item' => null];
+        }
 
         return [
             'cost' => $shippingCost,

@@ -117,7 +117,7 @@ class OrderController extends Controller
                 if ($verifiedStatus === Transaction::PAYMENT_CAPTURE && ($verified['fraud_status'] ?? null) === 'challenge') {
                     $settled = false;
                 }
-                $locked->payment_type = $data['payment_type'] ?? $verified['payment_type'] ?? $locked->payment_type;
+                $locked->payment_type = \App\Support\CheckoutNormalizer::paymentType((string) ($data['payment_type'] ?? $verified['payment_type'] ?? $locked->payment_type));
                 $locked->payment_gateway_transaction_id = $verified['transaction_id'] ?? $locked->payment_gateway_transaction_id;
                 $locked->payment_metadata = array_merge($locked->payment_metadata ?? [], [
                     'client_sync_status' => $verifiedStatus,

@@ -38,29 +38,39 @@ class CartController extends Controller
         }
 
         // Cari cart item user + produk; SEMUA query di-scope user_id (temuan audit K3)
-        if ($size !== null) {
-            $query = Cart::where('user_id', $user->id)->where('product_id', $product->id)->where('size', $size);
-        } else {
-            // (temuan audit S1) size=NULL harus pakai whereNull —
-            // where('size', null) menghasilkan "size = NULL" yang TIDAK PERNAH match
-            $query = Cart::where('user_id', $user->id)->where('product_id', $product->id)->whereNull('size');
-        }
-        $cart = $query->first();
-
-        if ($cart) {
-            // Gaung plus kuantitas baru tidak boleh melebihi stok (temuan audit S7)
-            if ($cart->quantity + $quantity > $availableStock) {
-                return redirect()->back()->with('error', 'Stok tidak mencukupi.');
+        $result = \Illuminate\Support\Facades\DB::transaction(function () use ($user, $product, $size, $quantity, $availableStock) {
+            $query = Cart::where('user_id', $user->id)->where('product_id', $product->id);
+            if ($size !== null) {
+                $query->where('size', $size);
+            } else {
+                // (temuan audit S1) size=NULL harus pakai whereNull —
+                // where('size', null) menghasilkan "size = NULL" yang TIDAK PERNAH match
+                $query->whereNull('size');
             }
-            $cart->quantity += $quantity;
-            $cart->save();
-        } else {
-            Cart::create([
-                'user_id' => $user->id,
-                'product_id' => $product->id,
-                'size' => $size,
-                'quantity' => $quantity,
-            ]);
+
+            $cart = $query->lockForUpdate()->first();
+
+            if ($cart) {
+                // Gaung plus kuantitas baru tidak boleh melebihi stok (temuan audit S7)
+                if ($cart->quantity + $quantity > $availableStock) {
+                    return ['error' => 'Stok tidak mencukupi.'];
+                }
+                $cart->quantity += $quantity;
+                $cart->save();
+            } else {
+                Cart::create([
+                    'user_id' => $user->id,
+                    'product_id' => $product->id,
+                    'size' => $size,
+                    'quantity' => $quantity,
+                ]);
+            }
+
+            return ['ok' => true];
+        });
+
+        if (! empty($result['error'])) {
+            return redirect()->back()->with('error', $result['error']);
         }
 
         return redirect()->route('user.cart.index')->with('success', 'Product added to cart!');

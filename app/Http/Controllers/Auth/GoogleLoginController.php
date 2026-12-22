@@ -47,13 +47,13 @@ class GoogleLoginController extends Controller
                 }
 
                 // Update token jika user sudah ada
-                $user->update([
+                $user->forceFill([
                     'google_token' => $googleUser->token,
                     'google_refresh_token' => $googleUser->refreshToken,
                     'google_token_expires_at' => $googleUser->expiresIn
                         ? now()->addSeconds($googleUser->expiresIn)
                         : null,
-                ]);
+                ])->save();
             } else {
                 // Cek apakah email sudah terdaftar dengan akun biasa
                 $existingUser = User::where('email', $googleUser->getEmail())->first();
@@ -64,14 +64,14 @@ class GoogleLoginController extends Controller
                     }
 
                     // Link akun Google ke akun yang sudah ada
-                    $existingUser->update([
+                    $existingUser->forceFill([
                         'google_id' => $googleUser->getId(),
                         'google_token' => $googleUser->token,
                         'google_refresh_token' => $googleUser->refreshToken,
                         'google_token_expires_at' => $googleUser->expiresIn
                             ? now()->addSeconds($googleUser->expiresIn)
                             : null,
-                    ]);
+                    ])->save();
                     $user = $existingUser;
                 } else {
                     // Buat user baru
@@ -80,6 +80,8 @@ class GoogleLoginController extends Controller
                         'email' => $googleUser->getEmail(),
                         'password' => Hash::make(Str::random(24)), // Password random karena login via Google
                         'google_id' => $googleUser->getId(),
+                    ]);
+                    $user->forceFill([
                         'google_token' => $googleUser->token,
                         'google_refresh_token' => $googleUser->refreshToken,
                         'google_token_expires_at' => $googleUser->expiresIn
@@ -87,7 +89,7 @@ class GoogleLoginController extends Controller
                             : null,
                         'email_verified_at' => now(), // Email dari Google sudah verified
                         'role' => 'user',
-                    ]);
+                    ])->save();
                 }
             }
 

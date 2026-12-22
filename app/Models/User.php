@@ -42,9 +42,7 @@ class User extends Authenticatable
         'address',
         'role',
         'google_id',
-        'google_token',
-        'google_refresh_token',
-        'google_token_expires_at',
+        'remember_token',
     ];
 
     /**

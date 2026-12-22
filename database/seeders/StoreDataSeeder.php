@@ -24,18 +24,18 @@ class StoreDataSeeder extends Seeder
             ];
 
             foreach ($customers as $c) {
-                User::firstOrCreate(
+                $customer = User::firstOrCreate(
                     ['email' => $c['email']],
                     [
                         'name' => $c['name'],
                         'password' => Hash::make('password123'),
-                        'role' => 'user',
                         'phone' => $c['phone'],
                         'address' => $c['address'],
                         'created_at' => $c['created_at'],
                         'updated_at' => $c['created_at'],
                     ]
                 );
+                $customer->forceFill(['role' => 'user'])->save();
             }
         }
 

@@ -12,7 +12,18 @@ class TrustProxies extends Middleware
      *
      * @var array<int, string>|string|null
      */
-    protected $proxies = '*';
+    protected $proxies;
+
+    public function __construct()
+    {
+        $trusted = env('TRUSTED_PROXIES', '*');
+
+        if (is_string($trusted) && $trusted !== '*' && str_contains($trusted, ',')) {
+            $trusted = array_values(array_filter(array_map('trim', explode(',', $trusted))));
+        }
+
+        $this->proxies = $trusted;
+    }
 
     /**
      * The headers that should be used to detect proxies.

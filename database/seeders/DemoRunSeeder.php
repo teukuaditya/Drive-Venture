@@ -17,21 +17,21 @@ class DemoRunSeeder extends Seeder
             return;
         }
 
-        User::create([
+        $admin = User::create([
             'name' => 'Admin Demo',
             'email' => 'admin@demo.com',
             'password' => bcrypt('password123'),
-            'role' => 'admin',
         ]);
+        $admin->forceFill(['role' => 'admin'])->save();
 
-        User::create([
+        $user = User::create([
             'name' => 'User Demo',
             'email' => 'user@demo.com',
             'password' => bcrypt('password123'),
-            'role' => 'user',
             'phone' => '081234567890',
             'address' => 'Nama Penerima: User Demo, No. Telepon: 081234567890, Alamat: Jl. Demo No. 1, Destination: Jakarta Selatan, Destination ID: 1520',
         ]);
+        $user->forceFill(['role' => 'user'])->save();
 
         $ctg = Category::create(['category_name' => 'Kaos Kaki', 'description' => 'Kategori demo']);
 
