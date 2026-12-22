@@ -410,9 +410,10 @@ class MidtransController extends Controller
                     'expected' => $transaction->gross_amount,
                     'received' => $grossAmount,
                 ]);
-                if (empty($transaction->gross_amount)) {
-                    $transaction->gross_amount = $grossAmount;
+                if (! empty($transaction->gross_amount)) {
+                    abort(422, 'Gross amount mismatch.');
                 }
+                $transaction->gross_amount = $grossAmount;
             }
 
             $paidAt = $request->input('settlement_time') ?: $request->input('transaction_time');

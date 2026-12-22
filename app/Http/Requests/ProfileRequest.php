@@ -18,7 +18,7 @@ class ProfileRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'phone' => 'nullable|string|max:15',
+            'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]+$/'],
             // Email harus unik (kecuali milik sendiri)
             'email' => 'required|email|max:255|unique:users,email,'.auth()->id(),
         ];
