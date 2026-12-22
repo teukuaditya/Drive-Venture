@@ -338,3 +338,18 @@ body.page-home .item-slick1 .flex-col-l-m {
   color: #111827 !important;
   outline: none;
 }
+
+/* ----------------------------------------------------------------------------
+   6. Nav auth buttons (guest) - keep Login + Register visible on mobile
+   ---------------------------------------------------------------------------- */
+.nav-auth-btn{white-space:nowrap;flex-shrink:0;}
+@media (max-width: 991px){
+  .nav-auth-btn{min-width:auto !important;height:34px !important;padding:0 12px !important;font-size:12px !important;line-height:1 !important;}
+  .nav-auth-btn--primary{margin-left:8px !important;}
+  .nav-auth-btn--secondary{margin-left:6px !important;}
+}
+@media (max-width: 575px){
+  .nav-auth-btn{height:30px !important;padding:0 9px !important;font-size:11px !important;}
+  .nav-auth-btn--primary{margin-left:4px !important;}
+  .nav-auth-btn--secondary{margin-left:4px !important;}
+}

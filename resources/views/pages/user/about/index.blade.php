@@ -240,7 +240,7 @@
 
             <div class="text-center about-sign about-reveal">
                 <img src="{{ asset('images/drvn-logo.png') }}" alt="Logo {{ $name }}">
-                <p>{{ $name }} — {{ $tagline }}</p>
+                <p>{{ $name }}@if(!empty($tagline) && mb_strtolower(trim($tagline)) !== mb_strtolower(trim($name))) — {{ $tagline }}@endif</p>
             </div>
         </div>
     </section>

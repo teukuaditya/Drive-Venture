@@ -11,12 +11,12 @@
             <div class="col-lg-8 col-md-8">
                 <div class="account-card chat-card" id="chatCard" data-chat-theme="dark">
                     <div class="account-card__header chat-card__header">
-                        <div>
-                            <span class="account-card__eyebrow">Support</span>
-                            <h2 class="account-card__title">Chat Penjual</h2>
-                            <p style="margin:10px 0 0;color:#6B7280;font-size:14px;">Tanya produk, pesanan, or kirim gambar ke admin.</p>
+                        <div class="chat-card__heading">
+                            <span class="account-card__eyebrow chat-card__eyebrow">Support</span>
+                            <h2 class="account-card__title chat-card__title">Customer Support</h2>
+                            <p class="chat-card__desc">Tanya produk, pesanan, or kirim gambar ke admin.</p>
                         </div>
-                        <div style="display:flex;align-items:center;gap:10px;">
+                        <div class="chat-card__status-wrap">
                             <span class="chat-status"><span class="chat-status__dot"></span>Online</span>
                         </div>
                     </div>
@@ -148,13 +148,23 @@
 
 @push('styles')
 <style>
-.chat-card { overflow: hidden; }
+.chat-card { overflow: hidden; display:flex; flex-direction:column; }
 .chat-card__header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.chat-card__desc { display:none; }
+.chat-card__status-wrap { display:flex; align-items:center; gap:10px; flex-shrink:0; }
 .chat-status { display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:#166534; background:#DCFCE7; padding:7px 12px; border-radius:999px; white-space:nowrap; }
+.chat-card__header { align-items:center !important; gap:12px; padding:16px 20px !important; }
+.chat-card__eyebrow { display:none !important; }
+.chat-card__title { margin:0 !important; font-size:20px !important; line-height:1.2; }
+@media (max-width: 767.98px) {
+  .chat-card__header { gap:10px; padding:14px 16px !important; }
+  .chat-card__title { font-size:18px !important; }
+  .chat-status { padding:5px 10px; font-size:11px; }
+}
 .chat-status__dot { width:8px; height:8px; border-radius:50%; background:#22C55E; box-shadow:0 0 0 4px rgba(34,197,94,.15); }
 .chat-theme-toggle{border:1px solid #E5E7EB;background:#fff;color:#111827;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
 .chat-theme-toggle:hover{background:#F3F4F6;}
-.chat-messages { height: 52vh; min-height: 360px; overflow-y: auto; padding: 24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
+.chat-messages { flex:1 1 auto; height:auto; min-height: 340px; max-height: 500px; overflow-y: auto; padding: 24px; background-color:#efeae2; background-image:url("{{ asset('images/chat-doodle-light.svg') }}?v={{ file_exists(public_path('images/chat-doodle-light.svg')) ? filemtime(public_path('images/chat-doodle-light.svg')) : time() }}"); background-repeat:repeat; background-size: 600px 600px; scrollbar-width:none; -ms-overflow-style:none; }
 .chat-messages::-webkit-scrollbar { display:none; }
 .chat-date { display:flex; justify-content:center; margin:8px 0 14px; position:relative; }
 .chat-date span { background:rgba(255,255,255,.9); color:#54656f; font-size:11px; font-weight:600; padding:5px 12px; border-radius:999px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
@@ -286,7 +296,7 @@
 .chat-card[data-chat-theme="dark"] .chat-ask-product__close{color:#8696a0;}
 .chat-card[data-chat-theme="dark"] .chat-ask-product__close:hover{color:#e9edef;}
 @media (max-width: 767.98px) {
-    .chat-messages { padding:20px; height:50vh; }
+    .chat-messages { padding:20px; height:50vh; min-height:320px; flex:0 0 auto; }
     .chat-compose { padding:16px 20px; }
     .chat-ask-product { left:108px; right:54px; }
     .chat-msg__bubble { max-width: 88%; }
