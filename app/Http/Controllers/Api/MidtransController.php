@@ -195,14 +195,14 @@ class MidtransController extends Controller
                 return ['error' => response()->json(['error' => $couponReservation['message']], 422)];
             }
 
-            $transaction = Transaction::create([
+            $transaction = Transaction::create(\App\Services\CheckoutService::buildTransactionPayload([
                 'order_id' => $orderId,
                 'user_id' => $user->id,
                 'gross_amount' => $verifiedGrossAmount,
                 'subtotal_items' => $calculatedItemsTotal,
                 'shipping_cost' => $shippingCost,
                 'discount' => $discount,
-                'coupon_code' => $couponCode !== '' ? $couponCode : null,
+                'coupon_code' => $couponCode,
                 'service_fee' => 0,
                 'grand_total' => $verifiedGrossAmount,
                 'is_cost_estimated' => false,
@@ -218,7 +218,8 @@ class MidtransController extends Controller
                 'shipping_postal_code' => null,
                 'courier' => CheckoutNormalizer::courier($courier),
                 'courier_service' => $service !== '' ? strtoupper($service) : null,
-            ]);
+                'snap_token' => null,
+            ]));
 
             \App\Services\CheckoutService::createDetailsAndReserveStock($transaction, $detailRows);
 

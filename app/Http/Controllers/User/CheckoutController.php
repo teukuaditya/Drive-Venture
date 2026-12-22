@@ -216,14 +216,14 @@ class CheckoutController extends Controller
                 ], 422);
             }
 
-            $transaction = Transaction::create([
+            $transaction = Transaction::create(\App\Services\CheckoutService::buildTransactionPayload([
                 'order_id' => $request->order_id,
                 'user_id' => Auth::id(),
                 'gross_amount' => $storedGross,
                 'subtotal_items' => $grossAmount,
                 'shipping_cost' => $shippingCost,
                 'discount' => $discount,
-                'coupon_code' => $couponCode !== '' ? $couponCode : null,
+                'coupon_code' => $couponCode,
                 'service_fee' => 0,
                 'grand_total' => $storedGross,
                 'is_cost_estimated' => false,
@@ -242,7 +242,7 @@ class CheckoutController extends Controller
                 'courier' => CheckoutNormalizer::courier($courier),
                 'courier_service' => $courierService !== '' ? strtoupper($courierService) : $request->courier_service,
                 'snap_token' => $request->snap_token,
-            ]);
+            ]));
 
             // Hapus produk dari cart user
             Cart::where('user_id', Auth::id())

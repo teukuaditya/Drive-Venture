@@ -113,6 +113,43 @@ class CheckoutService
     }
 
     /**
+     * Build a normalized transaction payload for checkout creation.
+     *
+     * @param array<string,mixed> $data
+     * @return array<string,mixed>
+     */
+    public static function buildTransactionPayload(array $data): array
+    {
+        $couponCode = \App\Models\Coupon::normalizeCode((string) ($data['coupon_code'] ?? ''));
+
+        return [
+            'order_id' => $data['order_id'],
+            'user_id' => $data['user_id'],
+            'gross_amount' => (int) $data['gross_amount'],
+            'subtotal_items' => (int) $data['subtotal_items'],
+            'shipping_cost' => (int) ($data['shipping_cost'] ?? 0),
+            'discount' => (int) ($data['discount'] ?? 0),
+            'coupon_code' => $couponCode !== '' ? $couponCode : null,
+            'service_fee' => (int) ($data['service_fee'] ?? 0),
+            'grand_total' => (int) $data['grand_total'],
+            'is_cost_estimated' => (bool) ($data['is_cost_estimated'] ?? false),
+            'payment_type' => $data['payment_type'] ?? null,
+            'transaction_status' => $data['transaction_status'] ?? \App\Models\Transaction::PAYMENT_PENDING,
+            'transaction_time' => $data['transaction_time'] ?? now(),
+            'customer_name' => $data['customer_name'] ?? null,
+            'recipient_name' => $data['recipient_name'] ?? null,
+            'recipient_phone' => $data['recipient_phone'] ?? null,
+            'shipping_address' => $data['shipping_address'] ?? null,
+            'shipping_city' => $data['shipping_city'] ?? null,
+            'shipping_province' => $data['shipping_province'] ?? null,
+            'shipping_postal_code' => $data['shipping_postal_code'] ?? null,
+            'courier' => $data['courier'] ?? null,
+            'courier_service' => $data['courier_service'] ?? null,
+            'snap_token' => $data['snap_token'] ?? null,
+        ];
+    }
+
+    /**
      * Validate a cart/request line against a locked product.
      *
      * @return array{ok:bool,message:?string,variant:?string}
