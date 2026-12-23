@@ -31,6 +31,12 @@ class Product extends Model
         'category_id', 'brand', 'title', 'description', 'price', 'size', 'stock', 'image', 'weight',
     ];
 
+    protected $casts = [
+        'price' => 'integer',
+        'stock' => 'integer',
+        'weight' => 'integer',
+    ];
+
     // Relasi dengan kategori
     public function category(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

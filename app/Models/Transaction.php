@@ -136,6 +136,12 @@ class Transaction extends Model
         'is_cost_estimated' => 'boolean',
         'refund_requested_at' => 'datetime',
         'refund_processed_at' => 'datetime',
+        'gross_amount' => 'integer',
+        'subtotal_items' => 'integer',
+        'shipping_cost' => 'integer',
+        'discount' => 'integer',
+        'service_fee' => 'integer',
+        'grand_total' => 'integer',
     ];
 
     public function isPaid(): bool

@@ -35,6 +35,12 @@ class TransactionDetail extends Model
         'subtotal',
     ];
 
+    protected $casts = [
+        'price' => 'integer',
+        'quantity' => 'integer',
+        'subtotal' => 'integer',
+    ];
+
     public function product(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Product::class);

@@ -33,6 +33,11 @@ class Coupon extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'is_active' => 'boolean',
+        'value' => 'integer',
+        'min_order' => 'integer',
+        'max_discount' => 'integer',
+        'max_uses' => 'integer',
+        'used_count' => 'integer',
     ];
 
     public static function normalizeCode(?string $code): string
