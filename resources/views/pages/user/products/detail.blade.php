@@ -201,7 +201,7 @@
                         </div>
 
                         {{-- Register review --}}
-                        <div class="col-md-8 col-lg-9">
+                        <div class="col-md-8 col-lg-9 mt-3 mt-md-0">
                             <h5 class="mtext-101 cl2 p-b-15">Customer Reviews</h5>
 
                             {{-- Filter reviews --}}
