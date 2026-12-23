@@ -95,7 +95,7 @@ class AuthFlowTest extends TestCase
         $route = $this->app['router']->getRoutes()->getByName('admin.logout');
         $request->setRouteResolver(fn () => $route);
 
-        $handler = app(\App\Exceptions\Handler::class);
+        $handler = app(\Illuminate\Contracts\Debug\ExceptionHandler::class);
         $response = $handler->render($request, new \Illuminate\Session\TokenMismatchException('CSRF token mismatch.'));
 
         $this->assertEquals(route('admin.login'), $response->headers->get('Location'));
