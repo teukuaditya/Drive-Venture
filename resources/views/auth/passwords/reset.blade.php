@@ -5,6 +5,10 @@
 @section('hide-footer', true)
 @section('body-class', 'auth-page')
 
+@push('styles')
+@include('auth.partials.mobile-fix')
+@endpush
+
 @section('content')
 
 <div class="app-auth">

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drvn-pwa-v11';
+const CACHE_NAME = 'drvn-pwa-v12';
 const PRECACHE = [
   '/manifest.webmanifest',
   '/images/icons/icon-192.png',
