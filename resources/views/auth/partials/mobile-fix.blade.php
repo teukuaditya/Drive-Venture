@@ -3,7 +3,7 @@
         margin: 0;
         padding: 0;
         max-width: 100%;
-        overflow-x: hidden !important;
+        overflow-x: hidden;
         background-color: #eef2ff;
     }
     body.auth-page {
@@ -25,10 +25,12 @@
         place-items: center;
         padding: 16px 14px;
         box-sizing: border-box;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     }
-    .app-auth__card { margin: auto; }
+    .app-auth__card { margin: auto; width: 100%; }
     @media (max-width: 900px) {
-        .app-auth { min-height: 100vh; min-height: 100dvh; padding: 16px 14px; }
+        .app-auth { min-height: 100vh; min-height: 100dvh; padding: 14px 12px; }
         .app-auth__card { min-height: auto !important; }
         .app-auth__form { min-height: auto !important; }
         .app-auth__brand { display: none !important; }
