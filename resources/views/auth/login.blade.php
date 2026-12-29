@@ -13,6 +13,7 @@
         max-width: 100%;
         overflow-x: hidden !important;
         touch-action: pan-y;
+        background-color: #eef2ff;
     }
 
     body {
