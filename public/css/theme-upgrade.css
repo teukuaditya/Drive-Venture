@@ -1103,24 +1103,37 @@ body.auth-page main {
 .app-auth__mobile-logo img { width: 30px; height: 30px; border-radius: 8px; }
 
 @media (max-width: 900px) {
-    .app-auth { margin: 0 auto; min-height: 100svh; padding: 12px 14px; }
+    .app-auth { margin: 0 auto; min-height: 100svh; padding: 10px 14px; }
     .app-auth__card { grid-template-columns: 1fr; min-height: auto; }
     .app-auth__brand { display: none; }
-    .app-auth__form { padding: 22px 20px 18px; min-height: auto; }
-    .app-auth__mobile-brand { display: block; margin-bottom: 10px; }
-    .app-auth__back { margin-bottom: 8px; }
-    .app-auth__head p { margin-bottom: 14px; }
-    .app-auth__field { margin-bottom: 12px; }
-    .app-auth__divider { margin: 12px 0; }
-    .app-auth__alt { margin-top: 12px; }
-}
-@media (max-width: 420px) {
-    .app-auth { padding: 10px 12px; }
-    .app-auth__form { padding: 18px 16px 16px; }
+    .app-auth__form { padding: 18px 18px 16px; min-height: auto; }
+    .app-auth__mobile-brand { display: block; margin-bottom: 8px; }
+    .app-auth__mobile-logo img { width: 28px; height: 28px; }
+    .app-auth__back { margin-bottom: 6px; font-size: 12px; }
     .app-auth__head h2 { font-size: 22px; margin-bottom: 2px; }
     .app-auth__head p { margin-bottom: 12px; font-size: 13px; }
-    .app-auth__row { flex-direction: column; align-items: flex-start; gap: 8px; margin: 2px 0 12px; }
-    .app-auth__submit { padding: 12px 16px; }
+    .app-auth__field { margin-bottom: 10px; }
+    .app-auth__field.is-float input.form-control,
+    .app-auth__field.is-float input { min-height: 48px; padding: 12px 14px !important; }
+    .app-auth__divider { margin: 10px 0 !important; font-size: 13px; }
+    .app-auth__google-btn { padding: 10px 16px; font-size: 14px; }
+    .app-auth__alt { margin-top: 10px; font-size: 13px; }
+    .app-auth__submit { padding: 11px 16px; }
+}
+@media (max-width: 420px) {
+    .app-auth { padding: 8px 10px; min-height: 100svh; }
+    .app-auth__form { padding: 16px 14px 14px; }
+    .app-auth__mobile-brand { margin-bottom: 6px; }
+    .app-auth__head h2 { font-size: 20px; margin-bottom: 2px; }
+    .app-auth__head p { margin-bottom: 10px; font-size: 12.5px; }
+    .app-auth__field { margin-bottom: 8px; }
+    .app-auth__field.is-float input.form-control,
+    .app-auth__field.is-float input { min-height: 46px; }
+    .app-auth__row { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 10px; }
+    .app-auth__submit { padding: 11px 14px; }
+    .app-auth__divider { margin: 8px 0 !important; }
+    .app-auth__google-btn { padding: 10px 14px; }
+    .app-auth__alt { margin-top: 8px; }
 }
 
 /* ==========================================================================

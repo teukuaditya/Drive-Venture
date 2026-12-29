@@ -18,7 +18,7 @@
         background:
             radial-gradient(100% 80% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(238, 242, 255, 0.5) 45%, rgba(245, 243, 255, 0.95) 100%),
             linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%) !important;
-        min-height: 100vh;
+        min-height: 100svh;
     }
 
     .auth-ambient { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden !important; pointer-events: none; z-index: -1; }
