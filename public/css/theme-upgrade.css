@@ -638,8 +638,11 @@ body.auth-page {
     padding: 0;
 }
 
+html:has(.app-auth),
 body:has(.app-auth),
 body.auth-page {
+    margin: 0;
+    padding: 0;
     background-color: #eef2ff !important;
     background-image:
         radial-gradient(100% 80% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(238, 242, 255, 0.5) 45%, rgba(245, 243, 255, 0.95) 100%),
