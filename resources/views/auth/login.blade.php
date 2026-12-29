@@ -194,7 +194,7 @@
     .app-auth__card {
         width: 100%;
         max-width: 980px;
-        margin: 0 auto;
+        margin: auto;
         position: relative;
         z-index: 2;
         background: #ffffff;

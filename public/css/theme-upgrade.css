@@ -806,7 +806,7 @@ body.auth-page main {
 .app-auth__card {
     width: 100%;
     max-width: 940px;
-    margin: 0 auto;
+    margin: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     background: #fff;
