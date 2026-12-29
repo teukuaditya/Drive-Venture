@@ -1,7 +1,7 @@
 {
-  "name": "DRVN",
-  "short_name": "DRVN",
-  "description": "DRVN e-commerce",
+  "name": "Drive Venture",
+  "short_name": "Drive Venture",
+  "description": "Drive Venture e-commerce",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",
