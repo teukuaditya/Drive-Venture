@@ -178,12 +178,11 @@
 
     /* Centered layout for auth container */
     .app-auth {
-        margin: 0 auto;
+        width: 100%;
         min-height: 100vh;
         min-height: 100dvh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        display: grid;
+        place-items: center;
         padding: 24px 16px;
         box-sizing: border-box;
         position: relative;
@@ -208,7 +207,6 @@
     /* Responsive adjustments */
     @media (max-width: 991.98px) {
         .app-auth {
-            margin: 0 auto;
             min-height: 100vh;
             min-height: 100dvh;
             padding: 16px 14px;
