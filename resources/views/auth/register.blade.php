@@ -9,6 +9,8 @@
 <style>
     html,
     body {
+        margin: 0;
+        padding: 0;
         max-width: 100%;
         overflow-x: hidden !important;
         touch-action: pan-y;
@@ -19,7 +21,15 @@
         background:
             radial-gradient(100% 80% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(238, 242, 255, 0.5) 45%, rgba(245, 243, 255, 0.95) 100%),
             linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%) !important;
-        min-height: 100svh;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+    body.auth-page #content,
+    body.auth-page main {
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        background: transparent !important;
     }
 
     .auth-ambient { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden !important; pointer-events: none; z-index: -1; }
@@ -67,9 +77,9 @@
     .app-auth__google-btn:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
     .app-auth__google-btn svg { flex-shrink: 0; }
 
-    .app-auth { margin: 0 auto; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; position: relative; z-index: 1; }
+    .app-auth { margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; position: relative; z-index: 1; }
     .app-auth__card { width: 100%; max-width: 980px; margin: 0 auto; position: relative; z-index: 2; background: #ffffff; border-radius: 24px; box-shadow: 0 24px 64px -12px rgba(99, 102, 241, 0.18), 0 12px 32px -8px rgba(23, 23, 29, 0.08); border: 1px solid rgba(255, 255, 255, 0.9); }
-    @media (max-width: 991.98px) { .app-auth { margin: 0 auto; min-height: 100svh; padding: 16px 14px; } .app-auth__card { grid-template-columns: 1fr; border-radius: 20px; box-shadow: 0 16px 40px -10px rgba(99, 102, 241, 0.16), 0 8px 20px -6px rgba(23, 23, 29, 0.06); } }
+    @media (max-width: 991.98px) { .app-auth { margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 16px 14px; } .app-auth__card { grid-template-columns: 1fr; border-radius: 20px; box-shadow: 0 16px 40px -10px rgba(99, 102, 241, 0.16), 0 8px 20px -6px rgba(23, 23, 29, 0.06); } }
     @media (max-width: 768px) { .auth-ambient__blob--1 { width: 240px; height: 240px; top: -40px; left: -40px; filter: blur(55px); -webkit-filter: blur(55px); } .auth-ambient__blob--2 { width: 260px; height: 260px; bottom: -50px; right: -50px; filter: blur(55px); -webkit-filter: blur(55px); } .auth-ambient__blob--3 { width: 190px; height: 190px; right: -25px; filter: blur(55px); -webkit-filter: blur(55px); } }
 </style>
 @endpush

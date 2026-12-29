@@ -10,6 +10,8 @@
     /* Mencegah pergeseran halaman horizontal */
     html,
     body {
+        margin: 0;
+        padding: 0;
         max-width: 100%;
         overflow-x: hidden !important;
         touch-action: pan-y;
@@ -20,7 +22,15 @@
         background:
             radial-gradient(100% 80% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(238, 242, 255, 0.5) 45%, rgba(245, 243, 255, 0.95) 100%),
             linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%) !important;
-        min-height: 100svh;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+    body.auth-page #content,
+    body.auth-page main {
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        background: transparent !important;
     }
 
     /* Ambient Background Layer: strictly clipped, zero scroll leakage */
@@ -170,7 +180,7 @@
     .app-auth {
         margin: 0 auto;
         min-height: 100vh;
-        min-height: 100svh;
+        min-height: 100dvh;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -199,7 +209,8 @@
     @media (max-width: 991.98px) {
         .app-auth {
             margin: 0 auto;
-            min-height: 100svh;
+            min-height: 100vh;
+            min-height: 100dvh;
             padding: 16px 14px;
         }
 

@@ -644,7 +644,8 @@ body.auth-page {
     background-image:
         radial-gradient(100% 80% at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(238, 242, 255, 0.5) 45%, rgba(245, 243, 255, 0.95) 100%),
         linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%) !important;
-    min-height: 100svh;
+    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 body.auth-page #content,
@@ -659,8 +660,9 @@ body.auth-page main {
 .auth-ambient {
     position: fixed;
     inset: 0;
-    width: 100vw;
+    width: 100%;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden !important;
     pointer-events: none;
     z-index: -1;
@@ -1105,7 +1107,7 @@ body.auth-page main {
 .app-auth__mobile-logo img { width: 30px; height: 30px; border-radius: 8px; }
 
 @media (max-width: 900px) {
-    .app-auth { margin: 0 auto; min-height: 100svh; padding: 16px 14px; }
+    .app-auth { margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 16px 14px; }
     .app-auth__card { grid-template-columns: 1fr; min-height: auto; }
     .app-auth__brand { display: none; }
     .app-auth__form { padding: 28px 22px 24px; min-height: auto; }
