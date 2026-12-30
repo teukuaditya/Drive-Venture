@@ -107,7 +107,7 @@
     <p class="stext-102 cl6 mb-4">
         No produk yang cocok with kata kunci or filter saat ini.
     </p>
-    <button type="button" class="btn btn-primary px-4 py-2 font-weight-bold btn-reset-search" style="border-radius: 12px; background: #6366F1; border-color: #4F46E5;">
+    <button type="button" class="btn btn-primary px-4 py-2 font-weight-bold btn-reset-search" style="border-radius: 12px; background: #111827; border-color: #111827;">
         Show All Products
     </button>
 </div>
