@@ -29,10 +29,10 @@
         -webkit-overflow-scrolling: touch;
     }
     .app-auth__card { margin: auto; width: 100%; }
-    @media (max-width: 900px) {
+    @media (max-width: 991.98px) {
         .app-auth { min-height: 100vh; min-height: 100dvh; padding: 14px 12px; }
-        .app-auth__card { min-height: auto !important; }
-        .app-auth__form { min-height: auto !important; }
+        .app-auth__card { min-height: auto !important; display: block !important; }
+        .app-auth__form { min-height: auto !important; padding: 24px 20px 20px !important; }
         .app-auth__brand { display: none !important; }
     }
 </style>
