@@ -437,7 +437,10 @@
     .wrap-hero,
     .hero-track,
     .hero-track .item-slick1 {
-      height: calc(100vh - 70px) !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
     }
   }
 

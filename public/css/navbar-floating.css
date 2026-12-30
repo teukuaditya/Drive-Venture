@@ -209,13 +209,15 @@ body:not(.page-home) main {
     padding-top: calc(var(--fl-top) + var(--fl-height) + 16px); /* 100px */
 }
 
-/* Slider memenuhi layar penuh laptop/desktop (100vh) */
+/* Slider memenuhi layar penuh (fallback 100vh, primary 100dvh) */
 body.page-home .section-slide {
     margin-top: 0 !important;
     padding-top: 0 !important;
     width: 100% !important;
     height: 100vh !important;
+    height: 100dvh !important;
     min-height: 100vh !important;
+    min-height: 100dvh !important;
     position: relative;
     overflow: hidden;
 }
@@ -224,10 +226,14 @@ body.page-home .wrap-slick1,
 body.page-home .slick1,
 body.page-home .slick-list,
 body.page-home .slick-track,
-body.page-home .item-slick1 {
+body.page-home .item-slick1,
+body.page-home .wrap-hero,
+body.page-home .hero-track {
     width: 100% !important;
     height: 100vh !important;
+    height: 100dvh !important;
     min-height: 100vh !important;
+    min-height: 100dvh !important;
     background-size: cover !important;
     background-position: center center !important;
     background-repeat: no-repeat !important;
@@ -237,6 +243,7 @@ body.page-home .item-slick1 .container {
     height: 100% !important;
     display: flex !important;
     align-items: center !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 body.page-home .item-slick1 .flex-col-l-m {
@@ -352,4 +359,35 @@ body.page-home .item-slick1 .flex-col-l-m {
   .nav-auth-btn{height:30px !important;padding:0 9px !important;font-size:11px !important;}
   .nav-auth-btn--primary{margin-left:4px !important;}
   .nav-auth-btn--secondary{margin-left:4px !important;}
+}
+
+/* Mobile / PWA: hero home tetap full-screen (override aturan 100vh-70px global) */
+@media (max-width: 991px) {
+    body.page-home .section-slide,
+    body.page-home .wrap-slick1,
+    body.page-home .slick1,
+    body.page-home .slick-list,
+    body.page-home .slick-track,
+    body.page-home .item-slick1,
+    body.page-home .wrap-hero,
+    body.page-home .hero-track,
+    body.page-home .hero-track .item-slick1 {
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+    }
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+    body.page-home .section-slide,
+    body.page-home .wrap-hero,
+    body.page-home .hero-track,
+    body.page-home .hero-track .item-slick1,
+    body.page-home .item-slick1 {
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+    }
 }
