@@ -297,7 +297,10 @@
 .chat-card[data-chat-theme="dark"] .chat-ask-product__close:hover{color:#e9edef;}
 @media (max-width: 767.98px) {
     .chat-messages { padding:20px; height:52vh; min-height:340px; max-height:calc(100svh - 220px); flex:0 0 auto; }
-    .chat-compose { padding:16px 20px; }
+    .chat-compose { padding:14px 14px; }
+    .chat-compose__row { gap:6px; }
+    .chat-compose__attach, .chat-compose__send { width:42px; height:42px; flex:0 0 42px; }
+    .chat-compose__input { min-width:0; font-size:13px; padding:10px 10px; line-height:1.4; }
     .chat-ask-product { left:108px; right:54px; }
     .chat-msg__bubble { max-width: 88%; }
 }
