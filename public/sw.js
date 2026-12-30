@@ -1,4 +1,4 @@
-const CACHE_NAME = 'drvn-pwa-v15';
+const CACHE_NAME = 'drvn-pwa-v16';
 const PRECACHE = [
   '/manifest.webmanifest',
   '/images/icons/icon-192.png',
@@ -39,6 +39,10 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
+  // Only cache static assets (not AJAX/JSON/dynamic endpoints)
+  const isStaticAsset = /\.(?:css|js|png|jpg|jpeg|gif|webp|svg|ico|woff2?|ttf|eot|webmanifest)(?:\?.*)?$/i.test(url.pathname);
+  if (!isStaticAsset) return;
 
   // Static assets: cache first
   event.respondWith(
